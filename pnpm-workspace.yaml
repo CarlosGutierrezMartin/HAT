@@ -4,3 +4,6 @@ packages:
 allowBuilds:
   # esbuild ships its binary as an optional dependency; its postinstall is not needed.
   esbuild: false
+
+# Supply chain: only install versions published at least 3 days ago (minutes).
+minimumReleaseAge: 4320

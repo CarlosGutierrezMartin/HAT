@@ -50,7 +50,7 @@ Internal packages are private (`@hat/*`), export TypeScript source directly
 ## Commands
 
 ```sh
-pnpm install          # Node >= 22.12, pnpm version pinned in package.json
+pnpm install          # Node >= 22.13 (24 recommended), pnpm version pinned in package.json
 pnpm lint             # Biome (lint + format check); pnpm lint:fix to fix
 pnpm typecheck        # tsc per package
 pnpm test             # Vitest, all packages

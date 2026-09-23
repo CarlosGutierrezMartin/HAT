@@ -16,6 +16,13 @@ brief start as `proposed` and need maintainer approval.
 | [0008](0008-versioned-event-schema-otel.md) | Normalized, versioned event schema aligned with OpenTelemetry GenAI | Accepted |
 | [0009](0009-react-aria-components.md) | Use React Aria Components for accessible UI | Accepted |
 | [0010](0010-i18n-en-es-canonical-enums.md) | English and Spanish from day one; canonical English enums | Accepted |
-| [0011](0011-sqlite-driver.md) | SQLite driver | Proposed (pending S2) |
+| [0011](0011-sqlite-driver.md) | Use node:sqlite as the SQLite driver | Accepted |
 | [0012](0012-npm-package-name.md) | Provisional npm package name @hat-tool/cli | Accepted |
 | [0013](0013-biome-lint-format.md) | Use Biome for linting and formatting | Accepted |
+| [0014](0014-canonical-json-hash-chain.md) | Hash chain over RFC 8785 canonical JSON, with a gap-free sequence number | Accepted |
+| [0015](0015-hook-invocation.md) | Async command hooks, exec form, and a dedicated hook bundle | Accepted |
+| [0016](0016-install-as-agent-plugin.md) | Distribute HAT's hooks as agent plugins | **Proposed** (needs approval) |
+| [0017](0017-otlp-receiver-for-usage.md) | Receive token usage through a local OTLP/HTTP JSON endpoint | **Proposed** (needs approval) |
+| [0018](0018-zod-single-contract.md) | Zod 4 schemas as the single contract, with generated JSON Schema | Accepted |
+| [0019](0019-supply-chain-policy.md) | Supply-chain policy for dependencies | Accepted |
+| [0020](0020-frontend-baseline.md) | Frontend baseline for the dashboard | Accepted |

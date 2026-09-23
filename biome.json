@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!**/dist", "!pnpm-lock.yaml", "!docs/PROJECT_BRIEF.md"]
+    "includes": ["**", "!**/dist", "!pnpm-lock.yaml", "!docs/PROJECT_BRIEF.md", "!fixtures/codex/schema"]
   },
   "formatter": {
     "enabled": true,

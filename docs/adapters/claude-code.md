@@ -1,14 +1,35 @@
 # Claude Code adapter
 
-> Pending spike [S1](../spikes/S1-hooks.md). Nothing here is confirmed yet.
+Official reference: <https://code.claude.com/docs/en/hooks>. Research and
+sources: [spike S1](../spikes/S1-hooks.md). Checked on 2026-09-23.
 
-Official reference: <https://code.claude.com/docs/en/hooks>
+## Registered hooks (v0.1)
 
-This page will document, once verified against the official documentation and
-real payloads captured in `fixtures/claude-code/`:
+| Native event | HAT event |
+|---|---|
+| `SessionStart` | `session.started` (+ harness snapshot) |
+| `SessionEnd` | `session.ended` |
+| `UserPromptSubmit` | `prompt.submitted` |
+| `PreToolUse` | `tool.started` |
+| `PostToolUse` | `tool.completed` |
+| `PostToolUseFailure` | `tool.failed` |
+| `PermissionRequest` | `permission.requested` |
+| `Notification` (`idle_prompt`) | `permission.requested` (secondary "waiting for you" signal) |
+| `Stop` | `turn.stopped` |
+| `StopFailure` | `turn.failed` |
+| `SubagentStart` / `SubagentStop` | `subagent.started` / `subagent.stopped` |
+| `PostCompact` | `context.compacted` |
 
-- Which native hook events HAT registers and how each maps to a HAT event type.
-- Where the hook configuration lives (user and project scope) and how
-  `hat init` / `hat uninstall` modify it safely.
-- Payload fields HAT reads, with examples from the fixtures.
-- Platform notes (macOS, Linux, Windows).
+## Installation
+
+- User scope: `~/.claude/settings.json`. Project scope:
+  `.claude/settings.local.json` (never the shared `.claude/settings.json`,
+  because HAT's hook commands contain machine-specific absolute paths).
+- Each handler: `type: "command"`, exec form (`command` = absolute `node`
+  path, `args` = [hook launcher, `claude-code`, `<Event>`]), `async: true`.
+  See ADR 0015. Plugin-based installation is proposed in ADR 0016.
+
+## Fixtures
+
+Real, anonymized payloads go in `fixtures/claude-code/<Event>.json`. None
+captured yet (S1 open items).

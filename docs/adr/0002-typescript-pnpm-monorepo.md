@@ -21,7 +21,7 @@ Chosen option: "TypeScript everywhere, pnpm workspaces", because one Zod schema 
 
 Setup at M0 (latest stable versions on the decision date):
 
-* Node.js ≥ 22.12 (CI tests 22 and 24), TypeScript 7 in `strict` mode, pnpm 12 pinned via `packageManager`.
+* Node.js ≥ 22.13 (see ADR 0011; CI tests 22, 24 and 26), TypeScript 7 in `strict` mode, pnpm 12 pinned via `packageManager`.
 * TypeScript is used for type-checking only (`noEmit`). Internal packages (`@hat/*`) are private and export their `.ts` source; the CLI is bundled with tsup (esbuild) into the single published package.
 * Vitest for tests; one root config covering all packages.
 

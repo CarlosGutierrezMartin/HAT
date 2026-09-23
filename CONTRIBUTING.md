@@ -5,7 +5,7 @@ v0.1). The plan lives in [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) §17.
 
 ## Setup
 
-Requirements: Node.js ≥ 22.12 and pnpm (the exact version is pinned in
+Requirements: Node.js ≥ 22.13 (24 recommended) and pnpm (the exact version is pinned in
 `package.json` → `packageManager`; `corepack enable` picks it up).
 
 ```sh

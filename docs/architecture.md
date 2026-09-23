@@ -27,14 +27,15 @@ flowchart LR
 
 ## Flow
 
-1. The agent fires a hook, which runs `hat hook <agent> <event>` with the event
-   JSON on stdin.
-2. `hat hook` normalizes it with the agent's adapter, redacts secrets and posts
+1. The agent fires an async command hook (ADR 0015), which runs HAT's hook
+   bundle with the event JSON on stdin. The agent does not wait for it.
+2. The hook stamps `occurredAt`, normalizes the payload with the agent's adapter, redacts secrets and posts
    it to the server with a short timeout (~300 ms).
 3. If the server does not answer, the event is appended to `~/.hat/spool/` and
    the hook still exits 0.
-4. The server is the **only writer** to SQLite. It appends the event to the
-   hash-chained log, updates projections and notifies the dashboard over SSE.
+4. The server is the **only writer** to SQLite (`node:sqlite`, ADR 0011). It
+   assigns `seq`, appends the event to the hash-chained log (RFC 8785 JCS,
+   ADR 0014), updates projections and notifies the dashboard over SSE.
 5. On startup the server ingests any pending spool in order.
 
 ## Packages
