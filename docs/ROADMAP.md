@@ -18,7 +18,7 @@ is v0.2 or later.
 | 1.4 | **Release pipeline**: Changesets release workflow, npm publish from GitHub Actions with provenance, claim the `@hat-tool` scope, SBOM in the release | ADR 0012 and ADR 0019; nothing is published yet | M | P0 |
 | 1.5 | Screen-reader pass (NVDA on Windows, VoiceOver on macOS) following a written script: onboarding, move card, timeline expand, settings | Brief §14 requires it before each release; axe only covers automated rules | S (manual) | P0 |
 | 1.6 | Dogfooding week with a loss check: `hat doctor` compares hook invocations (counter in `~/.hat/logs/hook.log`) with ingested events | M6 acceptance: "no lost events". Today loss would be invisible | S | P0 |
-| 1.7 | Waiting-time metric counts an open wait up to now, not only closed ones | A run currently in *Needs you* shows 0 s waiting | XS | P1 |
+| 1.7 | Waiting-time metric counts an open wait up to now, not only closed ones (done) | A run currently in *Needs you* shows 0 s waiting | XS | P1 |
 
 ## 2. Quality improvements to what exists
 

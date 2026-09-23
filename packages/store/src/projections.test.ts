@@ -187,6 +187,15 @@ describe("usage, harness and metrics", () => {
     });
   });
 
+  it("counts an open wait up to now while the run is active", () => {
+    store.append(draft("session.started", {}, { minute: 0 }));
+    store.append(draft("permission.requested", { reason: "permission" }, { minute: 20 }));
+    // The clock is at 12:30, so the run has been waiting for 10 minutes.
+    expect(store.runMetrics("run-1")?.waitingForHumanMs).toBe(600_000);
+    store.append(draft("session.ended", {}, { minute: 25 }));
+    expect(store.runMetrics("run-1")?.waitingForHumanMs).toBe(300_000);
+  });
+
   it("stores harness snapshots as projections and blobs outside the log", () => {
     const sha = "a".repeat(64);
     store.append(

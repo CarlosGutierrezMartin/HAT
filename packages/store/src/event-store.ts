@@ -323,6 +323,10 @@ export class EventStore {
       }
       if (e.type === "permission.requested") waitingSince = t;
     }
+    // A run that is still waiting for the human counts the wait up to now.
+    if (waitingSince !== null && !run.endedAt) {
+      waiting += Math.max(0, this.#now().getTime() - waitingSince);
+    }
     const end = run.endedAt ?? run.lastEventAt;
     return {
       durationMs: Math.max(0, Date.parse(end) - Date.parse(run.startedAt)),
