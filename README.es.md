@@ -6,7 +6,7 @@
 
 [English](README.md)
 
-> **Estado: pre-alfa.** Estructura inicial del repositorio (hito M0 de v0.1).
+> **Estado: pre-alfa.** Hito M1 de v0.1 (log de eventos y almacenamiento).
 > Todavía no hay nada que instalar.
 
 HAT es un observador local y open source para agentes de código. Convierte su

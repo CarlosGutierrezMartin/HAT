@@ -6,8 +6,8 @@
 
 [Español](README.es.md)
 
-> **Status: pre-alpha.** Scaffolding (milestone M0 of v0.1). Nothing to install
-> yet.
+> **Status: pre-alpha.** Milestone M1 of v0.1 (event log and storage). Nothing
+> to install yet.
 
 HAT is a local, open-source observer for coding agents. It turns their activity
 into an auditable kanban board and answers one question: **is my harness

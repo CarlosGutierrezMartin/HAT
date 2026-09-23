@@ -42,12 +42,12 @@ flowchart LR
 
 | Package | Responsibility | Status |
 |---|---|---|
-| `@hat/core` | Event schema (Zod), domain types, enums, schema version, hashing, redaction | M0 stub |
-| `@hat/store` | SQLite access, migrations, append-only log, rebuildable projections | M0 stub |
+| `@hat/core` | Event schema (Zod), domain types, enums, schema version, JCS, hash chain (`@hat/core/chain`), redaction, capture levels, upcasters, board rules | M1 done |
+| `@hat/store` | `node:sqlite`, migrations, append-only log (triggers), idempotent append, verify, projections, rebuild | M1 done |
 | `@hat/adapter-claude-code` | Claude Code payloads → HAT events; hook install/uninstall | M0 stub |
 | `@hat/adapter-codex` | Codex payloads → HAT events; hook install/uninstall | M0 stub |
 | `@hat/server` | HTTP API, ingest, SSE, dashboard serving, local auth | M0 stub |
-| `@hat-tool/cli` | `hat` binary; bundles everything above (only published package) | M0: `--help`, `--version` |
+| `@hat-tool/cli` | `hat` binary; bundles everything above (only published package) | `--help`, `--version`, `verify`, internal `rebuild` |
 | `@hat/web` | React dashboard | M0 stub |
 | `@hat/i18n` | en/es catalogs shared by CLI and web | M0: catalogs + parity test |
 | `@hat/mcp` | MCP self-report server | Placeholder until v0.3 |

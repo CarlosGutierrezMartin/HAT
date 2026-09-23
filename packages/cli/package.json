@@ -21,7 +21,9 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@hat/core": "workspace:*",
     "@hat/i18n": "workspace:*",
+    "@hat/store": "workspace:*",
     "tsup": "^8.5.1"
   }
 }

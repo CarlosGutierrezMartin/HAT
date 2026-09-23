@@ -22,6 +22,16 @@
       "verify": "Verify the event log hash chain",
       "export": "Export events as verifiable JSONL",
       "uninstall": "Remove exactly what init added"
+    },
+    "noData": "No HAT data yet at {{path}}. Run \"hat init\" and use your agent first.",
+    "verifyOk": "Event log verified. Events checked: {{count}}. Chain intact.",
+    "verifyBroken": "Event log is broken at event #{{seq}}: {{reason}}. Events verified before it: {{count}}.",
+    "rebuildDone": "Projections rebuilt. Events replayed: {{count}}.",
+    "reasons": {
+      "seq-gap": "missing or reordered event",
+      "prev-hash-mismatch": "link to the previous event does not match",
+      "hash-mismatch": "event content was modified",
+      "malformed": "event is malformed"
     }
   }
 }

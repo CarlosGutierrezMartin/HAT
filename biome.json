@@ -12,7 +12,8 @@
       "!**/dist",
       "!pnpm-lock.yaml",
       "!docs/PROJECT_BRIEF.md",
-      "!fixtures/codex/schema"
+      "!fixtures/codex/schema",
+      "!docs/event-schema.json"
     ]
   },
   "formatter": {

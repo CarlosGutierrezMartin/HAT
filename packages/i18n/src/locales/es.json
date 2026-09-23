@@ -22,6 +22,16 @@
       "verify": "Verifica la cadena de hashes del log de eventos",
       "export": "Exporta los eventos como JSONL verificable",
       "uninstall": "Elimina exactamente lo que añadió init"
+    },
+    "noData": "Todavía no hay datos de HAT en {{path}}. Ejecuta \"hat init\" y usa tu agente primero.",
+    "verifyOk": "Log de eventos verificado. Eventos comprobados: {{count}}. Cadena intacta.",
+    "verifyBroken": "El log de eventos está roto en el evento n.º {{seq}}: {{reason}}. Eventos verificados antes: {{count}}.",
+    "rebuildDone": "Proyecciones reconstruidas. Eventos reproducidos: {{count}}.",
+    "reasons": {
+      "seq-gap": "falta un evento o está desordenado",
+      "prev-hash-mismatch": "el enlace con el evento anterior no coincide",
+      "hash-mismatch": "se modificó el contenido del evento",
+      "malformed": "el evento está mal formado"
     }
   }
 }

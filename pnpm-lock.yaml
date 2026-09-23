@@ -196,9 +196,15 @@ importers:
 
   packages/cli:
     devDependencies:
+      '@hat/core':
+        specifier: workspace:*
+        version: link:../core
       '@hat/i18n':
         specifier: workspace:*
         version: link:../i18n
+      '@hat/store':
+        specifier: workspace:*
+        version: link:../store
       tsup:
         specifier: ^8.5.1
         version: 8.5.1(postcss@8.5.28)(typescript@7.0.2)(yaml@2.9.1)
@@ -215,7 +221,11 @@ importers:
 
   packages/server: {}
 
-  packages/store: {}
+  packages/store:
+    dependencies:
+      '@hat/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/web: {}
 

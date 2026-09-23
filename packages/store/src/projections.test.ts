@@ -1,0 +1,139 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { EventStore } from "./event-store.ts";
+import { autoTaskId } from "./projections.ts";
+import { draft } from "./test-helpers.ts";
+
+let now = new Date("2026-09-23T12:05:00.000Z");
+const clock = () => now;
+
+describe("projections", () => {
+  let store: EventStore;
+  beforeEach(() => {
+    now = new Date("2026-09-23T12:05:00.000Z");
+    store = EventStore.open(":memory:", { now: clock });
+  });
+  afterEach(() => store.close());
+
+  const column = (taskId = autoTaskId("run-1")) =>
+    store.board("project-1").find((card) => card.taskId === taskId)?.column;
+
+  it("creates one automatic task per run, titled from the first prompt", () => {
+    store.append(draft("session.started", { model: "m1" }));
+    store.append(draft("prompt.submitted", { prompt: "  Fix the\nflaky   test  " }, { minute: 1 }));
+    store.append(draft("prompt.submitted", { prompt: "second prompt" }, { minute: 2 }));
+    const [card] = store.board("project-1");
+    expect(card).toMatchObject({
+      taskId: "auto-run-1",
+      title: "Fix the flaky test",
+      origin: "auto",
+      attempts: 1,
+    });
+    expect(card?.latestRun).toMatchObject({ model: "m1", turns: 2, signal: "active" });
+  });
+
+  it("moves through the board columns as the run progresses", () => {
+    store.append(draft("session.started", {}, { minute: 0 }));
+    expect(column()).toBe("working");
+    store.append(
+      draft("permission.requested", { reason: "permission", toolName: "Bash" }, { minute: 1 }),
+    );
+    expect(column()).toBe("needs_you");
+    store.append(draft("tool.started", { toolName: "Bash" }, { minute: 2 }));
+    store.append(draft("tool.failed", { toolName: "Bash", error: "Exit code 1" }, { minute: 3 }));
+    expect(column()).toBe("working");
+    store.append(draft("turn.stopped", {}, { minute: 4 }));
+    expect(column()).toBe("review");
+    store.append(
+      draft(
+        "task.accepted",
+        {},
+        { source: "user", runId: undefined, taskId: "auto-run-1", minute: 5 },
+      ),
+    );
+    expect(column()).toBe("done");
+    expect(store.run("run-1")).toMatchObject({ toolCalls: 1, toolFailures: 1 });
+  });
+
+  it("marks quiet active runs as needing the human", () => {
+    store.append(draft("tool.started", { toolName: "Bash" }, { minute: 0 }));
+    now = new Date("2026-09-23T12:30:00.000Z");
+    expect(column()).toBe("needs_you");
+  });
+
+  it("uses occurredAt, not arrival order, for the run's last signal", () => {
+    store.append(draft("turn.stopped", {}, { minute: 4 }));
+    store.append(draft("tool.completed", { toolName: "Read" }, { minute: 3 }));
+    expect(store.run("run-1")).toMatchObject({
+      signal: "stopped",
+      startedAt: "2026-09-23T12:03:00.000Z",
+    });
+  });
+
+  it("maps failures and interruptions", () => {
+    store.append(draft("turn.failed", { errorType: "rate_limit" }));
+    expect(column()).toBe("dropped");
+    store.append(draft("turn.interrupted", {}, { source: "codex", runId: "run-2", minute: 1 }));
+    expect(column(autoTaskId("run-2"))).toBe("review");
+  });
+
+  it("links runs as attempts of a user task and removes the empty automatic task", () => {
+    store.append(
+      draft(
+        "task.created",
+        { title: "Ship login" },
+        { source: "user", runId: undefined, taskId: "t1" },
+      ),
+    );
+    expect(column("t1")).toBe("backlog");
+    store.append(draft("session.started", {}, { runId: "run-a", minute: 1 }));
+    store.append(draft("session.started", {}, { runId: "run-b", minute: 2 }));
+    store.append(
+      draft("run.linked", {}, { source: "user", runId: "run-a", taskId: "t1", minute: 3 }),
+    );
+    store.append(
+      draft("run.linked", {}, { source: "user", runId: "run-b", taskId: "t1", minute: 4 }),
+    );
+    const board = store.board("project-1");
+    expect(board.map((c) => c.taskId)).toEqual(["t1"]);
+    expect(board[0]).toMatchObject({
+      title: "Ship login",
+      attempts: 2,
+      latestRun: { id: "run-b" },
+    });
+  });
+
+  it("rebuilds identical projections from the log", () => {
+    store.append(
+      draft("goal.created", { title: "Auth" }, { source: "user", runId: undefined, goalId: "g1" }),
+    );
+    store.append(
+      draft(
+        "task.created",
+        { title: "Login" },
+        { source: "user", runId: undefined, taskId: "t1", goalId: "g1" },
+      ),
+    );
+    store.append(draft("session.started", {}, { minute: 1 }));
+    store.append(draft("prompt.submitted", { prompt: "go" }, { minute: 2 }));
+    store.append(draft("run.linked", {}, { source: "user", taskId: "t1", minute: 3 }));
+    store.append(draft("session.started", {}, { runId: "run-2", minute: 4 }));
+    store.append(
+      draft(
+        "task.dropped",
+        { reason: "dup" },
+        { source: "user", runId: undefined, taskId: "auto-run-2", minute: 5 },
+      ),
+    );
+    const before = {
+      board: store.board("project-1"),
+      run: store.run("run-1"),
+      projects: store.projects(),
+    };
+    expect(store.rebuild()).toEqual({ events: 7 });
+    expect({
+      board: store.board("project-1"),
+      run: store.run("run-1"),
+      projects: store.projects(),
+    }).toEqual(before);
+  });
+});

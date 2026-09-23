@@ -24,7 +24,7 @@ Chain format (event schema v1):
 * `seq`: integer assigned by the server, starting at 1, gap-free, strictly increasing. **Added to the envelope** and covered by the hash. It is the chain position and the SSE event id (`Last-Event-ID` resumes a stream).
 * `prevHash`: `hash` of the event with `seq - 1`; for `seq = 1`, 64 zeros.
 * `hash = hex(sha256(UTF-8(prevHash + JCS(event without "hash"))))`, as in the brief.
-* Numbers in events must be integers within the safe range or be stored as strings; non-integer numbers are rejected (I-JSON, which JCS assumes).
+* Events must be plain JSON: no `undefined` inside arrays, no `NaN`/`Infinity`, no BigInt. Numbers are IEEE-754 doubles, as JCS assumes; object properties whose value is `undefined` are omitted, like `JSON.stringify`.
 * `occurredAt` is stamped by the hook (agents send no timestamp); `receivedAt` and `seq` by the server. The timeline sorts by `(occurredAt, seq)`; the audit order is `seq`.
 
 `turn.interrupted` is added to the v1 type list (spike S1). No events have been stored yet, so this does not need a version bump.
@@ -33,7 +33,7 @@ Chain format (event schema v1):
 
 * Good, because anyone can verify an export with an off-the-shelf JCS library and sha256.
 * Good, because gaps or reordering are detectable from `seq` alone.
-* Bad, because floats are not allowed in stored payloads; durations are integer milliseconds.
+* Bad, because integers above 2^53 lose precision (as in any JavaScript JSON); HAT's own fields use integer milliseconds and counts well below that.
 
 ## More Information
 

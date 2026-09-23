@@ -1,4 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ulid } from "@hat/core";
+import { DATABASE_FILENAME, EventStore } from "@hat/store";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import pkg from "../package.json" with { type: "json" };
 import { COMMANDS, run } from "./cli.ts";
 
@@ -30,5 +35,44 @@ describe("hat CLI", () => {
     const { code, err } = capture(["nope"]);
     expect(code).toBe(2);
     expect(err).toContain('"nope"');
+  });
+});
+
+describe("hat verify / rebuild", () => {
+  let home: string;
+  beforeEach(() => {
+    home = mkdtempSync(join(tmpdir(), "hat-cli-"));
+  });
+  afterEach(() => rmSync(home, { recursive: true, force: true }));
+
+  const env = () => ({ LANG: "en_US.UTF-8", HAT_HOME: home });
+
+  it("explains when there is no data yet", () => {
+    const { code, out } = capture(["verify"], env());
+    expect(code).toBe(0);
+    expect(out).toContain("No HAT data yet");
+  });
+
+  it("verifies and rebuilds an existing log", () => {
+    const store = EventStore.open(join(home, DATABASE_FILENAME));
+    store.append({
+      id: ulid(),
+      schemaVersion: 1,
+      occurredAt: new Date().toISOString(),
+      source: "codex",
+      projectId: "p",
+      runId: "r",
+      type: "session.started",
+      payload: {},
+    });
+    store.close();
+    expect(capture(["verify"], env())).toMatchObject({
+      code: 0,
+      out: "Event log verified. Events checked: 1. Chain intact.",
+    });
+    expect(capture(["rebuild"], { ...env(), LANG: "es_ES.UTF-8" })).toMatchObject({
+      code: 0,
+      out: "Proyecciones reconstruidas. Eventos reproducidos: 1.",
+    });
   });
 });
