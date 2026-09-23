@@ -6,8 +6,12 @@
 
 [English](README.md)
 
-> **Estado: pre-alfa.** Hito M1 de v0.1 (log de eventos y almacenamiento).
-> Todavía no hay nada que instalar.
+> **Estado: previo a la primera versión.** Los hitos M0–M5 de v0.1 están
+> implementados y probados en Linux, macOS y Windows; falta M6 (una semana de
+> uso real y la publicación de 0.1.0). Aún no está publicado en npm. Estado
+> completo, benchmarks y costes: [docs/REPORT.es.md](docs/REPORT.es.md).
+
+![Tablero de HAT en modo oscuro](docs/images/board-dark-es.png)
 
 HAT es un observador local y open source para agentes de código. Convierte su
 actividad en un tablero kanban auditable y responde a una pregunta: **¿mi
@@ -37,7 +41,7 @@ produjo.
 No lanza ni orquesta agentes, no llama a ningún LLM, no gasta tokens y no envía
 datos fuera de tu máquina. No hay telemetría.
 
-## CLI prevista
+## CLI
 
 ```
 hat init        Instala los hooks de HAT para los agentes detectados
@@ -51,6 +55,8 @@ hat uninstall   Elimina exactamente lo que añadió init
 
 ## Documentación
 
+- [Guía de uso](docs/user-guide.es.md)
+- [Informe: estado, arquitectura, benchmarks y costes](docs/REPORT.es.md)
 - [Documento del proyecto](docs/PROJECT_BRIEF.md): visión, alcance y hoja de ruta
 - [Arquitectura](docs/architecture.md) (en inglés)
 - [Registros de decisiones de arquitectura](docs/adr/) (en inglés)

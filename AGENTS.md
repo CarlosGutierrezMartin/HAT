@@ -36,6 +36,7 @@ packages/store                SQLite, migrations, append-only log, projections
 packages/adapters/claude-code Claude Code payload normalization + hook installer
 packages/adapters/codex       Codex payload normalization + hook installer
 packages/server               Fastify API, ingest, SSE, local auth
+packages/capture              hook runtime (project/Git detection, harness snapshot, spool)
 packages/cli                  `hat` binary; the only published package (@hat-tool/cli)
 packages/web                  React dashboard
 packages/i18n                 en/es catalogs shared by CLI and web
@@ -57,6 +58,8 @@ pnpm test             # Vitest, all packages
 pnpm test packages/core   # one package
 pnpm build            # builds the CLI bundle
 pnpm check             # everything CI runs
+pnpm e2e               # Playwright + axe against the built CLI (build first)
+node bench/hook-latency.mjs   # hook latency budget (see docs/REPORT.md)
 ```
 
 Run `pnpm lint && pnpm typecheck && pnpm test` before every commit.

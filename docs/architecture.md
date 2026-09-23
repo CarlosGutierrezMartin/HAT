@@ -19,6 +19,7 @@ flowchart LR
   CC -- "hook: JSON" --> HK
   CX -- "hook: JSON" --> HK
   HK -- "POST /api/ingest" --> SV
+  OT["Agent OpenTelemetry (optional)"] -- "POST /v1/logs, /v1/traces" --> SV
   HK -. "server unreachable" .-> SP
   SP -. "ingested on startup" .-> SV
   SV --> DB
@@ -40,17 +41,18 @@ flowchart LR
 
 ## Packages
 
-| Package | Responsibility | Status |
-|---|---|---|
-| `@hat/core` | Event schema (Zod), domain types, enums, schema version, JCS, hash chain (`@hat/core/chain`), redaction, capture levels, upcasters, board rules | M1 done |
-| `@hat/store` | `node:sqlite`, migrations, append-only log (triggers), idempotent append, verify, projections, rebuild | M1 done |
-| `@hat/adapter-claude-code` | Claude Code payloads → HAT events; hook install/uninstall | M0 stub |
-| `@hat/adapter-codex` | Codex payloads → HAT events; hook install/uninstall | M0 stub |
-| `@hat/server` | HTTP API, ingest, SSE, dashboard serving, local auth | M0 stub |
-| `@hat-tool/cli` | `hat` binary; bundles everything above (only published package) | `--help`, `--version`, `verify`, internal `rebuild` |
-| `@hat/web` | React dashboard | M0 stub |
-| `@hat/i18n` | en/es catalogs shared by CLI and web | M0: catalogs + parity test |
-| `@hat/mcp` | MCP self-report server | Placeholder until v0.3 |
+| Package | Responsibility |
+|---|---|
+| `@hat/core` | Event schema (Zod 4), enums, API contract, JCS, hash chain (`/chain`), redaction, capture levels, upcasters, board rules, safe file editing (`/files`), install contract (`/install`), pure-JS SHA-256 |
+| `@hat/store` | `node:sqlite`, migrations, append-only log with triggers, idempotent append, verify, projections, rebuild, metrics, harness blobs |
+| `@hat/adapter-claude-code` | Claude Code normalization (real fixtures), settings and local-plugin installers |
+| `@hat/adapter-codex` | Codex normalization (validated against the official schemas), `hooks.json` installer |
+| `@hat/capture` | Hook runtime: project and Git detection without spawning `git`, harness snapshot, delivery with spool fallback |
+| `@hat/server` | Fastify API, SSE, token and Host/Origin checks, spool drain, OTLP/HTTP JSON receiver, static dashboard |
+| `@hat/web` | React dashboard |
+| `@hat/i18n` | en/es catalogs shared by CLI and dashboard |
+| `@hat-tool/cli` | `hat` binary (`dist/bin.js`), hook bundle (`dist/hook.cjs`, 17 KB) and dashboard (`dist/web`) |
+| `@hat/mcp` | Placeholder until v0.3 |
 
 ## Adapter contract
 

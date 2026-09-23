@@ -6,8 +6,12 @@
 
 [Español](README.es.md)
 
-> **Status: pre-alpha.** Milestone M1 of v0.1 (event log and storage). Nothing
-> to install yet.
+> **Status: pre-release.** v0.1 milestones M0–M5 are implemented and tested on
+> Linux, macOS and Windows; M6 (a week of dogfooding and the 0.1.0 release) is
+> pending. Not published to npm yet. Full status, benchmarks and costs:
+> [docs/REPORT.md](docs/REPORT.md).
+
+![HAT board](docs/images/board-light.png)
 
 HAT is a local, open-source observer for coding agents. It turns their activity
 into an auditable kanban board and answers one question: **is my harness
@@ -36,7 +40,7 @@ of work** (task, attempt, goal) with the **harness** that produced it.
 It does not launch or orchestrate agents, call any LLM, spend tokens, or send
 any data off your machine. There is no telemetry.
 
-## Planned CLI
+## CLI
 
 ```
 hat init        Install HAT hooks for detected agents
@@ -50,6 +54,8 @@ hat uninstall   Remove exactly what init added
 
 ## Documentation
 
+- [User guide](docs/user-guide.md)
+- [Report: status, architecture, benchmarks and costs](docs/REPORT.md)
 - [Project brief](docs/PROJECT_BRIEF.md): vision, scope and roadmap (Spanish)
 - [Architecture](docs/architecture.md)
 - [Architecture decision records](docs/adr/)

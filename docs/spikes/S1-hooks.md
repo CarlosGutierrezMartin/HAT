@@ -1,7 +1,7 @@
 # S1: Agent hooks
 
-- **Status:** Done (documentation and source). Real captured fixtures still
-  pending, see [Open items](#open-items).
+- **Status:** Done. Real Claude Code fixtures captured on Linux (9 hooks);
+  Codex fixtures are schema-conformant but synthetic. See [Open items](#open-items).
 - **Date checked:** 2026-09-23
 - **Question:** Which hooks do Claude Code and Codex expose today, with which
   payloads, and in which files are they configured?
@@ -117,10 +117,12 @@ Hook entries merge across levels. Handler types: `command`, `http`,
 
 ## Open items
 
-- [ ] Capture real payloads for every mapped event on macOS, Linux and
-      Windows for both agents, anonymize them, and store them under
-      `fixtures/<agent>/<event>.json`. No agent CLI was available in the
-      research environment. M2's acceptance criteria depend on this.
+- [x] Real Claude Code 2.1.281 payloads on Linux for SessionStart,
+      UserPromptSubmit, PreToolUse, PostToolUse, PostToolUseFailure, Stop,
+      SubagentStart, SubagentStop and SessionEnd (`fixtures/claude-code/`).
+- [ ] Claude Code: PermissionRequest, Notification, StopFailure, PostCompact;
+      captures from macOS and Windows.
+- [ ] Codex: real captures (the environment had no OpenAI login).
 - [ ] Confirm from a real Codex `PostToolUse` fixture whether a tool failure
       can be derived from `tool_response`.
 - [ ] Confirm how a user trusts a hook in the Codex UI, from the official docs.

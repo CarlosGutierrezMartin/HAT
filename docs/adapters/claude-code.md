@@ -31,5 +31,5 @@ sources: [spike S1](../spikes/S1-hooks.md). Checked on 2026-09-23.
 
 ## Fixtures
 
-Real, anonymized payloads go in `fixtures/claude-code/<Event>.json`. None
-captured yet (S1 open items).
+Real, anonymized payloads from Claude Code 2.1.281 on Linux are in
+`fixtures/claude-code/` (see its README for what is still missing).

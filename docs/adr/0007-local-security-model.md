@@ -26,3 +26,15 @@ Chosen option: "Loopback + token + Host/Origin validation", because loopback alo
 
 * Good, because other sites open in the browser cannot read or write HAT data.
 * Bad, because every client (hooks, dashboard, CLI) must read the token.
+
+## Implementation notes (2026-09-23)
+
+* The dashboard keeps the token in memory and in `sessionStorage` (scoped to
+  the tab, cleared when it closes) so that a reload does not force the user
+  back to `hat start`. It is removed from the address bar immediately and sent
+  only in the `x-hat-token` header; live updates use a `fetch` stream instead
+  of `EventSource` so the token never goes in a URL.
+* The server also answers with `x-content-type-options`, `referrer-policy`,
+  `x-frame-options: DENY` and a strict Content-Security-Policy for the page.
+* A wrong `Host` returns 421, a foreign `Origin` 403, a missing or wrong token
+  401 (constant-time comparison). Covered by `packages/server/src/server.test.ts`.
