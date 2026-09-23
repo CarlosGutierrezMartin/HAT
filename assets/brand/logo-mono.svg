@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">HAT</title>
+  <!-- Monochrome variant: inherits the surrounding text colour. -->
+  <g fill="currentColor">
+    <path d="M12 42a20 20 0 0 1 40 0z"/>
+    <path d="M6 44h52v6H6z"/>
+  </g>
+</svg>

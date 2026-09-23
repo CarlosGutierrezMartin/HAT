@@ -1,0 +1,42 @@
+{
+  "date": "2026-09-23T21:21:13.147Z",
+  "node": "v22.22.2",
+  "platform": "linux x64",
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cpus": 4,
+  "samples": 40,
+  "results": [
+    {
+      "name": "node-baseline",
+      "n": 40,
+      "p50": 28.4,
+      "p95": 36,
+      "max": 39.4,
+      "mean": 29.5
+    },
+    {
+      "name": "spool",
+      "n": 40,
+      "p50": 43.1,
+      "p95": 57.3,
+      "max": 60.4,
+      "mean": 45.2
+    },
+    {
+      "name": "server",
+      "n": 40,
+      "p50": 54.9,
+      "p95": 73.7,
+      "max": 78.1,
+      "mean": 57.1
+    },
+    {
+      "name": "session-start",
+      "n": 40,
+      "p50": 60.6,
+      "p95": 71.8,
+      "max": 78.3,
+      "mean": 61.8
+    }
+  ]
+}

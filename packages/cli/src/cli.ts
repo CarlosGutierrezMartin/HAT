@@ -1,0 +1,92 @@
+import { runHook } from "@hat/capture";
+import { doctor } from "./commands/doctor.ts";
+import { init, uninstall } from "./commands/install.ts";
+import { exportEvents, rebuild, start, status, verify } from "./commands/server.ts";
+import { type CliContext, createContext, type Io, parseArgs } from "./context.ts";
+
+export const COMMANDS = [
+  "init",
+  "start",
+  "status",
+  "doctor",
+  "verify",
+  "export",
+  "uninstall",
+] as const;
+export type Command = (typeof COMMANDS)[number];
+
+/** Development and plumbing commands, not listed in help. */
+export const INTERNAL_COMMANDS = ["rebuild", "hook"] as const;
+
+export type { Io };
+
+function help(ctx: CliContext): string {
+  const pad = Math.max(...COMMANDS.map((c) => c.length), "--version".length) + 2;
+  return [
+    `${ctx.t("app.name")}: ${ctx.t("app.fullName")} v${ctx.version}`,
+    "",
+    ctx.t("cli.usage"),
+    "",
+    ctx.t("cli.commandsHeading"),
+    ...COMMANDS.map((c) => `  ${c.padEnd(pad)}${ctx.t(`cli.commands.${c}`)}`),
+    "",
+    ctx.t("cli.optionsHeading"),
+    `  ${"--help".padEnd(pad)}${ctx.t("cli.options.help")}`,
+    `  ${"--version".padEnd(pad)}${ctx.t("cli.options.version")}`,
+    "",
+    ctx.t("cli.helpDetails"),
+  ].join("\n");
+}
+
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+/** Runs the CLI and returns the process exit code. */
+export async function run(
+  argv: readonly string[],
+  io: Io,
+  env: NodeJS.ProcessEnv = process.env,
+  overrides: Partial<CliContext> = {},
+): Promise<number> {
+  const ctx = createContext(io, env, overrides);
+  const args = parseArgs(argv);
+  if (args.flags.version === true && !args.command) {
+    io.out(ctx.version);
+    return 0;
+  }
+  if (!args.command || args.flags.help === true) {
+    io.out(help(ctx));
+    return 0;
+  }
+  switch (args.command) {
+    case "init":
+      return init(ctx, args);
+    case "uninstall":
+      return uninstall(ctx, args);
+    case "start":
+      return start(ctx, args);
+    case "status":
+      return status(ctx);
+    case "doctor":
+      return doctor(ctx);
+    case "verify":
+      return verify(ctx);
+    case "export":
+      return exportEvents(ctx, args);
+    case "rebuild":
+      return rebuild(ctx);
+    case "hook":
+      // `hat hook <agent> <event>`: same runtime as ~/.hat/bin/hook.cjs, slower to start.
+      await runHook(args.positionals[0] ?? "", args.positionals[1] ?? "", {
+        env,
+        stdin: await readStdin(),
+      });
+      return 0;
+    default:
+      io.err(ctx.t("cli.unknownCommand", { command: args.command }));
+      return 2;
+  }
+}

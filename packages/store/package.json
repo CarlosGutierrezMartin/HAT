@@ -1,0 +1,17 @@
+{
+  "name": "@hat/store",
+  "version": "0.0.0",
+  "private": true,
+  "description": "SQLite access, migrations, append-only event log and rebuildable projections.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hat/core": "workspace:*"
+  }
+}

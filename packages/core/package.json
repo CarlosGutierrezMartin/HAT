@@ -1,0 +1,29 @@
+{
+  "name": "@hat/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Event schema, domain types, enums, hashing and redaction utilities.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./chain": "./src/chain.ts",
+    "./adapter": "./src/adapter.ts",
+    "./capture": "./src/capture.ts",
+    "./enums": "./src/enums.ts",
+    "./redact": "./src/redact.ts",
+    "./ulid": "./src/ulid.ts",
+    "./jcs": "./src/jcs.ts",
+    "./home": "./src/home.ts",
+    "./files": "./src/files.ts",
+    "./install": "./src/install.ts",
+    "./sha256": "./src/sha256.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "sideEffects": false
+}

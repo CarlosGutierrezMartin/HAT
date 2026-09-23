@@ -1,0 +1,104 @@
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { homePath } from "@hat/core/home";
+import { isHatHandler } from "@hat/core/install";
+import { EventStore } from "@hat/store";
+import type { CliContext } from "../context.ts";
+import { readManifest } from "./install.ts";
+import { health, spoolCount } from "./server.ts";
+
+type Level = "ok" | "warn" | "fail";
+const SYMBOL: Record<Level, string> = { ok: "✓", warn: "!", fail: "✗" };
+const MIN_NODE = [22, 13];
+
+/** `hat doctor`: actionable checks in the user's language (brief §11). */
+export async function doctor(ctx: CliContext): Promise<number> {
+  const results: [Level, string][] = [];
+  const add = (level: Level, key: string, params: Record<string, string | number> = {}) =>
+    results.push([level, ctx.t(`cli.doctor.${key}`, params)]);
+
+  const [major = 0, minor = 0] = process.versions.node.split(".").map(Number);
+  const nodeOk =
+    major > (MIN_NODE[0] as number) || (major === MIN_NODE[0] && minor >= (MIN_NODE[1] as number));
+  add(nodeOk ? "ok" : "fail", nodeOk ? "nodeOk" : "nodeOld", { version: process.versions.node });
+
+  const tokenPath = homePath(ctx.home, "token");
+  if (!existsSync(tokenPath)) add("warn", "tokenMissing");
+  else if (ctx.platform !== "win32" && (statSync(tokenPath).mode & 0o077) !== 0)
+    add("fail", "tokenPerms", { path: tokenPath });
+  else add("ok", "tokenOk");
+
+  const launcher = homePath(ctx.home, "hookLauncher");
+  const bundle = join(ctx.distDir, "hook.cjs");
+  const records = readManifest(ctx.home).records;
+  if (records.length === 0) add("warn", "notInstalled");
+  else if (!existsSync(launcher)) add("fail", "launcherMissing", { path: launcher });
+  else if (existsSync(bundle) && readFileSync(bundle, "utf8") !== readFileSync(launcher, "utf8"))
+    add("warn", "launcherStale");
+  else add("ok", "launcherOk");
+
+  for (const record of records) {
+    const agent = ctx.t(`web.agents.${record.agent}`);
+    const files =
+      record.mode === "plugin"
+        ? [join(ctx.home, "claude-plugin", "hat", "hooks", "hooks.json")]
+        : record.files.map((f) => f.path);
+    for (const path of files) {
+      let hooks: unknown[] = [];
+      try {
+        const json = JSON.parse(readFileSync(path, "utf8")) as {
+          hooks?: Record<string, { hooks?: unknown[] }[]>;
+        };
+        hooks = Object.values(json.hooks ?? {}).flatMap((groups) =>
+          groups.flatMap((g) => g.hooks ?? []),
+        );
+      } catch {
+        // Reported below as missing.
+      }
+      const ours = hooks.filter((h) => isHatHandler(h, launcher)) as {
+        command?: string;
+        args?: string[];
+      }[];
+      if (ours.length === 0) {
+        add("fail", "hooksMissing", { agent, path });
+        continue;
+      }
+      const nodes = new Set(
+        ours
+          .map((h) => (h.args ? h.command : /^"([^"]+)"/.exec(h.command ?? "")?.[1]))
+          .filter(Boolean),
+      );
+      const missing = [...nodes].filter((n) => !existsSync(n as string));
+      if (missing.length > 0) add("fail", "nodeMoved", { agent, path: missing.join(", ") });
+      else add("ok", "hooksOk", { agent, count: ours.length });
+    }
+    if (record.agent === "codex") add("warn", "codexTrust");
+  }
+
+  const h = await health(ctx.home);
+  add(h ? "ok" : "warn", h ? "serverOk" : "serverDown", h ? { events: h.events } : {});
+
+  const pending = spoolCount(ctx.home);
+  add(pending === 0 ? "ok" : "warn", pending === 0 ? "spoolEmpty" : "spoolPending", {
+    count: pending,
+  });
+
+  const db = homePath(ctx.home, "database");
+  if (existsSync(db)) {
+    const store = EventStore.open(db);
+    try {
+      const v = store.verify();
+      add(v.ok ? "ok" : "fail", v.ok ? "chainOk" : "chainBroken", {
+        count: v.count,
+        seq: v.firstBreak?.seq ?? 0,
+      });
+    } finally {
+      store.close();
+    }
+  }
+
+  for (const [level, message] of results) {
+    (level === "fail" ? ctx.io.err : ctx.io.out)(`${SYMBOL[level]} ${message}`);
+  }
+  return results.some(([level]) => level === "fail") ? 1 : 0;
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="t">
+  <title id="t">HAT</title>
+  <!-- Provisional mark: an engineering hard hat. Final design pending (brief §15). -->
+  <g fill="#E8A317" stroke="#1F2933" stroke-width="3" stroke-linejoin="round">
+    <path d="M12 42a20 20 0 0 1 40 0z"/>
+    <path d="M6 42h52v6H6z"/>
+    <path d="M28 22h8v20h-8z" fill="#F5C04A"/>
+  </g>
+</svg>

@@ -1,0 +1,15 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+*.log
+.env
+.env.*
+# Local HAT data when HAT_HOME points inside the repo during development
+.hat/
+playwright-report/
+test-results/
+# Machine-specific agent settings (HAT writes its hooks here in project scope)
+.claude/settings.local.json
+/e2e-results/

@@ -1,0 +1,14 @@
+{
+  "name": "@hat/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shared translation catalogs (en, es).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
