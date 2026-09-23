@@ -1,8 +1,9 @@
 # Claude Code fixtures
 
 Real payloads captured on **2026-09-23** from **Claude Code 2.1.281** on
-**Linux x64**, then anonymized with `scripts/anonymize-fixture.mjs` and
-reviewed by hand.
+**Linux x64**, then anonymized with the helper that is now `hat fixtures anonymize` and
+reviewed by hand. To add captures, see
+[docs/contributing-fixtures.md](../../docs/contributing-fixtures.md).
 
 | File | Captured from |
 |---|---|

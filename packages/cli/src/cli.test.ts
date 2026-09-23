@@ -214,3 +214,35 @@ describe("hat verify / export / rebuild", () => {
     );
   });
 });
+
+describe("hat fixtures (internal)", () => {
+  it("anonymizes captured payloads and lists missing hook events", async () => {
+    expect((await hat(["fixtures", "anonymize"])).out).toContain("No captured payloads");
+    const dir = join(hatHome, "fixtures", "claude-code");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(dir, "linux-Stop-01J0000000000000000000000A.json"),
+      JSON.stringify({ cwd: join(userHome, "code"), hook_event_name: "Stop" }),
+    );
+    const { code, out } = await hat(["fixtures", "anonymize", "--output", "out"]);
+    expect(code).toBe(0);
+    expect(out).toContain("claude-code: captured Stop. Still missing: SessionStart");
+    const written = JSON.parse(
+      readFileSync(
+        join(project, "out", "claude-code", "linux-Stop-01J0000000000000000000000A.json"),
+        "utf8",
+      ),
+    );
+    expect(written.cwd).toBe("/home/dev/project");
+  });
+
+  it("warns in doctor while capture is on", async () => {
+    mkdirSync(hatHome, { recursive: true });
+    writeFileSync(join(hatHome, "config.json"), JSON.stringify({ captureFixtures: true }));
+    expect((await hat(["doctor"])).out).toContain("Fixture capture is on");
+  });
+
+  it("rejects an unknown fixtures action", async () => {
+    expect(await hat(["fixtures"])).toMatchObject({ code: 2 });
+  });
+});

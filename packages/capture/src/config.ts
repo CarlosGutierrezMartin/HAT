@@ -8,6 +8,11 @@ export interface GlobalConfig {
   captureLevel?: CaptureLevel;
   /** Minutes without events before an active run leaves Working. */
   staleAfterMinutes?: number;
+  /**
+   * Also save every raw hook payload to `~/.hat/fixtures/` so it can be
+   * anonymized into a test fixture. Off by default: raw payloads hold secrets.
+   */
+  captureFixtures?: boolean;
 }
 
 /** Optional, versionable per-repository settings in `hat.config.json` (brief §10). */

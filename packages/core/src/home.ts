@@ -14,6 +14,7 @@ export const HOME_FILES = {
   logs: "logs",
   bin: "bin",
   backups: "backups",
+  fixtures: "fixtures",
   hookLauncher: join("bin", "hook.cjs"),
   claudePlugin: "claude-plugin",
 } as const;

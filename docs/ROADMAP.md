@@ -12,7 +12,7 @@ is v0.2 or later.
 
 | # | Item | Why | Size | Prio |
 |---|---|---|---|---|
-| 1.1 | **Fixture capture mode**: `HAT_CAPTURE_FIXTURES=1` makes `hat hook` also write the untouched payload to `~/.hat/fixtures/<agent>/<event>.json`, then `scripts/anonymize-fixture.mjs` cleans it | Real Codex payloads and Claude Code payloads from macOS and Windows are still missing (REPORT §7). Makes it one command for any contributor with a logged-in agent | S | P0 |
+| 1.1 | **Fixture capture mode** (done): `"captureFixtures": true` in `~/.hat/config.json` makes the hook also save the untouched payload to `~/.hat/fixtures/<agent>/`, and `hat fixtures anonymize` cleans it. See [contributing-fixtures.md](contributing-fixtures.md) | Real Codex payloads and Claude Code payloads from macOS and Windows are still missing (REPORT §7). Makes it one command for any contributor with a logged-in agent | S | P0 |
 | 1.2 | Capture the 4 missing Claude Code events (`PermissionRequest`, `Notification`, `StopFailure`, `PostCompact`) and real Codex events with 1.1 | Their mapping comes from the docs, not from captures (brief §0.5) | S (needs the maintainer's machine) | P0 |
 | 1.3 | **Server lifecycle**: `hat start --background` (detached, PID in `server.json`) and `hat stop`; optional `hat service install` for launchd, systemd user units and Windows Task Scheduler | Today, if the user forgets `hat start`, events wait in the spool and the board looks stale. That is the most likely first-week complaint | M | P0 (background), P1 (service) **ADR** |
 | 1.4 | **Release pipeline**: Changesets release workflow, npm publish from GitHub Actions with provenance, claim the `@hat-tool` scope, SBOM in the release | ADR 0012 and ADR 0019; nothing is published yet | M | P0 |

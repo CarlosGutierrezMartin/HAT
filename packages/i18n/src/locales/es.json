@@ -92,7 +92,15 @@
       "spoolEmpty": "El spool está vacío.",
       "spoolPending": "{{count}} ficheros esperando en el spool: se ingieren al arrancar el servidor.",
       "chainOk": "Cadena del log de eventos intacta ({{count}} eventos).",
-      "chainBroken": "Cadena del log rota en el evento n.º {{seq}}. Ejecuta \"hat verify\" para ver los detalles."
+      "chainBroken": "Cadena del log rota en el evento n.º {{seq}}. Ejecuta \"hat verify\" para ver los detalles.",
+      "fixturesOn": "La captura de fixtures está activada: los payloads en bruto, que pueden contener secretos, se guardan en {{path}}. Desactívala cuando termines."
+    },
+    "fixtures": {
+      "usage": "Uso: hat fixtures anonymize [fichero] [--output <dir>]",
+      "none": "No hay payloads capturados. Pon \"captureFixtures\": true en ~/.hat/config.json y usa antes tu agente.",
+      "written": "{{count}} payloads anonimizados en {{path}}.",
+      "captured": "{{agent}}: capturados {{events}}. Faltan: {{missing}}.",
+      "review": "Revisa cada fichero a mano antes de hacer commit: anonimizar ayuda, pero no es una garantía."
     }
   },
   "web": {

@@ -78,6 +78,16 @@ export async function doctor(ctx: CliContext): Promise<number> {
   const h = await health(ctx.home);
   add(h ? "ok" : "warn", h ? "serverOk" : "serverDown", h ? { events: h.events } : {});
 
+  try {
+    const config = JSON.parse(readFileSync(homePath(ctx.home, "config"), "utf8")) as {
+      captureFixtures?: unknown;
+    };
+    if (config.captureFixtures === true)
+      add("warn", "fixturesOn", { path: homePath(ctx.home, "fixtures") });
+  } catch {
+    // No global config.
+  }
+
   const pending = spoolCount(ctx.home);
   add(pending === 0 ? "ok" : "warn", pending === 0 ? "spoolEmpty" : "spoolPending", {
     count: pending,
