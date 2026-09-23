@@ -15,3 +15,10 @@ describe("sha256Hex", () => {
     expect(sha256Hex(text)).toBe(createHash("sha256").update(text).digest("hex"));
   });
 });
+
+describe("sha256Hex on bytes", () => {
+  it("matches node:crypto for a 300 KiB buffer", () => {
+    const bytes = new Uint8Array(300 * 1024).map((_, i) => (i * 31) % 256);
+    expect(sha256Hex(bytes)).toBe(createHash("sha256").update(bytes).digest("hex"));
+  });
+});

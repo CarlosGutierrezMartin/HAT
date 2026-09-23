@@ -26,9 +26,18 @@ export interface HarnessSnapshot {
   blobs: { sha256: string; size: number; content: string }[];
 }
 
-// Loaded lazily: only SessionStart needs it (see transport.ts for why).
+import { sha256Hex } from "@hat/core/sha256";
+
+/**
+ * Small inputs use the pure-JS SHA-256: loading `node:crypto` costs 13 ms on
+ * Linux and more on Windows, which pushed SessionStart over the 150 ms budget
+ * on Windows CI. Large files use `node:crypto`, loaded lazily.
+ */
+const PURE_JS_LIMIT = 64 * 1024;
 const sha256 = (data: string | Uint8Array) =>
-  process.getBuiltinModule("node:crypto").createHash("sha256").update(data).digest("hex");
+  typeof data !== "string" && data.length > PURE_JS_LIMIT
+    ? process.getBuiltinModule("node:crypto").createHash("sha256").update(data).digest("hex")
+    : sha256Hex(data);
 const SKIP_DIRS = new Set([".git", "node_modules"]);
 
 function expand(root: string, pattern: string, limit: number): string[] {

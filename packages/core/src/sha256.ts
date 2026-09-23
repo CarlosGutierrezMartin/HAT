@@ -1,5 +1,5 @@
 /**
- * Small synchronous SHA-256 (FIPS 180-4) for short strings. Used on the hook's
+ * Small synchronous SHA-256 (FIPS 180-4) for short inputs. Used on the hook's
  * hot path, where loading `node:crypto` costs ~13 ms per process. Tested
  * against `node:crypto` for equality.
  */
@@ -16,8 +16,8 @@ const K = new Uint32Array([
 
 const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n));
 
-export function sha256Hex(text: string): string {
-  const data = new TextEncoder().encode(text);
+export function sha256Hex(input: string | Uint8Array): string {
+  const data = typeof input === "string" ? new TextEncoder().encode(input) : input;
   const bitLength = data.length * 8;
   const padded = new Uint8Array(Math.ceil((data.length + 9) / 64) * 64);
   padded.set(data);
