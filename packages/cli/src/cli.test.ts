@@ -246,3 +246,50 @@ describe("hat fixtures (internal)", () => {
     expect(await hat(["fixtures"])).toMatchObject({ code: 2 });
   });
 });
+
+describe("hat doctor delivery checks", () => {
+  it("reports recent hook errors and failed spool files", async () => {
+    const logs = join(hatHome, "logs");
+    mkdirSync(join(hatHome, "spool", "failed"), { recursive: true });
+    mkdirSync(logs, { recursive: true });
+    writeFileSync(join(hatHome, "spool", "failed", "x.jsonl"), "{}\n");
+    const now = new Date().toISOString();
+    writeFileSync(
+      join(logs, "hook.log"),
+      [
+        JSON.stringify({ time: now, level: "error", message: "boom" }),
+        JSON.stringify({ time: "2020-01-01T00:00:00.000Z", level: "error", message: "old" }),
+        JSON.stringify({ time: now, level: "warn", message: "meh" }),
+        "{truncated",
+      ].join("\n"),
+    );
+    const { out } = await hat(["doctor"]);
+    expect(out).toContain("1 hook errors in the last 24 hours");
+    expect(out).toContain("1 spool files could not be ingested");
+  });
+
+  it("reports signs of lost events from the log", async () => {
+    mkdirSync(hatHome, { recursive: true });
+    const store = EventStore.open(join(hatHome, DATABASE_FILENAME));
+    const base = {
+      schemaVersion: 1 as const,
+      source: "claude-code" as const,
+      projectId: "p",
+      runId: "r",
+    };
+    const at = (m: number) => new Date(Date.now() - (10 - m) * 60_000).toISOString();
+    store.append({ ...base, id: ulid(), occurredAt: at(0), type: "session.started", payload: {} });
+    store.append({
+      ...base,
+      id: ulid(),
+      occurredAt: at(1),
+      type: "tool.started",
+      payload: { toolName: "Bash", toolUseId: "t1" },
+    });
+    store.append({ ...base, id: ulid(), occurredAt: at(2), type: "session.ended", payload: {} });
+    store.close();
+    const { out } = await hat(["doctor"]);
+    expect(out).toContain("1 tool calls in finished runs of the last 7 days have no result");
+    expect(out).not.toContain("No signs of lost events");
+  });
+});

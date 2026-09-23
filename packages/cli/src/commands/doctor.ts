@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { homePath } from "@hat/core/home";
 import { isHatHandler } from "@hat/core/install";
@@ -10,6 +10,43 @@ import { health, spoolCount } from "./server.ts";
 type Level = "ok" | "warn" | "fail";
 const SYMBOL: Record<Level, string> = { ok: "✓", warn: "!", fail: "✗" };
 const MIN_NODE = [22, 13];
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function safeCount(count: () => number): number {
+  try {
+    return count();
+  } catch {
+    return 0;
+  }
+}
+
+/** Counts `level: "error"` lines in a structured log (and its rotated copy) newer than `since`. */
+export function hookErrorsSince(path: string, since: number): number {
+  let count = 0;
+  for (const file of [`${path}.1`, path]) {
+    let text = "";
+    try {
+      text = readFileSync(file, "utf8");
+    } catch {
+      continue;
+    }
+    for (const line of text.split("\n")) {
+      if (!line) continue;
+      try {
+        const entry = JSON.parse(line) as { level?: unknown; time?: unknown };
+        if (
+          entry.level === "error" &&
+          typeof entry.time === "string" &&
+          Date.parse(entry.time) >= since
+        )
+          count++;
+      } catch {
+        // Ignore a truncated line.
+      }
+    }
+  }
+  return count;
+}
 
 /** `hat doctor`: actionable checks in the user's language (brief §11). */
 export async function doctor(ctx: CliContext): Promise<number> {
@@ -93,6 +130,17 @@ export async function doctor(ctx: CliContext): Promise<number> {
     count: pending,
   });
 
+  const failedDir = join(homePath(ctx.home, "spool"), "failed");
+  const failed = safeCount(() => readdirSync(failedDir).length);
+  if (failed > 0) add("warn", "spoolFailed", { count: failed, path: failedDir });
+
+  const hookLog = join(homePath(ctx.home, "logs"), "hook.log");
+  const errors = hookErrorsSince(hookLog, Date.now() - DAY_MS);
+  add(errors === 0 ? "ok" : "warn", errors === 0 ? "hookErrorsNone" : "hookErrors", {
+    count: errors,
+    path: hookLog,
+  });
+
   const db = homePath(ctx.home, "database");
   if (existsSync(db)) {
     const store = EventStore.open(db);
@@ -102,6 +150,12 @@ export async function doctor(ctx: CliContext): Promise<number> {
         count: v.count,
         seq: v.firstBreak?.seq ?? 0,
       });
+      const audit = store.deliveryAudit(new Date(Date.now() - 7 * DAY_MS).toISOString());
+      if (audit.unmatchedToolCalls > 0)
+        add("warn", "auditUnmatched", { count: audit.unmatchedToolCalls });
+      if (audit.runsWithoutStart > 0)
+        add("warn", "auditNoStart", { count: audit.runsWithoutStart });
+      if (audit.unmatchedToolCalls === 0 && audit.runsWithoutStart === 0) add("ok", "auditOk");
     } finally {
       store.close();
     }

@@ -93,7 +93,13 @@
       "spoolPending": "{{count}} spool files waiting: they are ingested when the server starts.",
       "chainOk": "Event log chain intact ({{count}} events).",
       "chainBroken": "Event log chain broken at event #{{seq}}. Run \"hat verify\" for details.",
-      "fixturesOn": "Fixture capture is on: raw payloads, which may contain secrets, are saved to {{path}}. Turn it off when you are done."
+      "fixturesOn": "Fixture capture is on: raw payloads, which may contain secrets, are saved to {{path}}. Turn it off when you are done.",
+      "hookErrors": "{{count}} hook errors in the last 24 hours. Details in {{path}}.",
+      "hookErrorsNone": "No hook errors in the last 24 hours.",
+      "spoolFailed": "{{count}} spool files could not be ingested and were moved to {{path}}.",
+      "auditOk": "No signs of lost events in the last 7 days.",
+      "auditUnmatched": "{{count}} tool calls in finished runs of the last 7 days have no result. Events may have been lost; check the hook log.",
+      "auditNoStart": "{{count}} runs of the last 7 days have no session start. Events may have been lost, or HAT was installed mid-session."
     },
     "fixtures": {
       "usage": "Usage: hat fixtures anonymize [file] [--output <dir>]",

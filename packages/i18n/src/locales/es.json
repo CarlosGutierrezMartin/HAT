@@ -93,7 +93,13 @@
       "spoolPending": "{{count}} ficheros esperando en el spool: se ingieren al arrancar el servidor.",
       "chainOk": "Cadena del log de eventos intacta ({{count}} eventos).",
       "chainBroken": "Cadena del log rota en el evento n.º {{seq}}. Ejecuta \"hat verify\" para ver los detalles.",
-      "fixturesOn": "La captura de fixtures está activada: los payloads en bruto, que pueden contener secretos, se guardan en {{path}}. Desactívala cuando termines."
+      "fixturesOn": "La captura de fixtures está activada: los payloads en bruto, que pueden contener secretos, se guardan en {{path}}. Desactívala cuando termines.",
+      "hookErrors": "{{count}} errores del hook en las últimas 24 horas. Detalles en {{path}}.",
+      "hookErrorsNone": "Sin errores del hook en las últimas 24 horas.",
+      "spoolFailed": "{{count}} ficheros del spool no se pudieron ingerir y se movieron a {{path}}.",
+      "auditOk": "Sin señales de eventos perdidos en los últimos 7 días.",
+      "auditUnmatched": "{{count}} llamadas a herramientas de runs terminados en los últimos 7 días no tienen resultado. Puede que se hayan perdido eventos; revisa el log del hook.",
+      "auditNoStart": "{{count}} runs de los últimos 7 días no tienen inicio de sesión. Puede que se hayan perdido eventos, o que HAT se instalara a mitad de sesión."
     },
     "fixtures": {
       "usage": "Uso: hat fixtures anonymize [fichero] [--output <dir>]",

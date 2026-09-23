@@ -187,6 +187,46 @@ describe("usage, harness and metrics", () => {
     });
   });
 
+  it("reopens a run when its session is resumed, whatever the arrival order", () => {
+    store.append(draft("session.started", {}, { minute: 0 }));
+    store.append(draft("session.ended", {}, { minute: 5 }));
+    expect(store.run("run-1")?.endedAt).toBe("2026-09-23T12:05:00.000Z");
+    store.append(draft("session.started", { trigger: "resume" }, { minute: 10 }));
+    expect(store.run("run-1")?.endedAt).toBeNull();
+    // A late copy of an end older than the resume changes nothing.
+    store.append(draft("session.ended", {}, { minute: 7 }));
+    expect(store.run("run-1")?.endedAt).toBeNull();
+    store.append(draft("session.ended", {}, { minute: 20 }));
+    expect(store.run("run-1")?.endedAt).toBe("2026-09-23T12:20:00.000Z");
+    store.rebuild();
+    expect(store.run("run-1")?.endedAt).toBe("2026-09-23T12:20:00.000Z");
+  });
+
+  it("audits deliveries for signs of lost events", () => {
+    const since = "2026-09-23T00:00:00.000Z";
+    store.append(draft("session.started", {}, { minute: 0 }));
+    store.append(draft("tool.started", { toolName: "Bash", toolUseId: "a" }, { minute: 1 }));
+    store.append(draft("tool.completed", { toolName: "Bash", toolUseId: "a" }, { minute: 2 }));
+    store.append(draft("tool.started", { toolName: "Read", toolUseId: "b" }, { minute: 3 }));
+    store.append(draft("tool.started", { toolName: "Read" }, { minute: 3 }));
+    // Still active: an open tool call is normal.
+    expect(store.deliveryAudit(since)).toMatchObject({
+      unmatchedToolCalls: 0,
+      runsWithoutStart: 0,
+    });
+    store.append(draft("session.ended", {}, { minute: 4 }));
+    store.append(draft("turn.stopped", {}, { minute: 5, runId: "run-2" }));
+    expect(store.deliveryAudit(since)).toEqual({
+      since,
+      unmatchedToolCalls: 1,
+      runsWithoutStart: 1,
+    });
+    expect(store.deliveryAudit("2026-09-24T00:00:00.000Z")).toMatchObject({
+      unmatchedToolCalls: 0,
+      runsWithoutStart: 0,
+    });
+  });
+
   it("counts an open wait up to now while the run is active", () => {
     store.append(draft("session.started", {}, { minute: 0 }));
     store.append(draft("permission.requested", { reason: "permission" }, { minute: 20 }));

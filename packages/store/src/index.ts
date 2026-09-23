@@ -2,6 +2,7 @@ export { DEFAULT_HOME_DIRNAME, resolveHatHome } from "@hat/core/home";
 export {
   type AppendResult,
   type BoardCard,
+  type DeliveryAudit,
   type EventQuery,
   EventStore,
   type ProjectSummary,
