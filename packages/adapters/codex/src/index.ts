@@ -1,5 +1,2 @@
-/** Adapter identity. The full `AgentAdapter` contract lands in M2 (see docs/architecture.md). */
-export const adapter = {
-  id: "codex",
-  displayName: "Codex",
-} as const;
+export { codexHome, hookHandler, hooksJsonPath, planInstall, planUninstall } from "./install.ts";
+export { codexNormalizer, HARNESS_FILES, HOOK_EVENTS, normalize } from "./normalize.ts";

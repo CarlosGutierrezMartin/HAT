@@ -10,3 +10,5 @@ coverage/
 .hat/
 playwright-report/
 test-results/
+# Machine-specific agent settings (HAT writes its hooks here in project scope)
+.claude/settings.local.json

@@ -1,0 +1,20 @@
+{
+  "name": "@hat/capture",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The hook runtime: project and Git detection, harness snapshot, redaction and delivery with spool fallback.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hat/adapter-claude-code": "workspace:*",
+    "@hat/adapter-codex": "workspace:*",
+    "@hat/core": "workspace:*"
+  }
+}

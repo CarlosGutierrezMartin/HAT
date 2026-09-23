@@ -46,3 +46,6 @@ jobs:
 
       - name: CLI smoke test
         run: node packages/cli/dist/bin.js --version
+
+      - name: Hook latency budget (brief §11, p95 < 150 ms)
+        run: node bench/hook-latency.mjs 40 --max-p95 150

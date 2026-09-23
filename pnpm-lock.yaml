@@ -194,8 +194,23 @@ importers:
         specifier: workspace:*
         version: link:../../core
 
+  packages/capture:
+    dependencies:
+      '@hat/adapter-claude-code':
+        specifier: workspace:*
+        version: link:../adapters/claude-code
+      '@hat/adapter-codex':
+        specifier: workspace:*
+        version: link:../adapters/codex
+      '@hat/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/cli:
     devDependencies:
+      '@hat/capture':
+        specifier: workspace:*
+        version: link:../capture
       '@hat/core':
         specifier: workspace:*
         version: link:../core

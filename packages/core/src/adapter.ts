@@ -1,0 +1,76 @@
+import type { AgentId, CaptureLevel } from "./enums.ts";
+import type { HatEventDraft } from "./schema.ts";
+
+/** Git information that is cheap to read at capture time. */
+export interface GitInfo {
+  branch?: string;
+  headSha?: string;
+}
+
+/** What an adapter needs to turn a native hook payload into HAT drafts. */
+export interface CaptureContext {
+  /** Capture timestamp (agents send none), UTC ISO 8601. */
+  occurredAt: string;
+  projectId: string;
+  projectName?: string;
+  git?: GitInfo;
+  captureLevel: CaptureLevel;
+  agentVersion?: string;
+  /** Generates event IDs (ULIDs). */
+  newId: () => string;
+}
+
+/** Normalization half of the adapter contract (brief §18); importable by the hook bundle. */
+export interface AgentNormalizer {
+  id: AgentId;
+  displayName: string;
+  /** Native hook events HAT registers. */
+  hookEvents: readonly string[];
+  /** Default harness file patterns (`dir/**` or plain paths), relative to the project root. */
+  harnessFiles: readonly string[];
+  normalize(nativeEvent: string, payload: unknown, ctx: CaptureContext): HatEventDraft[];
+}
+
+/** Reads a string field from an untrusted payload. */
+export function str(payload: unknown, key: string): string | undefined {
+  const value = (payload as Record<string, unknown> | null)?.[key];
+  return typeof value === "string" ? value : undefined;
+}
+
+/** Reads a non-negative integer field from an untrusted payload. */
+export function int(payload: unknown, key: string): number | undefined {
+  const value = (payload as Record<string, unknown> | null)?.[key];
+  return typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : undefined;
+}
+
+/** Reads a boolean field from an untrusted payload. */
+export function bool(payload: unknown, key: string): boolean | undefined {
+  const value = (payload as Record<string, unknown> | null)?.[key];
+  return typeof value === "boolean" ? value : undefined;
+}
+
+/** Reads any field from an untrusted payload. */
+export function field(payload: unknown, key: string): unknown {
+  return payload !== null && typeof payload === "object"
+    ? (payload as Record<string, unknown>)[key]
+    : undefined;
+}
+
+/** Builds the common part of an agent draft. */
+export function baseDraft(
+  ctx: CaptureContext,
+  source: AgentId,
+  runId: string | undefined,
+): Omit<HatEventDraft, "type" | "payload"> {
+  return {
+    id: ctx.newId(),
+    schemaVersion: 1,
+    occurredAt: ctx.occurredAt,
+    source,
+    ...(ctx.agentVersion ? { sourceVersion: ctx.agentVersion } : {}),
+    projectId: ctx.projectId,
+    ...(runId ? { runId } : {}),
+    ...(ctx.git && (ctx.git.branch || ctx.git.headSha) ? { git: ctx.git } : {}),
+    captureLevel: ctx.captureLevel,
+  };
+}

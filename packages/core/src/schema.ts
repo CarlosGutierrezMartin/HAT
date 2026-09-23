@@ -39,6 +39,8 @@ export const payloadSchemas = {
     model: z.string().optional(),
     permissionMode: z.string().optional(),
     cwd: z.string().optional(),
+    /** Display name of the project, derived from the Git remote or folder name. */
+    projectName: shortText.optional(),
     harnessSnapshotId: hashHex.optional(),
   }),
   "session.ended": z.object({
@@ -116,6 +118,7 @@ export const payloadSchemas = {
   "task.dropped": z.object({
     reason: shortText.optional(),
   }),
+  "task.reopened": z.object({}),
   "run.linked": z.object({}),
   "goal.created": z.object({
     title: shortText,
@@ -125,6 +128,20 @@ export const payloadSchemas = {
     title: shortText.optional(),
     acceptanceCriteria: z.array(shortText).max(50).optional(),
     status: z.enum(GOAL_STATUSES).optional(),
+  }),
+  "usage.reported": z.object({
+    /** Model that served the request, as reported by the agent. */
+    model: z.string().optional(),
+    promptId: z.string().optional(),
+    requestId: z.string().optional(),
+    inputTokens: count,
+    outputTokens: count,
+    cacheReadTokens: count.optional(),
+    cacheCreationTokens: count.optional(),
+    reasoningTokens: count.optional(),
+    durationMs: count.optional(),
+    /** Cost estimated by the agent, in millionths of a US dollar. Never a HAT fact. */
+    agentEstimatedCostMicros: count.optional(),
   }),
 } as const satisfies Record<HatEventType, z.ZodType>;
 

@@ -34,9 +34,11 @@ export const HAT_EVENT_TYPES = [
   "task.updated",
   "task.accepted",
   "task.dropped",
+  "task.reopened",
   "run.linked",
   "goal.created",
   "goal.updated",
+  "usage.reported",
 ] as const;
 export type HatEventType = (typeof HAT_EVENT_TYPES)[number];
 

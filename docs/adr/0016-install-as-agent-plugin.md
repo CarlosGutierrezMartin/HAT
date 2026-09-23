@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-09-23
 ---
 
@@ -16,13 +16,12 @@ The brief has `hat init` edit each agent's hook configuration directly (backup, 
 
 ## Decision Outcome
 
-Proposed option: "local plugin per agent", with direct editing kept as a fallback.
+Chosen option: "local plugin per agent", with direct editing kept as a fallback.
 
 For Claude Code: `hat init` writes a plugin into a local-directory marketplace under `~/.hat/` (plugins from a local-directory marketplace load in place, so `${CLAUDE_PLUGIN_ROOT}` is stable) and enables it with `claude plugin install` / `enable`. `hat uninstall` calls `claude plugin uninstall`. The user can also toggle HAT from the agent's `/plugin` interface.
 
 For Codex: to be evaluated in M2 against the plugin documentation and source; direct `hooks.json` editing stays the default until then.
 
-**This changes the installation mechanism described in the brief, so it needs maintainer approval before M2.**
 
 ### Consequences
 
@@ -35,3 +34,15 @@ For Codex: to be evaluated in M2 against the plugin documentation and source; di
 
 * Anthropic, *Plugins reference*: https://code.claude.com/docs/en/plugins-reference
 * Anthropic, *Hooks reference*, hook locations: https://code.claude.com/docs/en/hooks
+
+## Validation (2026-09-23)
+
+Approved by the maintainer. Tested with Claude Code 2.1.281 in an isolated
+`CLAUDE_CONFIG_DIR`: `claude plugin marketplace add <dir>` plus
+`claude plugin install hat@hat-local --scope user` only add
+`extraKnownMarketplaces.hat-local` and `enabledPlugins["hat@hat-local"]` to
+`settings.json`; `claude plugin uninstall` plus `claude plugin marketplace
+remove` leave those two keys as empty objects, which HAT removes when they did
+not exist before installation. Direct editing of `settings.json` remains the
+fallback when the `claude` executable is not on `PATH`. Codex keeps direct
+`hooks.json` editing.
