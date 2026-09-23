@@ -1,0 +1,1142 @@
+{
+  "source": "Hook payloads of one real Claude Code 2.1.281 session (HAT's own development, 2026-09-23, 43 minutes, autonomous agentic work). Only event types and payload sizes are kept; no content.",
+  "durationHours": 0.72,
+  "events": [
+    {
+      "event": "PostToolUse",
+      "bytes": 843
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 704
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 690
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1042
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 882
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3359
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 658
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2170
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1027
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1314
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2429
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3080
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2133
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3590
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1331
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 4329
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 5570
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 726
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1983
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2999
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 830
+    },
+    {
+      "event": "SubagentStart",
+      "bytes": 464
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 622
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 11117
+    },
+    {
+      "event": "SubagentStop",
+      "bytes": 745
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 604
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 706
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2315
+    },
+    {
+      "event": "SubagentStop",
+      "bytes": 744
+    },
+    {
+      "event": "UserPromptSubmit",
+      "bytes": 993
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1042
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2618
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1348
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 4299
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 966
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 4413
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 899
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 9114
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1873
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3830
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1060
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1460
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 907
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1190
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 968
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2005
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 877
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1054
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 851
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3123
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 4605
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 13334
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2956
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 7493
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 639
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2664
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 5791
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 12696
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 10094
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 21747
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 8922
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 19229
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 3273
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 8005
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2328
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 5206
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 9378
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 20237
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1025
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1776
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 6717
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 13793
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 7788
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 16402
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 570
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 729
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 729
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 572
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 10200
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 22331
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1545
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 7712
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 6778
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 13559
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 8219
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 17231
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1313
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2210
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 6999
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 14440
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 10788
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 23031
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 8450
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 17399
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2785
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 6706
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 5278
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 12290
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1576
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2319
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 834
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1009
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1146
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1663
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1163
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1398
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1434
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2235
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2504
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 8138
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1579
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2442
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 6785
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 15909
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1306
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 16618
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 776
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2519
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1483
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2816
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 4497
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 8654
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 570
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 729
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 572
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 729
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 963
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3617
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 5651
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 11367
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 10109
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 16758
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 695
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1584
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 5260
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 10872
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1100
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2262
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 12551
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 26598
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 4451
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 9298
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 16609
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 34526
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 4462
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 10012
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 10984
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 22162
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2024
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 10776
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 706
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 7361
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 746
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 7407
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2684
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 8064
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1327
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2048
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 796
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3933
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 679
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2507
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1362
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3184
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 570
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 729
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 572
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 729
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 716
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1578
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1286
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2071
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1240
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2413
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 894
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1001
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1142
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 4662
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 13142
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 31130
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1056
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 6601
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 6370
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 13981
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 9281
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 19515
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 11118
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 22573
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 7390
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 15162
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 14850
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 30502
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 12040
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 24602
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 11359
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 25635
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1885
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 5582
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1163
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3642
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1129
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1520
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 585
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 742
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 685
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1866
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 5089
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 10240
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 10804
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 24530
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 11289
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 23318
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 11819
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 30515
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1161
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3126
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 5592
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 11256
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1916
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3260
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 641
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 103289
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 642
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 32489
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 633
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 166321
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1399
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3462
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 642
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 82046
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 640
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 104632
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 790
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1016
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 8170
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 21702
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1283
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3374
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2298
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 5167
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1081
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2573
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 10574
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 23505
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1476
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 14100
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 661
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2190
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 713
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 1260
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2164
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 4399
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 709
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 844
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 685
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2950
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 1039
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 2526
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 2651
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 3436
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 570
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 729
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 570
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 729
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 572
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 729
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 706
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 7027
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 737
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 31872
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 726
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 5294
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 726
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 5442
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 726
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 726
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 8288
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 8288
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 606
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 761
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 726
+    },
+    {
+      "event": "PreToolUse",
+      "bytes": 726
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 10114
+    },
+    {
+      "event": "PostToolUse",
+      "bytes": 10303
+    }
+  ]
+}

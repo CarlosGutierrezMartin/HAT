@@ -4,6 +4,7 @@ import {
   baseDraft,
   type CaptureContext,
   field,
+  rawWithoutContent,
   str,
 } from "@hat/core/adapter";
 
@@ -54,7 +55,7 @@ export function normalize(nativeEvent: string, p: unknown, ctx: CaptureContext):
       ...baseDraft(ctx, "codex", runId),
       type,
       payload: compact(payload as Record<string, unknown>),
-      ...(ctx.captureLevel === "full" ? { raw: p } : {}),
+      ...(ctx.captureLevel === "full" ? { raw: rawWithoutContent(p) } : {}),
     } as Draft,
   ];
   switch (nativeEvent) {

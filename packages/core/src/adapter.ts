@@ -74,3 +74,25 @@ export function baseDraft(
     captureLevel: ctx.captureLevel,
   };
 }
+
+/**
+ * Native payload kept as `raw` at the `full` capture level, without the
+ * content fields already copied into the normalized payload (measured: keeping
+ * them doubled the stored size per event, see bench/store.ts).
+ */
+export const RAW_DUPLICATE_KEYS = [
+  "tool_input",
+  "tool_response",
+  "prompt",
+  "last_assistant_message",
+  "error",
+] as const;
+
+export function rawWithoutContent(payload: unknown): unknown {
+  if (payload === null || typeof payload !== "object" || Array.isArray(payload)) return payload;
+  return Object.fromEntries(
+    Object.entries(payload).filter(
+      ([key]) => !(RAW_DUPLICATE_KEYS as readonly string[]).includes(key),
+    ),
+  );
+}
