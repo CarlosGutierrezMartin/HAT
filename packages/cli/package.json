@@ -17,7 +17,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup",
+    "build": "tsup && node scripts/copy-web.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
@@ -25,6 +25,14 @@
     "@hat/i18n": "workspace:*",
     "@hat/store": "workspace:*",
     "tsup": "^8.5.1",
-    "@hat/capture": "workspace:*"
+    "@hat/capture": "workspace:*",
+    "@hat/adapter-claude-code": "workspace:*",
+    "@hat/adapter-codex": "workspace:*",
+    "@hat/server": "workspace:*",
+    "@hat/web": "workspace:*"
+  },
+  "dependencies": {
+    "fastify": "^5.12.5",
+    "zod": "^4.6.5"
   }
 }

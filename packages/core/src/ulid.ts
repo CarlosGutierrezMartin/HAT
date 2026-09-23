@@ -12,7 +12,10 @@ export const ULID_PATTERN = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/;
 
 export type RandomSource = (bytes: Uint8Array) => Uint8Array;
 
-const defaultRandom: RandomSource = (bytes) => globalThis.crypto.getRandomValues(bytes);
+const defaultRandom: RandomSource = (bytes) => {
+  globalThis.crypto.getRandomValues(bytes as Uint8Array<ArrayBuffer>);
+  return bytes;
+};
 
 export function encodeTime(time: number): string {
   if (!Number.isInteger(time) || time < 0 || time > MAX_TIME) {

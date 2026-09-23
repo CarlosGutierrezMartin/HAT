@@ -1,8 +1,8 @@
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { detectLocale, type Locale, translate } from "@hat/i18n";
-import { DATABASE_FILENAME, EventStore, resolveHatHome } from "@hat/store";
-import pkg from "../package.json" with { type: "json" };
+import { runHook } from "@hat/capture";
+import { doctor } from "./commands/doctor.ts";
+import { init, uninstall } from "./commands/install.ts";
+import { exportEvents, rebuild, start, status, verify } from "./commands/server.ts";
+import { type CliContext, createContext, type Io, parseArgs } from "./context.ts";
 
 export const COMMANDS = [
   "init",
@@ -15,103 +15,78 @@ export const COMMANDS = [
 ] as const;
 export type Command = (typeof COMMANDS)[number];
 
-/** Development commands, not listed in help (brief §9: `hat rebuild`). */
-export const INTERNAL_COMMANDS = ["rebuild"] as const;
+/** Development and plumbing commands, not listed in help. */
+export const INTERNAL_COMMANDS = ["rebuild", "hook"] as const;
 
-export interface Io {
-  out: (line: string) => void;
-  err: (line: string) => void;
-}
+export type { Io };
 
-function help(locale: Locale): string {
-  const t = (key: string) => translate(locale, key);
+function help(ctx: CliContext): string {
   const pad = Math.max(...COMMANDS.map((c) => c.length), "--version".length) + 2;
   return [
-    `${t("app.name")}: ${t("app.fullName")} v${pkg.version}`,
+    `${ctx.t("app.name")}: ${ctx.t("app.fullName")} v${ctx.version}`,
     "",
-    t("cli.usage"),
+    ctx.t("cli.usage"),
     "",
-    t("cli.commandsHeading"),
-    ...COMMANDS.map((c) => `  ${c.padEnd(pad)}${t(`cli.commands.${c}`)}`),
+    ctx.t("cli.commandsHeading"),
+    ...COMMANDS.map((c) => `  ${c.padEnd(pad)}${ctx.t(`cli.commands.${c}`)}`),
     "",
-    t("cli.optionsHeading"),
-    `  ${"--help".padEnd(pad)}${t("cli.options.help")}`,
-    `  ${"--version".padEnd(pad)}${t("cli.options.version")}`,
+    ctx.t("cli.optionsHeading"),
+    `  ${"--help".padEnd(pad)}${ctx.t("cli.options.help")}`,
+    `  ${"--version".padEnd(pad)}${ctx.t("cli.options.version")}`,
+    "",
+    ctx.t("cli.helpDetails"),
   ].join("\n");
 }
 
-/** Opens the store if the database exists; otherwise prints a hint and returns null. */
-function openExistingStore(env: NodeJS.ProcessEnv, locale: Locale, io: Io): EventStore | null {
-  const path = join(resolveHatHome(env), DATABASE_FILENAME);
-  if (!existsSync(path)) {
-    io.out(translate(locale, "cli.noData", { path }));
-    return null;
-  }
-  return EventStore.open(path);
-}
-
-function verify(env: NodeJS.ProcessEnv, locale: Locale, io: Io): number {
-  const store = openExistingStore(env, locale, io);
-  if (!store) {
-    return 0;
-  }
-  try {
-    const result = store.verify();
-    if (result.ok) {
-      io.out(translate(locale, "cli.verifyOk", { count: String(result.count) }));
-      return 0;
-    }
-    const reason = result.firstBreak?.reason ?? "malformed";
-    io.err(
-      translate(locale, "cli.verifyBroken", {
-        seq: String(result.firstBreak?.seq ?? 0),
-        reason: translate(locale, `cli.reasons.${reason}`),
-        count: String(result.count),
-      }),
-    );
-    return 1;
-  } finally {
-    store.close();
-  }
-}
-
-function rebuild(env: NodeJS.ProcessEnv, locale: Locale, io: Io): number {
-  const store = openExistingStore(env, locale, io);
-  if (!store) {
-    return 0;
-  }
-  try {
-    const { events } = store.rebuild();
-    io.out(translate(locale, "cli.rebuildDone", { count: String(events) }));
-    return 0;
-  } finally {
-    store.close();
-  }
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString("utf8");
 }
 
 /** Runs the CLI and returns the process exit code. */
-export function run(argv: readonly string[], io: Io, env: NodeJS.ProcessEnv = process.env): number {
-  const locale = detectLocale(env);
-  const [first] = argv;
-
-  if (first === undefined || first === "--help" || first === "-h") {
-    io.out(help(locale));
+export async function run(
+  argv: readonly string[],
+  io: Io,
+  env: NodeJS.ProcessEnv = process.env,
+  overrides: Partial<CliContext> = {},
+): Promise<number> {
+  const ctx = createContext(io, env, overrides);
+  const args = parseArgs(argv);
+  if (args.flags.version === true && !args.command) {
+    io.out(ctx.version);
     return 0;
   }
-  if (first === "--version" || first === "-v") {
-    io.out(pkg.version);
+  if (!args.command || args.flags.help === true) {
+    io.out(help(ctx));
     return 0;
   }
-  if (first === "verify") {
-    return verify(env, locale, io);
+  switch (args.command) {
+    case "init":
+      return init(ctx, args);
+    case "uninstall":
+      return uninstall(ctx, args);
+    case "start":
+      return start(ctx, args);
+    case "status":
+      return status(ctx);
+    case "doctor":
+      return doctor(ctx);
+    case "verify":
+      return verify(ctx);
+    case "export":
+      return exportEvents(ctx, args);
+    case "rebuild":
+      return rebuild(ctx);
+    case "hook":
+      // `hat hook <agent> <event>`: same runtime as ~/.hat/bin/hook.cjs, slower to start.
+      await runHook(args.positionals[0] ?? "", args.positionals[1] ?? "", {
+        env,
+        stdin: await readStdin(),
+      });
+      return 0;
+    default:
+      io.err(ctx.t("cli.unknownCommand", { command: args.command }));
+      return 2;
   }
-  if (first === "rebuild") {
-    return rebuild(env, locale, io);
-  }
-  if ((COMMANDS as readonly string[]).includes(first)) {
-    io.err(translate(locale, "cli.notImplemented", { command: first }));
-    return 1;
-  }
-  io.err(translate(locale, "cli.unknownCommand", { command: first }));
-  return 2;
 }

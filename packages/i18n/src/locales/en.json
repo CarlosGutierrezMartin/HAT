@@ -8,7 +8,6 @@
     "usage": "Usage: hat <command> [options]",
     "commandsHeading": "Commands:",
     "optionsHeading": "Options:",
-    "notImplemented": "\"{{command}}\" is not implemented yet. See docs/PROJECT_BRIEF.md §17 for the roadmap.",
     "unknownCommand": "Unknown command: \"{{command}}\". Run \"hat --help\" for usage.",
     "options": {
       "help": "Show this help",
@@ -32,6 +31,273 @@
       "prev-hash-mismatch": "link to the previous event does not match",
       "hash-mismatch": "event content was modified",
       "malformed": "event is malformed"
+    },
+    "helpDetails": "Options for init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. For start: --port <n>, --no-open. For export: --output <file>.",
+    "init": {
+      "badAgent": "Unknown agent \"{{agent}}\". Use claude-code, codex or all.",
+      "badScope": "Unknown scope \"{{scope}}\". Use user or project.",
+      "noAgents": "No supported agent found (Claude Code or Codex). Install one, or pass --agent.",
+      "askScope": "Install hooks for your user (all projects) or only this project?",
+      "noBundle": "The hook bundle is missing at {{path}}. Rebuild HAT.",
+      "launcher": "Hook launcher: {{path}}",
+      "planFor": "{{agent}} ({{mode}}, {{scope}} scope):",
+      "dryRun": "Dry run: nothing was changed.",
+      "commandFailed": "Command failed: {{command}}\n{{output}}",
+      "done": "{{agent}}: hooks installed.",
+      "next": "Next: run \"hat start\" and open your agent in a repository.",
+      "notes": {
+        "claudeReload": "Claude Code picks up the hooks in new sessions (or after /reload-plugins).",
+        "codexTrust": "Codex only runs hooks you trust: review and trust the HAT hooks in Codex before they capture anything. Changing them (for example after moving Node) requires trusting them again."
+      }
+    },
+    "uninstall": {
+      "nothing": "HAT hooks are not installed.",
+      "planFor": "{{agent}} ({{mode}}, {{scope}} scope):",
+      "done": "{{agent}}: hooks removed.",
+      "dataKept": "Captured data was kept in {{path}}. Delete that folder to remove it."
+    },
+    "start": {
+      "already": "HAT is already running: {{url}}",
+      "listening": "HAT is running: {{url}}",
+      "spool": "Ingested {{batches}} pending batches from the spool ({{failed}} unreadable).",
+      "stop": "Press Ctrl+C to stop."
+    },
+    "status": {
+      "running": "Server: running on port {{port}} ({{events}} events).",
+      "stopped": "Server: not running. Start it with \"hat start\".",
+      "spool": "Spool: {{count}} pending files.",
+      "notInstalled": "Hooks: not installed. Run \"hat init\".",
+      "installed": "Hooks: {{agent}} ({{mode}}, {{scope}} scope).",
+      "home": "Data: {{path}}"
+    },
+    "export": {
+      "done": "Exported {{count}} events to {{path}}."
+    },
+    "doctor": {
+      "nodeOk": "Node.js {{version}}",
+      "nodeOld": "Node.js {{version}} is too old: HAT needs 22.13 or later (24 recommended).",
+      "tokenOk": "Local token present with private permissions.",
+      "tokenMissing": "No local token yet: it is created by \"hat start\".",
+      "tokenPerms": "The token file {{path}} is readable by other users. Run: chmod 600 \"{{path}}\"",
+      "notInstalled": "Hooks are not installed. Run \"hat init\".",
+      "launcherMissing": "The hook launcher is missing at {{path}}. Run \"hat init\" again.",
+      "launcherStale": "The installed hook launcher is from another HAT version. Run \"hat init\" again.",
+      "launcherOk": "Hook launcher is up to date.",
+      "hooksMissing": "{{agent}}: HAT hooks not found in {{path}}. Run \"hat init\" again.",
+      "nodeMoved": "{{agent}}: the Node.js path used by the hooks no longer exists ({{path}}). Run \"hat init\" again.",
+      "hooksOk": "{{agent}}: {{count}} hooks installed.",
+      "codexTrust": "Codex: make sure the HAT hooks are trusted in Codex, or they will not run.",
+      "serverOk": "Server reachable ({{events}} events).",
+      "serverDown": "Server not running: events go to the spool until you run \"hat start\".",
+      "spoolEmpty": "Spool is empty.",
+      "spoolPending": "{{count}} spool files waiting: they are ingested when the server starts.",
+      "chainOk": "Event log chain intact ({{count}} events).",
+      "chainBroken": "Event log chain broken at event #{{seq}}. Run \"hat verify\" for details."
+    }
+  },
+  "web": {
+    "nav": {
+      "home": "Overview",
+      "board": "Board",
+      "settings": "Settings",
+      "skip": "Skip to content",
+      "primary": "Main navigation",
+      "projects": "Projects"
+    },
+    "app": {
+      "live": "Live",
+      "connecting": "Connecting…",
+      "offline": "Server unreachable",
+      "loading": "Loading…",
+      "error": "Something went wrong.",
+      "retry": "Retry",
+      "noToken": "Open the dashboard from the command \"hat start\" so it can authenticate with your local server.",
+      "notFound": "Not found"
+    },
+    "columns": {
+      "backlog": "Backlog",
+      "working": "Working",
+      "needs_you": "Needs you",
+      "review": "Review",
+      "done": "Done",
+      "dropped": "Dropped"
+    },
+    "columnHints": {
+      "backlog": "Created by you, no runs yet",
+      "working": "Agent active recently",
+      "needs_you": "Waiting for a decision or gone quiet",
+      "review": "Run finished, not accepted yet",
+      "done": "Accepted by you",
+      "dropped": "Discarded, or the run failed"
+    },
+    "signals": {
+      "active": "Active",
+      "waiting": "Waiting for you",
+      "stopped": "Turn finished",
+      "interrupted": "Interrupted",
+      "failed": "Failed",
+      "ended": "Session ended"
+    },
+    "agents": {
+      "claude-code": "Claude Code",
+      "codex": "Codex",
+      "user": "You",
+      "hat": "HAT"
+    },
+    "eventTypes": {
+      "session_started": "Session started",
+      "session_ended": "Session ended",
+      "prompt_submitted": "Prompt",
+      "tool_started": "Tool started",
+      "tool_completed": "Tool completed",
+      "tool_failed": "Tool failed",
+      "permission_requested": "Waiting for you",
+      "turn_stopped": "Turn finished",
+      "turn_failed": "Turn failed",
+      "turn_interrupted": "Turn interrupted",
+      "subagent_started": "Subagent started",
+      "subagent_stopped": "Subagent finished",
+      "context_compacted": "Context compacted",
+      "harness_snapshot": "Harness snapshot",
+      "task_created": "Task created",
+      "task_updated": "Task renamed",
+      "task_accepted": "Task accepted",
+      "task_dropped": "Task dropped",
+      "task_reopened": "Task reopened",
+      "run_linked": "Run linked",
+      "goal_created": "Goal created",
+      "goal_updated": "Goal updated",
+      "usage_reported": "Usage reported"
+    },
+    "home": {
+      "title": "Projects",
+      "empty": "No projects yet.",
+      "lastActivity": "Last activity {{time}}",
+      "runs_one": "{{count}} run",
+      "runs_other": "{{count}} runs",
+      "tasks": "Tasks",
+      "accepted": "Accepted",
+      "dropped": "Dropped",
+      "open": "Open project"
+    },
+    "project": {
+      "question": "How is it going?",
+      "active": "In progress",
+      "needsYou": "Needs you",
+      "recent": "Recently finished",
+      "nothingActive": "No agent is working right now.",
+      "nothingNeeded": "Nothing is waiting for you.",
+      "nothingRecent": "No finished runs yet.",
+      "openBoard": "Open the board",
+      "acceptance": "Accepted vs dropped"
+    },
+    "board": {
+      "title": "Board",
+      "filters": "Filters",
+      "agent": "Agent",
+      "goal": "Goal",
+      "all": "All",
+      "noGoal": "No goal",
+      "newTask": "New task",
+      "newTaskTitle": "Create a task",
+      "taskTitle": "Title",
+      "create": "Create",
+      "cancel": "Cancel",
+      "actions": "Actions for {{title}}",
+      "moveTo": "Move to…",
+      "accept": "Mark as done",
+      "drop": "Drop",
+      "reopen": "Reopen",
+      "openRun": "Open latest run",
+      "attempts_one": "{{count}} attempt",
+      "attempts_other": "{{count}} attempts",
+      "tools": "Tools",
+      "failures": "Failures",
+      "duration": "Duration",
+      "emptyColumn": "Nothing here",
+      "untitled": "Untitled task",
+      "moved": "{{title}} moved to {{column}}",
+      "count_one": "{{count}} task",
+      "count_other": "{{count}} tasks",
+      "noRuns": "No runs yet",
+      "moveToColumn": "Move to {{column}}"
+    },
+    "run": {
+      "title": "Run",
+      "back": "Back to the board",
+      "summary": "Summary",
+      "agent": "Agent",
+      "model": "Model",
+      "branch": "Branch",
+      "started": "Started",
+      "ended": "Ended",
+      "stillRunning": "Still running",
+      "duration": "Duration",
+      "turns": "Turns",
+      "tools": "Tool calls",
+      "failures": "Failed tools",
+      "waiting": "Waiting for you",
+      "tokens": "Tokens",
+      "tokensIn": "Input",
+      "tokensOut": "Output",
+      "cacheRead": "Cache read",
+      "cost": "Cost",
+      "estimatedByAgent": "estimated by the agent",
+      "notAvailable": "Not available",
+      "notAvailableHint": "The agent did not report usage. Enable its telemetry export to see tokens.",
+      "timeline": "Timeline",
+      "turn": "Turn {{n}}",
+      "beforeFirstPrompt": "Before the first prompt",
+      "details": "Details",
+      "raw": "Raw event (JSON)",
+      "after": "+{{time}}",
+      "loadMore": "Load more",
+      "harness": "Harness snapshot",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files"
+    },
+    "settings": {
+      "title": "Settings",
+      "appearance": "Appearance",
+      "language": "Language",
+      "theme": "Theme",
+      "themes": {
+        "light": "Light",
+        "dark": "Dark",
+        "system": "Match system"
+      },
+      "density": "Density",
+      "densities": {
+        "comfortable": "Comfortable",
+        "compact": "Compact"
+      },
+      "capture": "Capture",
+      "captureLevel": "Capture level",
+      "captureLevels": {
+        "minimal": "Minimal: event types and times only",
+        "metadata": "Metadata: tool names, paths, exit codes; prompts and outputs truncated",
+        "full": "Full: complete payloads, with secrets redacted"
+      },
+      "staleAfter": "Minutes without activity before a run leaves Working",
+      "save": "Save",
+      "saved": "Saved",
+      "localOnly": "Appearance is stored in this browser only.",
+      "languages": {
+        "en": "English",
+        "es": "Español"
+      }
+    },
+    "onboarding": {
+      "title": "Nothing observed yet",
+      "body": "HAT shows what your coding agents do once their hooks are installed. Three steps:",
+      "step1": "Install the hooks for your agents:",
+      "step2": "Open Claude Code or Codex in a repository.",
+      "step3": "Give it a task. It will appear here live.",
+      "privacy": "Everything stays on this machine."
+    },
+    "shortcuts": {
+      "title": "Keyboard",
+      "hint": "Tab moves between cards; Enter opens a run; the actions button on each card moves it without dragging."
     }
   }
 }

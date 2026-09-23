@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" role="img" aria-labelledby="t">
+  <title id="t">HAT</title>
+  <style>path{fill:#1F2933}@media (prefers-color-scheme:dark){path{fill:#F5C04A}}</style>
+  <path d="M3 10a5 5 0 0 1 10 0z"/>
+  <path d="M1 11h14v2H1z"/>
+</svg>

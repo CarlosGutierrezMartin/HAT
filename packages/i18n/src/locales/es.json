@@ -8,7 +8,6 @@
     "usage": "Uso: hat <comando> [opciones]",
     "commandsHeading": "Comandos:",
     "optionsHeading": "Opciones:",
-    "notImplemented": "\"{{command}}\" aún no está implementado. Consulta docs/PROJECT_BRIEF.md §17 para ver la hoja de ruta.",
     "unknownCommand": "Comando desconocido: \"{{command}}\". Ejecuta \"hat --help\" para ver el uso.",
     "options": {
       "help": "Muestra esta ayuda",
@@ -32,6 +31,273 @@
       "prev-hash-mismatch": "el enlace con el evento anterior no coincide",
       "hash-mismatch": "se modificó el contenido del evento",
       "malformed": "el evento está mal formado"
+    },
+    "helpDetails": "Opciones de init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. De start: --port <n>, --no-open. De export: --output <fichero>.",
+    "init": {
+      "badAgent": "Agente desconocido \"{{agent}}\". Usa claude-code, codex o all.",
+      "badScope": "Ámbito desconocido \"{{scope}}\". Usa user o project.",
+      "noAgents": "No se encontró ningún agente compatible (Claude Code o Codex). Instala uno o usa --agent.",
+      "askScope": "¿Instalar los hooks para tu usuario (todos los proyectos) o solo para este proyecto?",
+      "noBundle": "Falta el bundle del hook en {{path}}. Vuelve a compilar HAT.",
+      "launcher": "Lanzador del hook: {{path}}",
+      "planFor": "{{agent}} ({{mode}}, ámbito {{scope}}):",
+      "dryRun": "Simulación: no se ha cambiado nada.",
+      "commandFailed": "Falló el comando: {{command}}\n{{output}}",
+      "done": "{{agent}}: hooks instalados.",
+      "next": "Siguiente paso: ejecuta \"hat start\" y abre tu agente en un repositorio.",
+      "notes": {
+        "claudeReload": "Claude Code carga los hooks en las sesiones nuevas (o tras /reload-plugins).",
+        "codexTrust": "Codex solo ejecuta los hooks en los que confías: revisa y confía en los hooks de HAT desde Codex antes de que capturen nada. Si cambian (por ejemplo, al mover Node) tendrás que confiar de nuevo."
+      }
+    },
+    "uninstall": {
+      "nothing": "Los hooks de HAT no están instalados.",
+      "planFor": "{{agent}} ({{mode}}, ámbito {{scope}}):",
+      "done": "{{agent}}: hooks eliminados.",
+      "dataKept": "Los datos capturados se conservan en {{path}}. Borra esa carpeta para eliminarlos."
+    },
+    "start": {
+      "already": "HAT ya está en marcha: {{url}}",
+      "listening": "HAT está en marcha: {{url}}",
+      "spool": "Se ingirieron {{batches}} lotes pendientes del spool ({{failed}} ilegibles).",
+      "stop": "Pulsa Ctrl+C para detenerlo."
+    },
+    "status": {
+      "running": "Servidor: en marcha en el puerto {{port}} ({{events}} eventos).",
+      "stopped": "Servidor: detenido. Arráncalo con \"hat start\".",
+      "spool": "Spool: {{count}} ficheros pendientes.",
+      "notInstalled": "Hooks: no instalados. Ejecuta \"hat init\".",
+      "installed": "Hooks: {{agent}} ({{mode}}, ámbito {{scope}}).",
+      "home": "Datos: {{path}}"
+    },
+    "export": {
+      "done": "Se exportaron {{count}} eventos a {{path}}."
+    },
+    "doctor": {
+      "nodeOk": "Node.js {{version}}",
+      "nodeOld": "Node.js {{version}} es demasiado antiguo: HAT necesita 22.13 o posterior (se recomienda 24).",
+      "tokenOk": "Token local presente y con permisos privados.",
+      "tokenMissing": "Todavía no hay token local: lo crea \"hat start\".",
+      "tokenPerms": "El fichero de token {{path}} es legible por otros usuarios. Ejecuta: chmod 600 \"{{path}}\"",
+      "notInstalled": "Los hooks no están instalados. Ejecuta \"hat init\".",
+      "launcherMissing": "Falta el lanzador del hook en {{path}}. Vuelve a ejecutar \"hat init\".",
+      "launcherStale": "El lanzador instalado es de otra versión de HAT. Vuelve a ejecutar \"hat init\".",
+      "launcherOk": "El lanzador del hook está al día.",
+      "hooksMissing": "{{agent}}: no se encuentran los hooks de HAT en {{path}}. Vuelve a ejecutar \"hat init\".",
+      "nodeMoved": "{{agent}}: la ruta de Node.js que usan los hooks ya no existe ({{path}}). Vuelve a ejecutar \"hat init\".",
+      "hooksOk": "{{agent}}: {{count}} hooks instalados.",
+      "codexTrust": "Codex: asegúrate de que confías en los hooks de HAT desde Codex; si no, no se ejecutarán.",
+      "serverOk": "Servidor accesible ({{events}} eventos).",
+      "serverDown": "Servidor detenido: los eventos van al spool hasta que ejecutes \"hat start\".",
+      "spoolEmpty": "El spool está vacío.",
+      "spoolPending": "{{count}} ficheros esperando en el spool: se ingieren al arrancar el servidor.",
+      "chainOk": "Cadena del log de eventos intacta ({{count}} eventos).",
+      "chainBroken": "Cadena del log rota en el evento n.º {{seq}}. Ejecuta \"hat verify\" para ver los detalles."
+    }
+  },
+  "web": {
+    "nav": {
+      "home": "Resumen",
+      "board": "Tablero",
+      "settings": "Ajustes",
+      "skip": "Saltar al contenido",
+      "primary": "Navegación principal",
+      "projects": "Proyectos"
+    },
+    "app": {
+      "live": "En vivo",
+      "connecting": "Conectando…",
+      "offline": "Servidor no disponible",
+      "loading": "Cargando…",
+      "error": "Algo ha fallado.",
+      "retry": "Reintentar",
+      "noToken": "Abre el dashboard con el comando \"hat start\" para que pueda autenticarse con tu servidor local.",
+      "notFound": "No encontrado"
+    },
+    "columns": {
+      "backlog": "Pendiente",
+      "working": "Trabajando",
+      "needs_you": "Te necesita",
+      "review": "Revisión",
+      "done": "Hecho",
+      "dropped": "Descartado"
+    },
+    "columnHints": {
+      "backlog": "Creada por ti, sin runs todavía",
+      "working": "Agente activo recientemente",
+      "needs_you": "Esperando una decisión o sin actividad",
+      "review": "El run terminó y no está aceptado",
+      "done": "Aceptada por ti",
+      "dropped": "Descartada, o el run falló"
+    },
+    "signals": {
+      "active": "Activo",
+      "waiting": "Esperándote",
+      "stopped": "Turno terminado",
+      "interrupted": "Interrumpido",
+      "failed": "Fallido",
+      "ended": "Sesión cerrada"
+    },
+    "agents": {
+      "claude-code": "Claude Code",
+      "codex": "Codex",
+      "user": "Tú",
+      "hat": "HAT"
+    },
+    "eventTypes": {
+      "session_started": "Sesión iniciada",
+      "session_ended": "Sesión cerrada",
+      "prompt_submitted": "Prompt",
+      "tool_started": "Herramienta iniciada",
+      "tool_completed": "Herramienta completada",
+      "tool_failed": "Herramienta fallida",
+      "permission_requested": "Esperándote",
+      "turn_stopped": "Turno terminado",
+      "turn_failed": "Turno fallido",
+      "turn_interrupted": "Turno interrumpido",
+      "subagent_started": "Subagente iniciado",
+      "subagent_stopped": "Subagente terminado",
+      "context_compacted": "Contexto compactado",
+      "harness_snapshot": "Huella del harness",
+      "task_created": "Tarea creada",
+      "task_updated": "Tarea renombrada",
+      "task_accepted": "Tarea aceptada",
+      "task_dropped": "Tarea descartada",
+      "task_reopened": "Tarea reabierta",
+      "run_linked": "Run vinculado",
+      "goal_created": "Objetivo creado",
+      "goal_updated": "Objetivo actualizado",
+      "usage_reported": "Uso informado"
+    },
+    "home": {
+      "title": "Proyectos",
+      "empty": "Todavía no hay proyectos.",
+      "lastActivity": "Última actividad {{time}}",
+      "runs_one": "{{count}} run",
+      "runs_other": "{{count}} runs",
+      "tasks": "Tareas",
+      "accepted": "Aceptadas",
+      "dropped": "Descartadas",
+      "open": "Abrir proyecto"
+    },
+    "project": {
+      "question": "¿Cómo va?",
+      "active": "En curso",
+      "needsYou": "Te necesita",
+      "recent": "Terminado recientemente",
+      "nothingActive": "Ningún agente está trabajando ahora.",
+      "nothingNeeded": "Nada está esperándote.",
+      "nothingRecent": "Todavía no hay runs terminados.",
+      "openBoard": "Abrir el tablero",
+      "acceptance": "Aceptadas frente a descartadas"
+    },
+    "board": {
+      "title": "Tablero",
+      "filters": "Filtros",
+      "agent": "Agente",
+      "goal": "Objetivo",
+      "all": "Todos",
+      "noGoal": "Sin objetivo",
+      "newTask": "Nueva tarea",
+      "newTaskTitle": "Crear una tarea",
+      "taskTitle": "Título",
+      "create": "Crear",
+      "cancel": "Cancelar",
+      "actions": "Acciones de {{title}}",
+      "moveTo": "Mover a…",
+      "accept": "Marcar como hecha",
+      "drop": "Descartar",
+      "reopen": "Reabrir",
+      "openRun": "Abrir el último run",
+      "attempts_one": "{{count}} intento",
+      "attempts_other": "{{count}} intentos",
+      "tools": "Herramientas",
+      "failures": "Fallos",
+      "duration": "Duración",
+      "emptyColumn": "Nada por aquí",
+      "untitled": "Tarea sin título",
+      "moved": "{{title}} se movió a {{column}}",
+      "count_one": "{{count}} tarea",
+      "count_other": "{{count}} tareas",
+      "noRuns": "Sin runs todavía",
+      "moveToColumn": "Mover a {{column}}"
+    },
+    "run": {
+      "title": "Run",
+      "back": "Volver al tablero",
+      "summary": "Resumen",
+      "agent": "Agente",
+      "model": "Modelo",
+      "branch": "Rama",
+      "started": "Inicio",
+      "ended": "Fin",
+      "stillRunning": "En curso",
+      "duration": "Duración",
+      "turns": "Turnos",
+      "tools": "Llamadas a herramientas",
+      "failures": "Herramientas fallidas",
+      "waiting": "Esperándote",
+      "tokens": "Tokens",
+      "tokensIn": "Entrada",
+      "tokensOut": "Salida",
+      "cacheRead": "Leídos de caché",
+      "cost": "Coste",
+      "estimatedByAgent": "estimado por el agente",
+      "notAvailable": "No disponible",
+      "notAvailableHint": "El agente no informó del uso. Activa su exportación de telemetría para ver los tokens.",
+      "timeline": "Línea de tiempo",
+      "turn": "Turno {{n}}",
+      "beforeFirstPrompt": "Antes del primer prompt",
+      "details": "Detalles",
+      "raw": "Evento en bruto (JSON)",
+      "after": "+{{time}}",
+      "loadMore": "Cargar más",
+      "harness": "Huella del harness",
+      "files_one": "{{count}} fichero",
+      "files_other": "{{count}} ficheros"
+    },
+    "settings": {
+      "title": "Ajustes",
+      "appearance": "Apariencia",
+      "language": "Idioma",
+      "theme": "Tema",
+      "themes": {
+        "light": "Claro",
+        "dark": "Oscuro",
+        "system": "Como el sistema"
+      },
+      "density": "Densidad",
+      "densities": {
+        "comfortable": "Cómoda",
+        "compact": "Compacta"
+      },
+      "capture": "Captura",
+      "captureLevel": "Nivel de captura",
+      "captureLevels": {
+        "minimal": "Mínimo: solo tipos de evento y tiempos",
+        "metadata": "Metadatos: herramientas, rutas y códigos de salida; prompts y salidas truncados",
+        "full": "Completo: payloads completos, con los secretos redactados"
+      },
+      "staleAfter": "Minutos sin actividad antes de que un run salga de Trabajando",
+      "save": "Guardar",
+      "saved": "Guardado",
+      "localOnly": "La apariencia se guarda solo en este navegador.",
+      "languages": {
+        "en": "English",
+        "es": "Español"
+      }
+    },
+    "onboarding": {
+      "title": "Todavía no hay nada observado",
+      "body": "HAT muestra lo que hacen tus agentes de código cuando sus hooks están instalados. Tres pasos:",
+      "step1": "Instala los hooks de tus agentes:",
+      "step2": "Abre Claude Code o Codex en un repositorio.",
+      "step3": "Dale una tarea. Aparecerá aquí en directo.",
+      "privacy": "Todo se queda en esta máquina."
+    },
+    "shortcuts": {
+      "title": "Teclado",
+      "hint": "Tab recorre las tarjetas; Enter abre un run; el botón de acciones de cada tarjeta la mueve sin arrastrar."
     }
   }
 }

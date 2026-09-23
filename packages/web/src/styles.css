@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
+@import "@fontsource/atkinson-hyperlegible-next/latin-700.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+
+/*
+ * Design tokens. Neutral graphite surfaces; safety amber only for brand and
+ * focus; colour otherwise reserved for states (always paired with icon and
+ * text). Contrast pairs were chosen for WCAG 2.2 AA in both themes.
+ */
+:root {
+  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", var(--font-sans);
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --bg: #f4f3ef;
+  --surface: #fbfaf7;
+  --surface-2: #ecebe5;
+  --line: #d8d6ce;
+  --text: #1c1d1f;
+  --muted: #56585d;
+  --brand: #b87a00;
+  --focus: #0b5fff;
+
+  --st-backlog: #5b5f66;
+  --st-working: #1d5fb8;
+  --st-needs: #a14b00;
+  --st-review: #6b3fa0;
+  --st-done: #1f7a3a;
+  --st-dropped: #8a2d2d;
+
+  --gap: 1rem;
+  --card-pad: 0.875rem;
+  --text-base: 0.9375rem;
+}
+
+:root[data-density="compact"] {
+  --gap: 0.5rem;
+  --card-pad: 0.5rem;
+  --text-base: 0.875rem;
+}
+
+:root[data-theme="dark"] {
+  --bg: #121315;
+  --surface: #1a1c1f;
+  --surface-2: #23262a;
+  --line: #34383e;
+  --text: #ecebe6;
+  --muted: #a9acb2;
+  --brand: #f5c04a;
+  --focus: #7fb0ff;
+  --st-backlog: #a9adb4;
+  --st-working: #7fb0ff;
+  --st-needs: #ffab5e;
+  --st-review: #c5a3f5;
+  --st-done: #6fd08c;
+  --st-dropped: #f08a8a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] {
+    --bg: #121315;
+    --surface: #1a1c1f;
+    --surface-2: #23262a;
+    --line: #34383e;
+    --text: #ecebe6;
+    --muted: #a9acb2;
+    --brand: #f5c04a;
+    --focus: #7fb0ff;
+    --st-backlog: #a9adb4;
+    --st-working: #7fb0ff;
+    --st-needs: #ffab5e;
+    --st-review: #c5a3f5;
+    --st-done: #6fd08c;
+    --st-dropped: #f08a8a;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --font-sans: var(--font-sans);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+html {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  /* Faint drafting grid: a nod to engineering paper, below 3% contrast. */
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--line) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--line) 35%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
+}
+
+/* Always-visible focus (WCAG 2.4.7 / 2.4.13). React Aria sets data-focus-visible. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible,
+[data-focus-visible] {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.signage {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hazard stripe used sparingly: only the "Needs you" column header. */
+.hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--st-needs) 85%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override component styles */
+    animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override component styles */
+    transition-duration: 0.01ms !important;
+  }
+}
