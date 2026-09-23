@@ -4,6 +4,8 @@ export {
   type BoardCard,
   type EventQuery,
   EventStore,
+  type ProjectSummary,
+  type RunMetrics,
   type RunRow,
 } from "./event-store.ts";
 export { MIGRATIONS, migrate, PROJECTION_TABLES } from "./migrations.ts";

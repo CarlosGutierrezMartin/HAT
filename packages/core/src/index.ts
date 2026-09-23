@@ -1,5 +1,6 @@
 // Browser-safe entry point. Node-only helpers live in `@hat/core/chain`.
 export * from "./adapter.ts";
+export * from "./api.ts";
 export * from "./board.ts";
 export * from "./capture.ts";
 export * from "./enums.ts";

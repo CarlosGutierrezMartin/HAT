@@ -137,3 +137,75 @@ describe("projections", () => {
     }).toEqual(before);
   });
 });
+
+describe("usage, harness and metrics", () => {
+  let store: EventStore;
+  beforeEach(() => {
+    now = new Date("2026-09-23T12:30:00.000Z");
+    store = EventStore.open(":memory:", { now: clock });
+  });
+  afterEach(() => store.close());
+
+  it("accumulates reported usage without touching the board signal", () => {
+    store.append(draft("session.started", { projectName: "widget" }));
+    store.append(draft("turn.stopped", {}, { minute: 1 }));
+    const usage = {
+      inputTokens: 900,
+      outputTokens: 12,
+      cacheReadTokens: 5,
+      agentEstimatedCostMicros: 976,
+      model: "m",
+    };
+    store.append(draft("usage.reported", usage, { minute: 2 }));
+    store.append(draft("usage.reported", usage, { minute: 3 }));
+    const run = store.run("run-1");
+    expect(run?.signal).toBe("stopped");
+    expect(run?.lastEventAt).toBe("2026-09-23T12:01:00.000Z");
+    expect(run?.usage).toMatchObject({
+      reports: 2,
+      inputTokens: 1800,
+      outputTokens: 24,
+      cacheReadTokens: 10,
+      agentEstimatedCostMicros: 1952,
+    });
+    expect(store.projects()[0]).toMatchObject({ name: "widget", runs: 1, tasks: { total: 1 } });
+  });
+
+  it("computes time waiting for the human", () => {
+    store.append(draft("session.started", {}, { minute: 0 }));
+    store.append(draft("permission.requested", { reason: "permission" }, { minute: 2 }));
+    store.append(draft("tool.started", { toolName: "Bash" }, { minute: 5 }));
+    store.append(draft("permission.requested", { reason: "idle" }, { minute: 6 }));
+    store.append(draft("prompt.submitted", {}, { minute: 7 }));
+    store.append(draft("session.ended", {}, { minute: 10 }));
+    expect(store.runMetrics("run-1")).toEqual({
+      durationMs: 600_000,
+      turns: 1,
+      toolCalls: 1,
+      toolFailures: 0,
+      waitingForHumanMs: 240_000,
+    });
+  });
+
+  it("stores harness snapshots as projections and blobs outside the log", () => {
+    const sha = "a".repeat(64);
+    store.append(
+      draft("harness.snapshot", {
+        snapshotId: "b".repeat(64),
+        files: [{ path: "AGENTS.md", sha256: sha, size: 3 }],
+      }),
+    );
+    expect(store.putBlobs([{ sha256: sha, size: 3, content: "hi\n" }])).toBe(1);
+    expect(store.putBlobs([{ sha256: sha, size: 3, content: "hi\n" }])).toBe(0);
+    store.rebuild();
+    expect(store.blob(sha)).toBe("hi\n");
+  });
+
+  it("reopens tasks", () => {
+    store.append(draft("session.started", {}));
+    const user = { source: "user" as const, runId: undefined, taskId: "auto-run-1", minute: 1 };
+    store.append(draft("task.accepted", {}, user));
+    store.append(draft("task.reopened", {}, { ...user, minute: 2 }));
+    expect(store.board("project-1")[0]?.column).toBe("needs_you");
+  });
+});

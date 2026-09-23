@@ -10,5 +10,12 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "fastify": "^5.12.5",
+    "zod": "^4.6.5",
+    "@hat/core": "workspace:*",
+    "@hat/store": "workspace:*",
+    "@hat/capture": "workspace:*"
   }
 }

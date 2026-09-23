@@ -34,12 +34,21 @@ const AGENT_SOURCES = new Set(["claude-code", "codex"]);
  */
 export function applyEvent(db: Database, event: HatEvent): void {
   const at = event.occurredAt;
+  const projectName = event.type === "session.started" ? (event.payload.projectName ?? null) : null;
   db.prepare(
-    `INSERT INTO projects (id, first_seen_at, last_seen_at) VALUES (?, ?, ?)
+    `INSERT INTO projects (id, first_seen_at, last_seen_at, name) VALUES (?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET
        first_seen_at = min(first_seen_at, excluded.first_seen_at),
-       last_seen_at  = max(last_seen_at, excluded.last_seen_at)`,
-  ).run(event.projectId, at, at);
+       last_seen_at  = max(last_seen_at, excluded.last_seen_at),
+       name          = coalesce(excluded.name, name)`,
+  ).run(event.projectId, at, at, projectName);
+
+  if (event.type === "harness.snapshot") {
+    db.prepare(
+      `INSERT INTO harness_snapshots (id, project_id, first_seen_at, files) VALUES (?, ?, ?, ?)
+       ON CONFLICT (id) DO UPDATE SET first_seen_at = min(first_seen_at, excluded.first_seen_at)`,
+    ).run(event.payload.snapshotId, event.projectId, at, JSON.stringify(event.payload.files));
+  }
 
   if (event.runId && AGENT_SOURCES.has(event.source)) {
     applyAgentEvent(db, event, event.runId);
@@ -70,6 +79,11 @@ export function applyEvent(db: Database, event: HatEvent): void {
         at,
         requireId(event.taskId, event),
       );
+      break;
+    case "task.reopened":
+      db.prepare(
+        "UPDATE tasks SET accepted_at = NULL, dropped_at = NULL, drop_reason = NULL WHERE id = ?",
+      ).run(requireId(event.taskId, event));
       break;
     case "task.dropped":
       db.prepare(
@@ -128,6 +142,36 @@ function applyAgentEvent(db: Database, event: HatEvent, runId: string): void {
       `INSERT INTO runs (id, project_id, task_id, source, started_at, last_event_at, signal, signal_at)
        VALUES (?, ?, ?, ?, ?, ?, 'active', ?)`,
     ).run(runId, event.projectId, taskId, event.source, at, at, at);
+  }
+
+  if (event.type === "usage.reported") {
+    // Usage arrives from telemetry exports, possibly after the turn ended: it
+    // updates counters but is not agent activity for the board.
+    const u = event.payload;
+    db.prepare(
+      `UPDATE runs SET
+         input_tokens          = input_tokens + ?,
+         output_tokens         = output_tokens + ?,
+         cache_read_tokens     = cache_read_tokens + ?,
+         cache_creation_tokens = cache_creation_tokens + ?,
+         reasoning_tokens      = reasoning_tokens + ?,
+         agent_cost_micros     = agent_cost_micros + ?,
+         usage_reports         = usage_reports + 1,
+         model                 = coalesce(model, ?),
+         source_version        = coalesce(?, source_version)
+       WHERE id = ?`,
+    ).run(
+      u.inputTokens,
+      u.outputTokens,
+      u.cacheReadTokens ?? 0,
+      u.cacheCreationTokens ?? 0,
+      u.reasoningTokens ?? 0,
+      u.agentEstimatedCostMicros ?? 0,
+      u.model ?? null,
+      event.sourceVersion ?? null,
+      runId,
+    );
+    return;
   }
 
   db.prepare(

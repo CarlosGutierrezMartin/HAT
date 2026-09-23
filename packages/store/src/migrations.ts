@@ -80,9 +80,42 @@ export const MIGRATIONS: readonly string[] = [
   ) STRICT;
   CREATE INDEX runs_by_task ON runs (task_id, started_at);
   `,
+  `
+  ALTER TABLE projects ADD COLUMN name TEXT;
+
+  ALTER TABLE runs ADD COLUMN input_tokens          INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE runs ADD COLUMN output_tokens         INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE runs ADD COLUMN cache_read_tokens     INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE runs ADD COLUMN cache_creation_tokens INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE runs ADD COLUMN reasoning_tokens      INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE runs ADD COLUMN agent_cost_micros     INTEGER NOT NULL DEFAULT 0;
+  ALTER TABLE runs ADD COLUMN usage_reports         INTEGER NOT NULL DEFAULT 0;
+
+  CREATE TABLE harness_snapshots (
+    id            TEXT PRIMARY KEY,
+    project_id    TEXT NOT NULL,
+    first_seen_at TEXT NOT NULL,
+    files         TEXT NOT NULL
+  ) STRICT;
+
+  -- Content-addressed harness file contents (brief §18). Not a projection:
+  -- contents are not in the event log, so rebuild() keeps this table.
+  CREATE TABLE harness_blobs (
+    sha256    TEXT PRIMARY KEY,
+    size      INTEGER NOT NULL,
+    content   TEXT NOT NULL,
+    stored_at TEXT NOT NULL
+  ) STRICT;
+  `,
 ];
 
-export const PROJECTION_TABLES = ["runs", "tasks", "goals", "projects"] as const;
+export const PROJECTION_TABLES = [
+  "runs",
+  "tasks",
+  "goals",
+  "projects",
+  "harness_snapshots",
+] as const;
 
 export function migrate(db: Database): number {
   db.exec("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) STRICT;");
