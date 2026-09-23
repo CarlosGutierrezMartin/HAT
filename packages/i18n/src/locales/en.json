@@ -1,0 +1,27 @@
+{
+  "app": {
+    "name": "HAT",
+    "fullName": "Harness Engineering & Agentic Organization Tool",
+    "tagline": "Is my harness getting better?"
+  },
+  "cli": {
+    "usage": "Usage: hat <command> [options]",
+    "commandsHeading": "Commands:",
+    "optionsHeading": "Options:",
+    "notImplemented": "\"{{command}}\" is not implemented yet. See docs/PROJECT_BRIEF.md §17 for the roadmap.",
+    "unknownCommand": "Unknown command: \"{{command}}\". Run \"hat --help\" for usage.",
+    "options": {
+      "help": "Show this help",
+      "version": "Show the version"
+    },
+    "commands": {
+      "init": "Install HAT hooks for detected agents",
+      "start": "Start the local server and open the dashboard",
+      "status": "Show server and capture status",
+      "doctor": "Diagnose the installation",
+      "verify": "Verify the event log hash chain",
+      "export": "Export events as verifiable JSONL",
+      "uninstall": "Remove exactly what init added"
+    }
+  }
+}

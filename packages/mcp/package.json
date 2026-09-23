@@ -1,0 +1,14 @@
+{
+  "name": "@hat/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MCP server for agent self-reports. Placeholder until v0.3.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

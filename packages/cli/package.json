@@ -1,0 +1,27 @@
+{
+  "name": "@hat-tool/cli",
+  "version": "0.0.0",
+  "description": "HAT: a local, open-source observer for coding agents that turns their activity into an auditable kanban board.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "hat": "./dist/bin.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@hat/i18n": "workspace:*",
+    "tsup": "^8.5.1"
+  }
+}

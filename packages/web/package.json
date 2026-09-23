@@ -1,0 +1,14 @@
+{
+  "name": "@hat/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React dashboard (board, run timeline, settings, onboarding).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "app": {
+    "name": "HAT",
+    "fullName": "Harness Engineering & Agentic Organization Tool",
+    "tagline": "¿Está mejorando mi harness?"
+  },
+  "cli": {
+    "usage": "Uso: hat <comando> [opciones]",
+    "commandsHeading": "Comandos:",
+    "optionsHeading": "Opciones:",
+    "notImplemented": "\"{{command}}\" aún no está implementado. Consulta docs/PROJECT_BRIEF.md §17 para ver la hoja de ruta.",
+    "unknownCommand": "Comando desconocido: \"{{command}}\". Ejecuta \"hat --help\" para ver el uso.",
+    "options": {
+      "help": "Muestra esta ayuda",
+      "version": "Muestra la versión"
+    },
+    "commands": {
+      "init": "Instala los hooks de HAT para los agentes detectados",
+      "start": "Arranca el servidor local y abre el dashboard",
+      "status": "Muestra el estado del servidor y de la captura",
+      "doctor": "Diagnostica la instalación",
+      "verify": "Verifica la cadena de hashes del log de eventos",
+      "export": "Exporta los eventos como JSONL verificable",
+      "uninstall": "Elimina exactamente lo que añadió init"
+    }
+  }
+}
