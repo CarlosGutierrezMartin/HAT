@@ -107,11 +107,13 @@
       "serviceInstalled": "The server starts at login (\"hat service\")."
     },
     "fixtures": {
-      "usage": "Usage: hat fixtures anonymize [file] [--output <dir>]",
+      "usage": "Usage: hat fixtures enable|disable, or hat fixtures anonymize [file] [--output <dir>]",
       "none": "No captured payloads. Set \"captureFixtures\": true in ~/.hat/config.json and use your agent first.",
       "written": "Anonymized {{count}} payloads into {{path}}.",
       "captured": "{{agent}}: captured {{events}}. Still missing: {{missing}}.",
-      "review": "Review every file by hand before committing it: anonymizing is a helper, not a guarantee."
+      "review": "Review every file by hand before committing it: anonymizing is a helper, not a guarantee.",
+      "enabled": "Fixture capture is on: every hook payload is also saved, untouched, to {{path}}. These files may contain secrets. When you are done, run \"hat fixtures anonymize --output <dir>\" and then \"hat fixtures disable\".",
+      "disabled": "Fixture capture is off. Delete {{path}} once you have anonymized what you need."
     },
     "stop": {
       "notRunning": "HAT is not running.",

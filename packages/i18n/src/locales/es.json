@@ -107,11 +107,13 @@
       "serviceInstalled": "El servidor arranca al iniciar sesión (\"hat service\")."
     },
     "fixtures": {
-      "usage": "Uso: hat fixtures anonymize [fichero] [--output <dir>]",
+      "usage": "Uso: hat fixtures enable|disable, o hat fixtures anonymize [fichero] [--output <dir>]",
       "none": "No hay payloads capturados. Pon \"captureFixtures\": true en ~/.hat/config.json y usa antes tu agente.",
       "written": "{{count}} payloads anonimizados en {{path}}.",
       "captured": "{{agent}}: capturados {{events}}. Faltan: {{missing}}.",
-      "review": "Revisa cada fichero a mano antes de hacer commit: anonimizar ayuda, pero no es una garantía."
+      "review": "Revisa cada fichero a mano antes de hacer commit: anonimizar ayuda, pero no es una garantía.",
+      "enabled": "Captura de fixtures activada: cada payload de los hooks también se guarda, sin tocar, en {{path}}. Estos ficheros pueden contener secretos. Cuando termines, ejecuta \"hat fixtures anonymize --output <dir>\" y después \"hat fixtures disable\".",
+      "disabled": "Captura de fixtures desactivada. Borra {{path}} cuando hayas anonimizado lo que necesites."
     },
     "stop": {
       "notRunning": "HAT no está en ejecución.",

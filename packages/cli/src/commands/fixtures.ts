@@ -1,9 +1,32 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { anonymizeCaptured, anonymizePayload, NORMALIZERS } from "@hat/capture";
+import { homePath } from "@hat/core/home";
 import { type CliContext, flag, type ParsedArgs } from "../context.ts";
 
+/** Sets `captureFixtures` in `~/.hat/config.json`, keeping every other key. */
+function setCapture(ctx: CliContext, on: boolean): number {
+  const path = homePath(ctx.home, "config");
+  let config: Record<string, unknown> = {};
+  try {
+    config = JSON.parse(readFileSync(path, "utf8")) as Record<string, unknown>;
+  } catch {
+    // No config yet.
+  }
+  if (on) config.captureFixtures = true;
+  else delete config.captureFixtures;
+  mkdirSync(ctx.home, { recursive: true });
+  writeFileSync(path, `${JSON.stringify(config, null, 2)}\n`);
+  ctx.io.out(
+    ctx.t(on ? "cli.fixtures.enabled" : "cli.fixtures.disabled", {
+      path: homePath(ctx.home, "fixtures"),
+    }),
+  );
+  return 0;
+}
+
 /**
+ * `hat fixtures enable|disable` turns raw payload capture on or off.
  * `hat fixtures anonymize [file] [--output <dir>]` (internal, see
  * docs/contributing-fixtures.md). With a file, prints it anonymized; without
  * one, anonymizes everything captured under `~/.hat/fixtures/` into
@@ -11,6 +34,7 @@ import { type CliContext, flag, type ParsedArgs } from "../context.ts";
  */
 export async function fixtures(ctx: CliContext, args: ParsedArgs): Promise<number> {
   const [action, file] = args.positionals;
+  if (action === "enable" || action === "disable") return setCapture(ctx, action === "enable");
   if (action !== "anonymize") {
     ctx.io.err(ctx.t("cli.fixtures.usage"));
     return 2;

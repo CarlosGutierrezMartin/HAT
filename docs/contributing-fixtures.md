@@ -12,11 +12,10 @@ Still missing (see [S1](spikes/S1-hooks.md#open-items)):
 
 ## 1. Turn capture on
 
-Install HAT's hooks as usual (`hat init`), then add this to
-`~/.hat/config.json` (create the file if needed):
+Install HAT's hooks as usual (`hat init`), then run:
 
-```json
-{ "captureFixtures": true }
+```sh
+hat fixtures enable
 ```
 
 From now on every hook invocation also saves the untouched payload to
@@ -82,8 +81,7 @@ To anonymize a single file: `hat fixtures anonymize path/to/payload.json`.
 
 ## 4. Turn capture off
 
-Set `"captureFixtures": false` (or remove the key) and delete
-`~/.hat/fixtures/`.
+Run `hat fixtures disable` and delete `~/.hat/fixtures/`.
 
 ## 5. Share
 

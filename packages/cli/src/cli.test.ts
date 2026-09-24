@@ -245,6 +245,21 @@ describe("hat fixtures (internal)", () => {
     expect((await hat(["doctor"])).out).toContain("Fixture capture is on");
   });
 
+  it("turns capture on and off without touching other settings", async () => {
+    mkdirSync(hatHome, { recursive: true });
+    const config = join(hatHome, "config.json");
+    writeFileSync(config, JSON.stringify({ captureLevel: "full" }));
+    expect((await hat(["fixtures", "enable"])).out).toContain("Fixture capture is on");
+    expect(JSON.parse(readFileSync(config, "utf8"))).toEqual({
+      captureLevel: "full",
+      captureFixtures: true,
+    });
+    expect((await hat(["doctor"])).out).toContain("Fixture capture is on");
+    expect((await hat(["fixtures", "disable"])).code).toBe(0);
+    expect(JSON.parse(readFileSync(config, "utf8"))).toEqual({ captureLevel: "full" });
+    expect((await hat(["doctor"])).out).not.toContain("Fixture capture is on");
+  });
+
   it("rejects an unknown fixtures action", async () => {
     expect(await hat(["fixtures"])).toMatchObject({ code: 2 });
   });
