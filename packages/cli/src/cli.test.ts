@@ -8,6 +8,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import pkg from "../package.json" with { type: "json" };
 import { COMMANDS, run } from "./cli.ts";
 import type { CliContext, CommandResult } from "./context.ts";
+import { scriptedPrompter } from "./ui/prompter.ts";
 
 let root: string;
 let userHome: string;
@@ -405,5 +406,73 @@ describe("hat stop and hat service", () => {
     writeFileSync(unit, "mine");
     expect((await hat(["service", "install"], { overrides })).code).toBe(1);
     expect(readFileSync(unit, "utf8")).toBe("mine");
+  });
+});
+
+describe("hat setup (guided installer)", () => {
+  const settings = () => join(userHome, ".claude", "settings.json");
+  const withClaude = () => mkdirSync(join(userHome, ".claude"), { recursive: true });
+  const guided = (answers: unknown[]) => {
+    const prompter = scriptedPrompter(answers);
+    return { prompter, overrides: { prompter: async () => prompter } };
+  };
+
+  it("asks, summarizes, installs and checks health", async () => {
+    withClaude();
+    const { prompter, overrides } = guided([["claude-code"], "user", "install"]);
+    const { code } = await hat(["setup", "--no-start"], { overrides });
+    const log = prompter.lines.join("\n");
+    expect(code).toBe(0);
+    expect(log).toContain("multiselect: Which agents should HAT observe?");
+    expect(log).toContain("note: What will change");
+    expect(log).toContain("task ok: Claude Code configured (settings hooks)");
+    expect(log).toContain("outro: You're all set.");
+    expect(existsSync(settings())).toBe(true);
+    expect(readFileSync(join(hatHome, "install.json"), "utf8")).toContain("claude-code");
+  });
+
+  it("changes nothing when cancelled before installing", async () => {
+    withClaude();
+    for (const answers of [["cancel"], [["claude-code"], "user", "cancel"]]) {
+      const { prompter, overrides } = guided(answers);
+      expect((await hat(["setup", "--no-start"], { overrides })).code).toBe(1);
+      expect(prompter.lines.at(-1)).toBe("cancel: Setup cancelled. Nothing was changed.");
+      expect(existsSync(settings())).toBe(false);
+      expect(existsSync(join(hatHome, "install.json"))).toBe(false);
+    }
+  });
+
+  it("shows the exact diff on request before installing", async () => {
+    withClaude();
+    const { prompter, overrides } = guided([["claude-code"], "user", "review", "install"]);
+    expect((await hat(["setup", "--no-start"], { overrides })).code).toBe(0);
+    const log = prompter.lines.join("\n");
+    expect(log).toContain(`--- ${settings()}`);
+    expect(log.indexOf(`--- ${settings()}`)).toBeLessThan(
+      log.indexOf("task ok: Claude Code configured"),
+    );
+  });
+
+  it("explains when no agent is installed", async () => {
+    const { prompter, overrides } = guided([]);
+    expect((await hat(["setup", "--no-start"], { overrides })).code).toBe(1);
+    expect(prompter.lines.at(-1)).toContain("No supported agent found");
+  });
+
+  it("runs unattended with plain output outside a terminal", async () => {
+    withClaude();
+    const { code, out } = await hat(["setup", "--yes", "--no-start"]);
+    expect(code).toBe(0);
+    expect(out).toContain("HAT · Harness Engineering & Agentic Organization Tool");
+    expect(out).toContain("Claude Code configured (settings hooks)");
+    expect(out).not.toContain("\u001b[");
+    expect(existsSync(settings())).toBe(true);
+  });
+
+  it("sends a bare `hat init` in a terminal to the guided installer", async () => {
+    withClaude();
+    const { prompter, overrides } = guided([["claude-code"], "user", "cancel"]);
+    await hat(["init"], { overrides: { ...overrides, isTTY: true } });
+    expect(prompter.lines[0]).toBe("intro: Setup");
   });
 });

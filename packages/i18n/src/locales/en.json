@@ -14,6 +14,7 @@
       "version": "Show the version"
     },
     "commands": {
+      "setup": "Guided installation (recommended)",
       "init": "Install HAT hooks for detected agents",
       "start": "Start the local server and open the dashboard",
       "stop": "Stop the local server",
@@ -34,7 +35,7 @@
       "hash-mismatch": "event content was modified",
       "malformed": "event is malformed"
     },
-    "helpDetails": "Options for init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. For start: --port <n>, --no-open, --background. For service: install|uninstall, --dry-run. For export: --output <file>.",
+    "helpDetails": "Options for setup: --yes, --plain, --no-start, --scope user|project. Options for init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. For start: --port <n>, --no-open, --background. For service: install|uninstall, --dry-run. For export: --output <file>.",
     "init": {
       "badAgent": "Unknown agent \"{{agent}}\". Use claude-code, codex or all.",
       "badScope": "Unknown scope \"{{scope}}\". Use user or project.",
@@ -104,7 +105,8 @@
       "auditOk": "No signs of lost events in the last 7 days.",
       "auditUnmatched": "{{count}} tool calls in finished runs of the last 7 days have no result. Events may have been lost; check the hook log.",
       "auditNoStart": "{{count}} runs of the last 7 days have no session start. Events may have been lost, or HAT was installed mid-session.",
-      "serviceInstalled": "The server starts at login (\"hat service\")."
+      "serviceInstalled": "The server starts at login (\"hat service\").",
+      "summary": "{{total}} checks: {{ok}} passed, {{warn}} warnings, {{fail}} failed."
     },
     "fixtures": {
       "usage": "Usage: hat fixtures enable|disable, or hat fixtures anonymize [file] [--output <dir>]",
@@ -132,6 +134,73 @@
       "removed": "Login service removed. A server that is still running keeps running until \"hat stop\".",
       "windowsHome": "HAT_HOME is set to {{path}}: define it as a user environment variable so HAT uses it at login.",
       "installedLater": "HAT will start when you log in. To start it now, run \"hat start --background\"."
+    },
+    "setup": {
+      "title": "HAT · Harness Engineering & Agentic Organization Tool",
+      "subtitle": "v{{version}} · a local observer for your coding agents",
+      "intro": "Setup",
+      "checking": "Checking your system",
+      "checked": "System checked",
+      "systemTitle": "Your system",
+      "node": "Node.js {{version}}",
+      "agentFound": "{{agent}} {{version}}",
+      "agentMissing": "{{agent}}: not found",
+      "alreadyInstalled": "HAT is already installed for: {{agents}} (running setup again updates it)",
+      "askAgents": "Which agents should HAT observe?",
+      "askScope": "Where should HAT observe them?",
+      "scopeUser": "In every project",
+      "scopeProject": "Only in this project",
+      "recommended": "recommended",
+      "askAutostart": "Start HAT automatically when you log in?",
+      "summaryTitle": "What will change",
+      "summaryAgent": "{{agent}}: {{mode}}, {{files}} files",
+      "summaryLauncher": "Hook launcher at {{path}}",
+      "summaryBackups": "Every file is backed up first; \"hat uninstall\" reverts it exactly",
+      "summaryService": "The dashboard starts when you log in",
+      "proceed": "Ready to install?",
+      "actionInstall": "Install",
+      "actionReview": "Review the exact changes first",
+      "actionCancel": "Cancel",
+      "cancelled": "Setup cancelled. Nothing was changed.",
+      "installingLauncher": "Installing the hook launcher",
+      "launcherDone": "Hook launcher installed",
+      "configuring": "Configuring {{agent}}",
+      "configured": "{{agent}} configured ({{mode}})",
+      "configureFailed": "Could not configure {{agent}}",
+      "partial": "Setup stopped. Run \"hat uninstall\" to revert what was already installed.",
+      "installingService": "Setting up automatic start",
+      "serviceDone": "HAT will start when you log in",
+      "serviceFailed": "Automatic start could not be set up",
+      "startingServer": "Starting the dashboard",
+      "serverStarted": "Dashboard running",
+      "serverFailed": "The dashboard did not start",
+      "checkingHealth": "Running health checks",
+      "nextTitle": "Next steps",
+      "nextAgent": "Open Claude Code or Codex in any repository and give it a task.",
+      "nextDashboard": "Watch it live at {{url}}",
+      "nextStart": "Start the dashboard with \"hat start --background\".",
+      "nextDoctor": "Something odd? Run \"hat doctor\".",
+      "nextUndo": "Changed your mind? \"hat uninstall\" reverts everything.",
+      "openNow": "Open the dashboard now?",
+      "done": "You're all set.",
+      "modes": {
+        "plugin": "Claude Code plugin",
+        "settings": "settings hooks",
+        "hooks-json": "hooks.json"
+      }
+    },
+    "installLocal": {
+      "title": "Installing HAT from source",
+      "subtitle": "This takes about a minute. Full log is kept if a step fails.",
+      "node": "Node.js {{version}} (22.13 or later)",
+      "dependencies": "Installing dependencies",
+      "build": "Building the CLI and dashboard",
+      "pack": "Packaging",
+      "globalInstall": "Installing the hat command",
+      "installed": "The hat command is installed. Starting the guided setup…",
+      "notOnPath": "\"hat\" is not on your PATH yet. Add npm's global bin folder ({{path}}/bin) to PATH, or open a new terminal.",
+      "failed": "That step failed. Full log: {{path}}",
+      "eacces": "npm could not write to its global folder (EACCES). Use a Node version manager (nvm, fnm, Volta) or set an npm prefix in your home directory, then retry."
     }
   },
   "web": {

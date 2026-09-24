@@ -12,7 +12,7 @@ import { join, resolve } from "node:path";
 import { homePath } from "@hat/core/home";
 import { startServer } from "@hat/server";
 import { EventStore } from "@hat/store";
-import { type CliContext, flag, type ParsedArgs } from "../context.ts";
+import { type CliContext, flag, type Io, type ParsedArgs } from "../context.ts";
 
 export interface ServerFile {
   port: number;
@@ -61,7 +61,7 @@ export function spoolCount(home: string): number {
   }
 }
 
-function openBrowser(ctx: CliContext, url: string): void {
+export function openBrowser(ctx: CliContext, url: string): void {
   const [cmd, args] =
     ctx.platform === "darwin"
       ? ["open", [url]]
@@ -91,14 +91,18 @@ async function waitFor(check: () => Promise<boolean>, timeoutMs: number): Promis
   return check();
 }
 
-const dashboardUrl = (home: string) =>
+export const dashboardUrl = (home: string) =>
   `http://127.0.0.1:${readServerFile(home)?.port}/#token=${readTokenFile(home)}`;
 
 /**
  * `hat start --background` (ADR 0021): runs `hat start --foreground` as a
  * detached process that outlives the terminal, logging to ~/.hat/logs/server.log.
  */
-async function startBackground(ctx: CliContext, args: ParsedArgs): Promise<number> {
+export async function startBackground(
+  ctx: CliContext,
+  args: ParsedArgs,
+  io: Io = ctx.io,
+): Promise<number> {
   const bin = join(ctx.distDir, "bin.js");
   const logs = homePath(ctx.home, "logs");
   mkdirSync(logs, { recursive: true });
@@ -115,11 +119,11 @@ async function startBackground(ctx: CliContext, args: ParsedArgs): Promise<numbe
     closeSync(fd);
   }
   if (!(await waitFor(async () => (await health(ctx.home)) !== null, BACKGROUND_WAIT_MS))) {
-    ctx.io.err(ctx.t("cli.start.backgroundFailed", { path: logFile }));
+    io.err(ctx.t("cli.start.backgroundFailed", { path: logFile }));
     return 1;
   }
   const url = dashboardUrl(ctx.home);
-  ctx.io.out(ctx.t("cli.start.background", { url, path: logFile }));
+  io.out(ctx.t("cli.start.background", { url, path: logFile }));
   if (args.flags["no-open"] !== true) openBrowser(ctx, url);
   return 0;
 }

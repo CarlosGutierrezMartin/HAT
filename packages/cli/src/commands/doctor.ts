@@ -4,12 +4,12 @@ import { homePath } from "@hat/core/home";
 import { isHatHandler } from "@hat/core/install";
 import { EventStore } from "@hat/store";
 import type { CliContext } from "../context.ts";
+import { createTheme, icon, type Level } from "../ui/theme.ts";
 import { readManifest } from "./install.ts";
 import { health, spoolCount } from "./server.ts";
 import { readServiceRecord } from "./service.ts";
 
-type Level = "ok" | "warn" | "fail";
-const SYMBOL: Record<Level, string> = { ok: "✓", warn: "!", fail: "✗" };
+export type Check = [Level, string];
 const MIN_NODE = [22, 13];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -49,9 +49,9 @@ export function hookErrorsSince(path: string, since: number): number {
   return count;
 }
 
-/** `hat doctor`: actionable checks in the user's language (brief §11). */
-export async function doctor(ctx: CliContext): Promise<number> {
-  const results: [Level, string][] = [];
+/** Runs every `hat doctor` check and returns the translated results. */
+export async function runChecks(ctx: CliContext): Promise<Check[]> {
+  const results: Check[] = [];
   const add = (level: Level, key: string, params: Record<string, string | number> = {}) =>
     results.push([level, ctx.t(`cli.doctor.${key}`, params)]);
 
@@ -164,8 +164,27 @@ export async function doctor(ctx: CliContext): Promise<number> {
     }
   }
 
-  for (const [level, message] of results) {
-    (level === "fail" ? ctx.io.err : ctx.io.out)(`${SYMBOL[level]} ${message}`);
+  return results;
+}
+
+export function summarizeChecks(ctx: CliContext, checks: Check[]): string {
+  const count = (level: Level) => checks.filter(([l]) => l === level).length;
+  return ctx.t("cli.doctor.summary", {
+    total: checks.length,
+    ok: count("ok"),
+    warn: count("warn"),
+    fail: count("fail"),
+  });
+}
+
+/** `hat doctor`: actionable checks in the user's language (brief §11). */
+export async function doctor(ctx: CliContext): Promise<number> {
+  const theme = createTheme(ctx.env, ctx.isTTY, ctx.platform);
+  const checks = await runChecks(ctx);
+  for (const [level, message] of checks) {
+    (level === "fail" ? ctx.io.err : ctx.io.out)(`${icon(theme, level)} ${message}`);
   }
-  return results.some(([level]) => level === "fail") ? 1 : 0;
+  ctx.io.out("");
+  ctx.io.out(theme.bold(summarizeChecks(ctx, checks)));
+  return checks.some(([level]) => level === "fail") ? 1 : 0;
 }

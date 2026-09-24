@@ -4,9 +4,11 @@ import { fixtures } from "./commands/fixtures.ts";
 import { init, uninstall } from "./commands/install.ts";
 import { exportEvents, rebuild, start, status, stop, verify } from "./commands/server.ts";
 import { service } from "./commands/service.ts";
+import { setup } from "./commands/setup.ts";
 import { type CliContext, createContext, type Io, parseArgs } from "./context.ts";
 
 export const COMMANDS = [
+  "setup",
   "init",
   "start",
   "stop",
@@ -66,8 +68,15 @@ export async function run(
     return 0;
   }
   switch (args.command) {
-    case "init":
-      return init(ctx, args);
+    case "setup":
+      return setup(ctx, args);
+    case "init": {
+      // Bare `hat init` in a terminal gets the guided installer; flags keep the scriptable path.
+      const scripted = ["agent", "scope", "mode", "dry-run", "yes", "plain"].some(
+        (f) => args.flags[f] !== undefined,
+      );
+      return ctx.isTTY && !scripted ? setup(ctx, args) : init(ctx, args);
+    }
     case "uninstall":
       return uninstall(ctx, args);
     case "start":
