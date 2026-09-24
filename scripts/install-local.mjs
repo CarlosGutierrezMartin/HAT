@@ -32,7 +32,7 @@ const tty = Boolean(process.stdout.isTTY);
 const color = tty && !env.NO_COLOR && env.TERM !== "dumb";
 const paint = (code) => (s) => (color ? `\u001b[${code}m${s}\u001b[0m` : s);
 const amber = paint(
-  env.COLORTERM === "truecolor" || env.COLORTERM === "24bit" ? "38;2;232;163;23" : "33",
+  env.COLORTERM === "truecolor" || env.COLORTERM === "24bit" ? "38;2;254;173;0" : "38;5;214",
 );
 const [green, red, dim, bold] = [paint("32"), paint("31"), paint("2"), paint("1")];
 const unicode = !win || Boolean(env.WT_SESSION || env.TERM_PROGRAM);

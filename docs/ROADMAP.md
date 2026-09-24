@@ -16,7 +16,7 @@ is v0.2 or later.
 | 1.2 | Capture the 4 missing Claude Code events (`PermissionRequest`, `Notification`, `StopFailure`, `PostCompact`) and real Codex events with 1.1 | Their mapping comes from the docs, not from captures (brief §0.5) | S (needs the maintainer's machine) | P0 |
 | 1.3 | **Server lifecycle**: `hat start --background` (detached, PID in `server.json`) and `hat stop`; optional `hat service install` for launchd, systemd user units and Windows Task Scheduler | Today, if the user forgets `hat start`, events wait in the spool and the board looks stale. That is the most likely first-week complaint | M | P0 (background), P1 (service) **ADR** |
 | 1.4 | **Release pipeline**: Changesets release workflow, npm publish from GitHub Actions with provenance, claim the `@hat-tool` scope, SBOM in the release | ADR 0012 and ADR 0019; nothing is published yet | M | P0 |
-| 1.5 | Screen-reader pass (NVDA on Windows, VoiceOver on macOS) following a written script: onboarding, move card, timeline expand, settings | Brief §14 requires it before each release; axe only covers automated rules | S (manual) | P0 |
+| 1.5 | ~~Screen-reader pass~~: dropped, see [ADR 0026](adr/0026-accessibility-scope.md) | | | |
 | 1.6 | Dogfooding week with a loss check: `hat doctor` compares hook invocations (counter in `~/.hat/logs/hook.log`) with ingested events | M6 acceptance: "no lost events". Today loss would be invisible | S | P0 |
 | 1.7 | Waiting-time metric counts an open wait up to now, not only closed ones (done) | A run currently in *Needs you* shows 0 s waiting | XS | P1 |
 
@@ -71,7 +71,7 @@ be checked again at that point, because it changes between revisions.
 
 1. 1.1 → 1.2 (capture) and 1.3 (background start), in parallel with 1.4
    (release pipeline).
-2. Start the dogfooding week (1.6) as soon as 1.3 lands; do 1.5 and 1.7 during
+2. Start the dogfooding week (1.6) as soon as 1.3 lands; do 1.7 during
    it.
 3. Release 0.1.0.
 4. 2.1 and 2.2 in 0.1.x, then v0.2 in the order above.
@@ -85,7 +85,7 @@ The detailed plan groups the items above into phases. Status on 2026-09-24:
 | A | Fixture capture mode (1.1) and the [capture guide](contributing-fixtures.md) | Code done; captures need the maintainer's machine (1.2) |
 | B | Background server, `hat stop`, login service (1.3) | Done ([ADR 0021](adr/0021-background-server-and-login-service.md)) |
 | C | Release pipeline (1.4) and standalone verifier (2.3) | Code done ([ADR 0022](adr/0022-release-pipeline.md)); needs the npm scope, a first publish and the trusted publisher |
-| D | Delivery audit in `hat doctor` (1.6), open wait (1.7), [screen-reader script](a11y/screen-reader-script.md) (1.5), dogfooding week | Audit and fix done; the review and the week are manual |
+| D | Delivery audit in `hat doctor` (1.6), open wait (1.7), dogfooding week | Audit and fix done; the review and the week are manual |
 | E | Release 0.1.0 | After B, C and D |
 | F | Recurring failures (2.1), timeline search (2.5), compile cache experiment (2.6), anchors (2.2, [ADR 0023](adr/0023-chain-anchors.md)), retention (2.4, [ADR 0024](adr/0024-retention.md)) | Not started |
 | G | v0.2: harness versions and diff, before/after metrics, failure causes, command palette | Not started |

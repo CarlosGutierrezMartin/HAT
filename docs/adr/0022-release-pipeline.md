@@ -49,6 +49,9 @@ automatically, and keeps versioning in pull requests.
   result to the GitHub release. This way the SBOM describes what users install,
   not the pnpm workspace. The first dry run listed 51 components, all under
   MIT, Apache-2.0, BSD-3-Clause or ISC licenses.
+- Safety switch: the publish step only runs when the repository variable
+  `RELEASE_ENABLED` is `true`, so merging the version pull request before npm
+  is configured cannot trigger a failed or accidental publish.
 - Bootstrap: an optional `NPM_TOKEN` repository secret is passed as
   `NODE_AUTH_TOKEN`, only so the very first version can be published before
   the trusted publisher exists. It is deleted right after.

@@ -6,6 +6,8 @@
 
 export interface Theme {
   color: boolean;
+  /** 24-bit colour available (COLORTERM=truecolor), else the 256-colour palette. */
+  truecolor: boolean;
   unicode: boolean;
   brand: (s: string) => string;
   bold: (s: string) => string;
@@ -44,6 +46,7 @@ export function createTheme(
   if (!color) {
     return {
       color,
+      truecolor: false,
       unicode,
       brand: plain,
       bold: plain,
@@ -57,9 +60,10 @@ export function createTheme(
   const truecolor = env.COLORTERM === "truecolor" || env.COLORTERM === "24bit";
   return {
     color,
+    truecolor,
     unicode,
-    // Safety amber, as in assets/brand/logo.svg (#E8A317); 16-colour yellow otherwise.
-    brand: truecolor ? sgr("38;2;232;163;23", "39") : sgr("33", "39"),
+    // Hard-hat amber from assets/brand/logo.svg (#FEAD00); 256-colour 214 otherwise.
+    brand: truecolor ? sgr("38;2;254;173;0", "39") : sgr("38;5;214", "39"),
     bold: sgr("1", "22"),
     dim: sgr("2", "22"),
     ok: sgr("32", "39"),
@@ -80,23 +84,78 @@ export function icon(theme: Theme, level: Level): string {
       : theme.fail(glyph);
 }
 
-/** The hard-hat mark (brief §15), drawn with block characters, with an ASCII fallback. */
+/**
+ * The hard hat from assets/brand/logo.svg as pixel art (rasterized at 20 px,
+ * then cleaned by hand): three dome panels (yellow, amber, orange) over a gold
+ * brim. Two pixel rows per text line, drawn with half blocks.
+ */
+const HAT_PIXELS = [
+  "........AAA.........",
+  "......Y.AAA.OOO.....",
+  ".....YY.AAA.OOOO....",
+  "....YY.AAAA.OOOOO...",
+  "...YYY.AAAA.OOOOOO..",
+  "...YY.AAAA.OOOOOOO..",
+  "...YY.AAAA.OOOOOOO..",
+  "...YY.AAAA.OOOOOOOO.",
+  "...YY.AAAA.OOOOOOOO.",
+  "...YY.AAAA.OOOOOOO.G",
+  ".GG...AAAA.OOOOOO.GG",
+  ".GGGG.........GGGGG.",
+  ".GGGGGGGGGGGGGGGG...",
+  "...GGGGGGGGGGGG.....",
+];
+const HAT_RGB: Record<string, [number, number, number]> = {
+  Y: [254, 194, 0],
+  A: [254, 173, 0],
+  G: [254, 162, 0],
+  O: [253, 133, 0],
+};
+/** Closest xterm-256 colours: 220, 214, 214, 208. */
+const HAT_256: Record<string, number> = { Y: 220, A: 214, G: 214, O: 208 };
+
+function pixelHat(theme: Theme): string[] {
+  const fg = (c: string) =>
+    !theme.color ? "" : theme.truecolor ? `38;2;${HAT_RGB[c]?.join(";")}` : `38;5;${HAT_256[c]}`;
+  const bg = (c: string) =>
+    theme.truecolor ? `48;2;${HAT_RGB[c]?.join(";")}` : `48;5;${HAT_256[c]}`;
+  const lines: string[] = [];
+  for (let row = 0; row < HAT_PIXELS.length; row += 2) {
+    const top = HAT_PIXELS[row] ?? "";
+    const bottom = HAT_PIXELS[row + 1] ?? "";
+    let line = "";
+    for (let x = 0; x < Math.max(top.length, bottom.length); x++) {
+      const t = top[x] ?? ".";
+      const b = bottom[x] ?? ".";
+      if (t === "." && b === ".") line += " ";
+      else if (!theme.color) line += t === "." ? "▄" : b === "." ? "▀" : "█";
+      else if (t === ".") line += `\u001b[${fg(b)}m▄\u001b[0m`;
+      else if (b === "." || b === t) line += `\u001b[${fg(t)}m${b === t ? "█" : "▀"}\u001b[0m`;
+      else line += `\u001b[${fg(t)};${bg(b)}m▀\u001b[0m`;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+/** The logo with the product name beside it; ASCII when the terminal lacks Unicode. */
 export function logo(theme: Theme, title: string, subtitle: string): string {
   const art = theme.unicode
-    ? [
-        "       ▄▄████▄▄       ",
-        "     ▟████▌▐████▙     ",
-        "    ▐█████▌▐█████▌    ",
-        "  ▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀▀  ",
-      ]
-    : [
-        '       .-""""-.       ',
-        "     /    ||    \\     ",
-        "    |     ||     |    ",
-        "  ==================  ",
-      ];
-  const text = ["", theme.bold(title), theme.dim(subtitle), ""];
-  return art.map((line, i) => `  ${theme.brand(line)}   ${text[i]}`.trimEnd()).join("\n");
+    ? pixelHat(theme)
+    : ['    .-""""-.     ', "  /   ||   \\    ", " |    ||    |   ", "=============    "];
+  const text =
+    art.length > 4
+      ? ["", "", "", theme.bold(title), theme.dim(subtitle)]
+      : ["", theme.bold(title), theme.dim(subtitle)];
+  const width = Math.max(...(theme.unicode ? HAT_PIXELS : art).map((l) => l.length));
+  return art
+    .map((line, i) => {
+      const pad = " ".repeat(
+        Math.max(0, width - (theme.unicode ? (HAT_PIXELS[i * 2]?.length ?? 0) : line.length)),
+      );
+      return `  ${line}${pad}   ${text[i] ?? ""}`.trimEnd();
+    })
+    .join("\n");
 }
 
 /** Shows paths under the user's home directory as `~/…`. */
