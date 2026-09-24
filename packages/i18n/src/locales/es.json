@@ -35,7 +35,7 @@
       "hash-mismatch": "se modificó el contenido del evento",
       "malformed": "el evento está mal formado"
     },
-    "helpDetails": "Opciones de setup: --yes, --plain, --no-start, --scope user|project. Opciones de init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. De start: --port <n>, --no-open, --background. De service: install|uninstall, --dry-run. De export: --output <fichero>.",
+    "helpDetails": "Opciones de setup: --yes, --plain, --no-start, --scope user|project. Opciones de init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. De start: --port <n>, --no-open, --background. De service: install|uninstall, --dry-run. De export: --output <fichero>. De doctor: --report [fichero].",
     "init": {
       "badAgent": "Agente desconocido \"{{agent}}\". Usa claude-code, codex o all.",
       "badScope": "Ámbito desconocido \"{{scope}}\". Usa user o project.",
@@ -106,7 +106,8 @@
       "auditUnmatched": "{{count}} llamadas a herramientas de runs terminados en los últimos 7 días no tienen resultado. Puede que se hayan perdido eventos; revisa el log del hook.",
       "auditNoStart": "{{count}} runs de los últimos 7 días no tienen inicio de sesión. Puede que se hayan perdido eventos, o que HAT se instalara a mitad de sesión.",
       "serviceInstalled": "El servidor arranca al iniciar sesión (\"hat service\").",
-      "summary": "{{total}} comprobaciones: {{ok}} correctas, {{warn}} avisos, {{fail}} fallos."
+      "summary": "{{total}} comprobaciones: {{ok}} correctas, {{warn}} avisos, {{fail}} fallos.",
+      "reportWritten": "Informe guardado en {{path}}. Revísalo y adjúntalo a tu mensaje o issue."
     },
     "fixtures": {
       "usage": "Uso: hat fixtures enable|disable, o hat fixtures anonymize [fichero] [--output <dir>]",

@@ -1,0 +1,39 @@
+name: Bug report / Informe de fallo
+description: Something in HAT did not work as expected. / Algo de HAT no funcionó como se esperaba.
+labels: [bug]
+body:
+  - type: input
+    id: test
+    attributes:
+      label: Test step / Paso de la prueba
+      description: The step from docs/testing.md, if any (for example "T3"). / El paso de docs/testing.es.md, si aplica (por ejemplo "T3").
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Qué pasó
+      description: What you did, what you expected and what you saw. / Qué hiciste, qué esperabas y qué viste.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Terminal output / Salida del terminal
+      description: Paste the exact output. / Pega la salida exacta.
+      render: text
+  - type: textarea
+    id: report
+    attributes:
+      label: hat doctor --report
+      description: Run `hat doctor --report`, check the file and drag hat-report.md here. / Ejecuta `hat doctor --report`, revisa el fichero y arrastra hat-report.md aquí.
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / Capturas
+      description: Drag images here (dashboard problems especially). / Arrastra imágenes aquí (sobre todo en fallos del dashboard).
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Privacidad
+      options:
+        - label: I checked that nothing private is included. / He comprobado que no incluye nada privado.
+          required: true

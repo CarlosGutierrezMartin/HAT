@@ -1,85 +1,140 @@
 <p align="center">
-  <img src="assets/brand/logo.svg" alt="" width="96" height="96">
+  <img src="assets/brand/logo.svg" alt="HAT logo" width="96" height="96">
 </p>
 
-# HAT: Harness Engineering & Agentic Organization Tool
+<h1 align="center">HAT</h1>
+<p align="center"><strong>Harness Engineering &amp; Agentic Organization Tool</strong><br>
+A local, open-source observer for Claude Code and Codex.<br>
+<a href="README.es.md">Español</a></p>
 
-[Español](README.es.md)
-
-> **Status: pre-release.** v0.1 milestones M0–M5 are implemented and tested on
-> Linux, macOS and Windows; M6 (a week of dogfooding and the 0.1.0 release) is
-> pending. Not published to npm yet. Full status, benchmarks and costs:
-> [docs/REPORT.md](docs/REPORT.md).
+<p align="center">
+  <a href="https://github.com/CarlosGutierrezMartin/HAT/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/CarlosGutierrezMartin/HAT/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="License: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-blue">
+  <img alt="Status: pre-release" src="https://img.shields.io/badge/status-pre--release-orange">
+</p>
 
 ![HAT board](docs/images/board-light.png)
 
-HAT is a local, open-source observer for coding agents. It turns their activity
-into an auditable kanban board and answers one question: **is my harness
-getting better?**
+HAT watches what your coding agents do and turns it into an auditable kanban
+board, so you can answer one question: **is my harness getting better?**
 
-When an agent fails, the useful question in harness engineering is which
+In harness engineering, when an agent fails the useful question is which
 capability its environment is missing: instructions, skills, hooks, tools,
-configuration. Today there are boards that orchestrate agents and platforms
-that trace individual model calls. HAT sits in between: it connects the **unit
-of work** (task, attempt, goal) with the **harness** that produced it.
+configuration. Some tools orchestrate agents; others trace individual model
+calls. HAT sits in between. It connects the **unit of work** (task, attempt,
+goal) with the **harness** that produced it.
 
-## What v0.1 does
+## Status
 
-- Captures [Claude Code](https://code.claude.com/docs/en/hooks) and
-  [Codex](https://developers.openai.com/codex/hooks) events through their
-  hooks, on macOS, Linux and Windows.
-- Stores them locally in SQLite as an append-only, hash-chained log you can
-  verify (`hat verify`) and export (`hat export`).
-- Fingerprints your harness (`AGENTS.md`, `CLAUDE.md`, skills, hook config) at
-  the start of every session.
-- Shows a live kanban board and a per-run timeline at `127.0.0.1`, in English
-  and Spanish, accessible (WCAG 2.2 AA target).
+**Pre-release, v0.1.** Everything below runs and is tested on Linux, macOS and
+Windows (Node 22, 24 and 26). It is being dogfooded before the first npm
+release. Details, benchmarks and costs: [docs/REPORT.md](docs/REPORT.md).
 
-## What v0.1 does not do
+| Area | State |
+|---|---|
+| Capture of Claude Code and Codex hook events | ✅ Done; real payloads captured for Claude Code on Linux |
+| Local store: append-only, hash-chained SQLite log | ✅ Done (`hat verify`, `hat export`, standalone verifier) |
+| Harness fingerprint at every session start | ✅ Done (data only; the harness view is v0.2) |
+| Local server: API, live updates, token and Host/Origin checks | ✅ Done |
+| Dashboard: board, run timeline, settings, English and Spanish | ✅ Done; axe (WCAG 2.2 AA) clean |
+| CLI with guided installer, background server, login service | ✅ Done |
+| Release pipeline to npm (trusted publishing, SBOM) | ✅ Ready; waiting for the first release |
+| Real captures of Codex and of macOS/Windows | ⏳ In testing |
+| Screen-reader review and a week of real use | ⏳ In testing |
 
-It does not launch or orchestrate agents, call any LLM, spend tokens, or send
-any data off your machine. There is no telemetry.
+## How it works
 
-## Install
+```mermaid
+flowchart LR
+  A[Claude Code / Codex] -- hook event --> H[hat hook<br/>short-lived, never blocks]
+  H -- POST 127.0.0.1 --> S[HAT server]
+  H -. server down .-> Q[(spool)]
+  Q -. on start .-> S
+  S --> D[(SQLite<br/>hash-chained log)]
+  S -- live updates --> W[Dashboard]
+```
 
-HAT is not on npm yet. From a checkout (Node.js 22.13+ and pnpm):
+1. `hat setup` registers HAT's hooks with your agents. Nothing changes until
+   you confirm, and `hat uninstall` reverts it exactly.
+2. Each time the agent does something, a tiny hook sends the event to the local
+   server. The hook adds about 30–100 ms and never blocks or breaks the agent.
+   If the server is down, events wait in a spool and nothing is lost.
+3. The server appends every event to a tamper-evident log and updates the
+   board. It listens only on `127.0.0.1`.
+
+**What v0.1 does not do:** it does not launch or orchestrate agents, call any
+LLM, spend tokens, or send any data off your machine. There is no telemetry.
+
+## Getting started
+
+HAT is not on npm yet. Install it from a checkout (Node.js 22.13+ and pnpm):
 
 ```sh
-git clone https://github.com/CarlosGutierrezMartin/HarnessAsana ~/hat-src
+git clone https://github.com/CarlosGutierrezMartin/HAT ~/hat-src
 cd ~/hat-src
 pnpm install:local
 ```
 
-It builds and installs the `hat` command, then starts a guided setup that
-detects your agents, shows exactly what will change, and asks before touching
-anything. Run it again any time with `hat setup`.
+This builds and installs the `hat` command, then starts the guided setup. The
+setup detects your agents, shows exactly what will change and asks before
+touching anything:
 
 ![Guided setup](docs/images/setup.png)
 
-## CLI
+Then open Claude Code or Codex in any repository and give it a task; it
+appears live on the dashboard. More in the [user guide](docs/user-guide.md).
+
+## Commands
 
 ```
 hat setup       Guided installation (recommended)
-hat init        Install HAT hooks for detected agents
-hat start       Start the local server and open the dashboard (--background)
-hat stop        Stop the local server
-hat service     Start the server at login (install|uninstall)
-hat status      Show server and capture status
-hat doctor      Diagnose the installation
-hat verify      Verify the event log hash chain
+hat start       Start the dashboard (--background to detach)
+hat stop        Stop the dashboard server
+hat service     Start the server at login (install | uninstall)
+hat status      Server, capture and installation state
+hat doctor      Diagnose the installation (--report writes a shareable file)
+hat verify      Verify the event log's hash chain
 hat export      Export events as verifiable JSONL
-hat uninstall   Remove exactly what init added
+hat init        Scriptable install (--agent, --scope, --mode, --dry-run)
+hat uninstall   Remove exactly what setup/init added
 ```
+
+## Roadmap
+
+- **v0.1, now:** capture, auditable log, board and timeline. Remaining: real
+  captures on more platforms, a screen-reader review, a week of real use, and
+  publishing to npm. See [docs/ROADMAP.md](docs/ROADMAP.md).
+- **v0.2, harness:** harness versions with diffs, before/after metrics per
+  version, recurring failures and manual failure causes.
+- **v0.3, interpretation:** an optional MCP self-report for agents, and
+  detection of discrepancies between what an agent reports and what the hooks
+  recorded.
+
+## Help test it
+
+The [manual test guide](docs/testing.md) lists short, concrete tests
+(install, capture, dashboard, integrity, uninstall). Report results as
+`T5 ✅` / `T5 ❌` with the output of `hat doctor --report`, or open an issue
+with the bug report form.
+
+## Development
+
+```sh
+pnpm install
+pnpm check        # lint, typecheck, tests and build: what CI runs
+pnpm e2e          # dashboard end-to-end and accessibility tests (after build)
+```
+
+Repository conventions for humans and agents: [CONTRIBUTING.md](CONTRIBUTING.md)
+and [AGENTS.md](AGENTS.md). Design decisions: [docs/adr/](docs/adr/).
 
 ## Documentation
 
-- [User guide](docs/user-guide.md)
+- [User guide](docs/user-guide.md) · [Manual tests](docs/testing.md)
 - [Report: status, architecture, benchmarks and costs](docs/REPORT.md)
-- [Project brief](docs/PROJECT_BRIEF.md): vision, scope and roadmap (Spanish)
-- [Architecture](docs/architecture.md)
-- [Architecture decision records](docs/adr/)
-- [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) ·
-  [Agent conventions](AGENTS.md)
+- [Roadmap](docs/ROADMAP.md) · [Architecture](docs/architecture.md)
+- [Project brief](docs/PROJECT_BRIEF.md) (Spanish): vision and full scope
+- [Security policy](SECURITY.md)
 
 ## License
 

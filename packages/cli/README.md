@@ -20,8 +20,8 @@ Every export can be checked without HAT:
 `node "$(npm root -g)/@hat-tool/cli/dist/verify-export.mjs" events.jsonl`.
 
 Documentation, design decisions and source:
-https://github.com/CarlosGutierrezMartin/HarnessAsana
-(user guide in [English](https://github.com/CarlosGutierrezMartin/HarnessAsana/blob/main/docs/user-guide.md)
-and [Spanish](https://github.com/CarlosGutierrezMartin/HarnessAsana/blob/main/docs/user-guide.es.md)).
+https://github.com/CarlosGutierrezMartin/HAT
+(user guide in [English](https://github.com/CarlosGutierrezMartin/HAT/blob/main/docs/user-guide.md)
+and [Spanish](https://github.com/CarlosGutierrezMartin/HAT/blob/main/docs/user-guide.es.md)).
 
 License: Apache-2.0.

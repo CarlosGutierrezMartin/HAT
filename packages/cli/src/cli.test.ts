@@ -476,3 +476,25 @@ describe("hat setup (guided installer)", () => {
     expect(prompter.lines[0]).toBe("intro: Setup");
   });
 });
+
+describe("hat doctor --report", () => {
+  it("writes a shareable report with checks and redacted logs", async () => {
+    const logs = join(hatHome, "logs");
+    mkdirSync(logs, { recursive: true });
+    writeFileSync(
+      join(logs, "hook.log"),
+      `${JSON.stringify({ level: "error", message: `failed in ${userHome}/x with ghp_abcdefghijklmnopqrstuvwxyz0123456789` })}\n`,
+    );
+    const { code, out } = await hat(["doctor", "--report", "r.md"]);
+    expect(code).toBe(0);
+    expect(out).toContain("Report written to");
+    const report = readFileSync(join(project, "r.md"), "utf8");
+    expect(report).toContain("# HAT report");
+    expect(report).toContain("## Checks");
+    expect(report).toContain("## logs/hook.log");
+    expect(report).toContain("failed in ~");
+    expect(report).not.toContain(userHome);
+    expect(report).not.toContain(JSON.stringify(userHome).slice(1, -1));
+    expect(report).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz0123456789");
+  });
+});

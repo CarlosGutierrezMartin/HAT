@@ -2,6 +2,7 @@ import { runHook } from "@hat/capture";
 import { doctor } from "./commands/doctor.ts";
 import { fixtures } from "./commands/fixtures.ts";
 import { init, uninstall } from "./commands/install.ts";
+import { writeReport } from "./commands/report.ts";
 import { exportEvents, rebuild, start, status, stop, verify } from "./commands/server.ts";
 import { service } from "./commands/service.ts";
 import { setup } from "./commands/setup.ts";
@@ -88,6 +89,10 @@ export async function run(
     case "status":
       return status(ctx);
     case "doctor":
+      if (args.flags.report !== undefined) {
+        const file = typeof args.flags.report === "string" ? args.flags.report : "hat-report.md";
+        return writeReport(ctx, file);
+      }
       return doctor(ctx);
     case "verify":
       return verify(ctx);
