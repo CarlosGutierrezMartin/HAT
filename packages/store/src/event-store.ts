@@ -62,6 +62,15 @@ export interface RunRow {
   };
 }
 
+/** Signs of lost events, from the log alone (see `EventStore.deliveryAudit`). */
+export interface DeliveryAudit {
+  since: string;
+  /** Tool calls in ended runs with a `tool.started` but no completion or failure. */
+  unmatchedToolCalls: number;
+  /** Runs seen since `since` without a `session.started` event. */
+  runsWithoutStart: number;
+}
+
 /** Deterministic run metrics (brief §16). */
 export interface RunMetrics {
   durationMs: number;
@@ -323,6 +332,10 @@ export class EventStore {
       }
       if (e.type === "permission.requested") waitingSince = t;
     }
+    // A run that is still waiting for the human counts the wait up to now.
+    if (waitingSince !== null && !run.endedAt) {
+      waiting += Math.max(0, this.#now().getTime() - waitingSince);
+    }
     const end = run.endedAt ?? run.lastEventAt;
     return {
       durationMs: Math.max(0, Date.parse(end) - Date.parse(run.startedAt)),
@@ -331,6 +344,38 @@ export class EventStore {
       toolFailures: run.toolFailures,
       waitingForHumanMs: waiting,
     };
+  }
+
+  /**
+   * Looks for gaps that point to lost hook events, at zero cost to the hook:
+   * unmatched tool calls in ended runs and runs without a start. Both can have
+   * innocent causes (a crash, HAT installed mid-session), so callers report
+   * them as warnings, not failures.
+   */
+  deliveryAudit(since: string): DeliveryAudit {
+    const unmatched = this.#db
+      .prepare(
+        `SELECT count(*) AS n FROM events s
+         JOIN runs r ON r.id = s.run_id AND r.ended_at IS NOT NULL
+         WHERE s.type = 'tool.started' AND s.occurred_at >= ?
+           AND json_extract(s.body, '$.payload.toolUseId') IS NOT NULL
+           AND NOT EXISTS (
+             SELECT 1 FROM events e
+             WHERE e.run_id = s.run_id AND e.type IN ('tool.completed', 'tool.failed')
+               AND json_extract(e.body, '$.payload.toolUseId') = json_extract(s.body, '$.payload.toolUseId')
+           )`,
+      )
+      .get(since) as { n: number };
+    const withoutStart = this.#db
+      .prepare(
+        `SELECT count(*) AS n FROM runs r
+         WHERE r.last_event_at >= ?
+           AND NOT EXISTS (
+             SELECT 1 FROM events e WHERE e.run_id = r.id AND e.type = 'session.started'
+           )`,
+      )
+      .get(since) as { n: number };
+    return { since, unmatchedToolCalls: unmatched.n, runsWithoutStart: withoutStart.n };
   }
 
   /** Board cards for a project, with their derived column (brief §8). */

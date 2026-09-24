@@ -26,3 +26,7 @@ brief start as `proposed` and need maintainer approval.
 | [0018](0018-zod-single-contract.md) | Zod 4 schemas as the single contract, with generated JSON Schema | Accepted |
 | [0019](0019-supply-chain-policy.md) | Supply-chain policy for dependencies | Accepted |
 | [0020](0020-frontend-baseline.md) | Frontend baseline for the dashboard | Accepted |
+| [0021](0021-background-server-and-login-service.md) | Background server with `hat stop`, and an opt-in login service | Accepted |
+| [0022](0022-release-pipeline.md) | Release pipeline: Changesets, npm trusted publishing and an SBOM | Accepted |
+| [0023](0023-chain-anchors.md) | Anchor the hash chain outside the database, with optional signatures | Accepted |
+| [0024](0024-retention.md) | Explicit, logged retention that keeps the chain verifiable | Accepted |

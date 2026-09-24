@@ -54,6 +54,16 @@ describe("HAT server", () => {
     expect(JSON.parse(readFileSync(join(home, "server.json"), "utf8")).port).toBe(server.port);
   });
 
+  it("shuts down on POST /api/shutdown only with the token", async () => {
+    expect((await api("/api/shutdown", { method: "POST", token: null })).status).toBe(401);
+    expect(readFileSync(join(home, "server.json"), "utf8")).toContain(`${server.port}`);
+    const res = await api("/api/shutdown", { method: "POST" });
+    expect(res.status).toBe(200);
+    await server.closed;
+    expect(() => readFileSync(join(home, "server.json"), "utf8")).toThrow();
+    await server.close(); // idempotent
+  });
+
   it("rejects requests without a token, with a wrong token, a foreign Origin or a foreign Host", async () => {
     expect((await api("/api/health", { token: null })).status).toBe(401);
     expect((await api("/api/health", { token: "wrong" })).status).toBe(401);

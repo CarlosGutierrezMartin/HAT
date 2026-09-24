@@ -1,12 +1,16 @@
 import { runHook } from "@hat/capture";
 import { doctor } from "./commands/doctor.ts";
+import { fixtures } from "./commands/fixtures.ts";
 import { init, uninstall } from "./commands/install.ts";
-import { exportEvents, rebuild, start, status, verify } from "./commands/server.ts";
+import { exportEvents, rebuild, start, status, stop, verify } from "./commands/server.ts";
+import { service } from "./commands/service.ts";
 import { type CliContext, createContext, type Io, parseArgs } from "./context.ts";
 
 export const COMMANDS = [
   "init",
   "start",
+  "stop",
+  "service",
   "status",
   "doctor",
   "verify",
@@ -16,7 +20,7 @@ export const COMMANDS = [
 export type Command = (typeof COMMANDS)[number];
 
 /** Development and plumbing commands, not listed in help. */
-export const INTERNAL_COMMANDS = ["rebuild", "hook"] as const;
+export const INTERNAL_COMMANDS = ["rebuild", "hook", "fixtures"] as const;
 
 export type { Io };
 
@@ -68,6 +72,10 @@ export async function run(
       return uninstall(ctx, args);
     case "start":
       return start(ctx, args);
+    case "stop":
+      return stop(ctx);
+    case "service":
+      return service(ctx, args);
     case "status":
       return status(ctx);
     case "doctor":
@@ -78,6 +86,8 @@ export async function run(
       return exportEvents(ctx, args);
     case "rebuild":
       return rebuild(ctx);
+    case "fixtures":
+      return fixtures(ctx, args);
     case "hook":
       // `hat hook <agent> <event>`: same runtime as ~/.hat/bin/hook.cjs, slower to start.
       await runHook(args.positionals[0] ?? "", args.positionals[1] ?? "", {

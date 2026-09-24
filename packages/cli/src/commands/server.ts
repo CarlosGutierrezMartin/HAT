@@ -1,6 +1,14 @@
 import { spawn } from "node:child_process";
-import { createWriteStream, existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import {
+  closeSync,
+  createWriteStream,
+  existsSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+} from "node:fs";
+import { join, resolve } from "node:path";
 import { homePath } from "@hat/core/home";
 import { startServer } from "@hat/server";
 import { EventStore } from "@hat/store";
@@ -69,7 +77,91 @@ function openBrowser(ctx: CliContext, url: string): void {
   }
 }
 
-/** `hat start`: run the local server in the foreground and open the dashboard. */
+const BACKGROUND_WAIT_MS = 10_000;
+const STOP_WAIT_MS = 5_000;
+
+const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+async function waitFor(check: () => Promise<boolean>, timeoutMs: number): Promise<boolean> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await check()) return true;
+    await delay(100);
+  }
+  return check();
+}
+
+const dashboardUrl = (home: string) =>
+  `http://127.0.0.1:${readServerFile(home)?.port}/#token=${readTokenFile(home)}`;
+
+/**
+ * `hat start --background` (ADR 0021): runs `hat start --foreground` as a
+ * detached process that outlives the terminal, logging to ~/.hat/logs/server.log.
+ */
+async function startBackground(ctx: CliContext, args: ParsedArgs): Promise<number> {
+  const bin = join(ctx.distDir, "bin.js");
+  const logs = homePath(ctx.home, "logs");
+  mkdirSync(logs, { recursive: true });
+  const logFile = join(logs, "server.log");
+  const port = flag(args, "port");
+  const fd = openSync(logFile, "a");
+  try {
+    spawn(
+      ctx.nodePath,
+      [bin, "start", "--foreground", "--no-open", ...(port ? ["--port", port] : [])],
+      { detached: true, stdio: ["ignore", fd, fd], windowsHide: true, env: ctx.env },
+    ).unref();
+  } finally {
+    closeSync(fd);
+  }
+  if (!(await waitFor(async () => (await health(ctx.home)) !== null, BACKGROUND_WAIT_MS))) {
+    ctx.io.err(ctx.t("cli.start.backgroundFailed", { path: logFile }));
+    return 1;
+  }
+  const url = dashboardUrl(ctx.home);
+  ctx.io.out(ctx.t("cli.start.background", { url, path: logFile }));
+  if (args.flags["no-open"] !== true) openBrowser(ctx, url);
+  return 0;
+}
+
+/** `hat stop` (ADR 0021): asks the running server to shut down, then falls back to its PID. */
+export async function stop(ctx: CliContext): Promise<number> {
+  const server = readServerFile(ctx.home);
+  const token = readTokenFile(ctx.home);
+  if (!server || !token || !(await health(ctx.home))) {
+    ctx.io.out(ctx.t("cli.stop.notRunning"));
+    return 0;
+  }
+  try {
+    await fetch(`http://127.0.0.1:${server.port}/api/shutdown`, {
+      method: "POST",
+      headers: { "x-hat-token": token },
+      signal: AbortSignal.timeout(2000),
+    });
+  } catch {
+    // Fall back to the PID below.
+  }
+  let stopped = await waitFor(async () => (await health(ctx.home)) === null, STOP_WAIT_MS);
+  if (!stopped) {
+    try {
+      process.kill(server.pid);
+    } catch {
+      // Already gone, or not ours to signal.
+    }
+    stopped = await waitFor(async () => (await health(ctx.home)) === null, STOP_WAIT_MS);
+  }
+  if (!stopped) {
+    ctx.io.err(ctx.t("cli.stop.failed", { pid: server.pid }));
+    return 1;
+  }
+  ctx.io.out(ctx.t("cli.stop.done"));
+  return 0;
+}
+
+/**
+ * `hat start`: run the local server and open the dashboard. In the foreground
+ * by default; `--background` detaches it (ADR 0021).
+ */
 export async function start(ctx: CliContext, args: ParsedArgs): Promise<number> {
   if (await health(ctx.home)) {
     const server = readServerFile(ctx.home);
@@ -80,6 +172,7 @@ export async function start(ctx: CliContext, args: ParsedArgs): Promise<number> 
     );
     return 0;
   }
+  if (args.flags.background === true) return startBackground(ctx, args);
   const port = flag(args, "port");
   const webRoot = join(ctx.distDir, "web");
   const server = await startServer({
@@ -98,9 +191,9 @@ export async function start(ctx: CliContext, args: ParsedArgs): Promise<number> 
   if (args.flags["no-open"] !== true) openBrowser(ctx, url);
   ctx.io.out(ctx.t("cli.start.stop"));
   await new Promise<void>((resolve) => {
-    const stop = () => resolve();
-    process.once("SIGINT", stop);
-    process.once("SIGTERM", stop);
+    process.once("SIGINT", resolve);
+    process.once("SIGTERM", resolve);
+    void server.closed.then(resolve);
   });
   await server.close();
   return 0;
@@ -185,7 +278,7 @@ export async function exportEvents(ctx: CliContext, args: ParsedArgs): Promise<n
   let count = 0;
   try {
     if (output) {
-      const stream = createWriteStream(join(ctx.cwd, output));
+      const stream = createWriteStream(resolve(ctx.cwd, output));
       for (const event of store.iterate()) {
         if (!stream.write(`${JSON.stringify(event)}\n`))
           await new Promise<void>((r) => stream.once("drain", () => r()));

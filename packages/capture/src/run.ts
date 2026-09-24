@@ -14,6 +14,7 @@ import {
   resolveCaptureLevel,
   type ServerInfo,
 } from "./config.ts";
+import { saveRawFixture } from "./fixtures.ts";
 import { snapshotHarness } from "./harness.ts";
 import { logLine } from "./log.ts";
 import { detectProject } from "./project.ts";
@@ -43,6 +44,7 @@ export function buildBatch(
   payload: unknown,
   io: HookIo,
   home: string,
+  globalConfig: GlobalConfig | undefined = readJson<GlobalConfig>(homePath(home, "config")),
 ): IngestBatch | null {
   const normalizer = NORMALIZERS[agent];
   if (!normalizer) return null;
@@ -54,10 +56,7 @@ export function buildBatch(
       : undefined) ?? process.cwd();
   const project = detectProject(cwd);
   const projectConfig = loadProjectConfig(project.root);
-  const captureLevel = resolveCaptureLevel(
-    readJson<GlobalConfig>(homePath(home, "config")),
-    projectConfig,
-  );
+  const captureLevel = resolveCaptureLevel(globalConfig, projectConfig);
   const occurredAt = (io.now?.() ?? new Date()).toISOString();
   const ctx = {
     occurredAt,
@@ -111,7 +110,20 @@ export async function runHook(
   const home = resolveHatHome(io.env);
   try {
     const payload: unknown = io.stdin.trim() ? JSON.parse(io.stdin) : {};
-    const batch = buildBatch(agent, nativeEvent, payload, io, home);
+    const globalConfig = readJson<GlobalConfig>(homePath(home, "config"));
+    if (globalConfig?.captureFixtures === true) {
+      try {
+        saveRawFixture(home, agent, nativeEvent, payload, newId());
+      } catch (error) {
+        logLine(home, "hook", {
+          level: "warn",
+          agent,
+          event: nativeEvent,
+          message: `fixture capture failed: ${error instanceof Error ? error.message : String(error)}`,
+        });
+      }
+    }
+    const batch = buildBatch(agent, nativeEvent, payload, io, home, globalConfig);
     if (!batch) return "ignored";
     const body = JSON.stringify(batch);
     const server = readJson<ServerInfo>(homePath(home, "server"));

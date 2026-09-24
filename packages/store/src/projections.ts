@@ -198,13 +198,18 @@ function applyAgentEvent(db: Database, event: HatEvent, runId: string): void {
       db.prepare(
         "UPDATE runs SET model = coalesce(?, model), harness_snapshot_id = coalesce(?, harness_snapshot_id) WHERE id = ?",
       ).run(event.payload.model ?? null, event.payload.harnessSnapshotId ?? null, runId);
+      // A resumed session reuses its run: an earlier end no longer applies.
+      db.prepare("UPDATE runs SET ended_at = NULL WHERE id = ? AND ended_at <= ?").run(runId, at);
       break;
     case "session.ended":
-      db.prepare("UPDATE runs SET ended_at = max(coalesce(ended_at, ?), ?) WHERE id = ?").run(
-        at,
-        at,
-        runId,
-      );
+      // Skip an end that a later (re)start supersedes; async hooks may arrive late.
+      db.prepare(
+        `UPDATE runs SET ended_at = max(coalesce(ended_at, ?), ?)
+         WHERE id = ? AND NOT EXISTS (
+           SELECT 1 FROM events
+           WHERE run_id = ? AND type = 'session.started' AND occurred_at > ?
+         )`,
+      ).run(at, at, runId, runId, at);
       break;
     case "prompt.submitted": {
       db.prepare("UPDATE runs SET turns = turns + 1 WHERE id = ?").run(runId);

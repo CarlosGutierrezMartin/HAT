@@ -9,11 +9,13 @@ export const HOME_FILES = {
   config: "config.json",
   token: "token",
   server: "server.json",
+  service: "service.json",
   install: "install.json",
   spool: "spool",
   logs: "logs",
   bin: "bin",
   backups: "backups",
+  fixtures: "fixtures",
   hookLauncher: join("bin", "hook.cjs"),
   claudePlugin: "claude-plugin",
 } as const;

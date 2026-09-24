@@ -36,6 +36,8 @@ export interface AppOptions {
   /** Directory with the built dashboard; the API works without it. */
   webRoot?: string;
   now?: () => Date;
+  /** Called after `POST /api/shutdown` has replied (`hat stop`, ADR 0021). */
+  onShutdown?: () => void;
 }
 
 export interface HatApp {
@@ -178,6 +180,12 @@ export function createApp(options: AppOptions): HatApp {
   });
 
   app.post("/api/ingest", async (req) => ingest(req.body));
+
+  app.post("/api/shutdown", async (_req, reply) => {
+    if (!options.onShutdown) return reply.code(404).send({ error: "Not found" });
+    reply.raw.once("finish", () => setImmediate(() => options.onShutdown?.()));
+    return { ok: true };
+  });
 
   app.get("/api/projects", async () => store.projects());
 

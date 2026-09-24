@@ -209,8 +209,201 @@ describe("hat verify / export / rebuild", () => {
     expect(verifyChain(lines)).toMatchObject({ ok: true, count: 3 });
     expect((await hat(["export", "--output", "events.jsonl"])).code).toBe(0);
     expect(readFileSync(join(project, "events.jsonl"), "utf8").trim().split("\n")).toHaveLength(3);
+    const absolute = join(root, "elsewhere.jsonl");
+    expect((await hat(["export", "--output", absolute])).code).toBe(0);
+    expect(readFileSync(absolute, "utf8").trim().split("\n")).toHaveLength(3);
     expect((await hat(["rebuild"], { env: { LANG: "es_ES.UTF-8" } })).out).toBe(
       "Proyecciones reconstruidas. Eventos reproducidos: 3.",
     );
+  });
+});
+
+describe("hat fixtures (internal)", () => {
+  it("anonymizes captured payloads and lists missing hook events", async () => {
+    expect((await hat(["fixtures", "anonymize"])).out).toContain("No captured payloads");
+    const dir = join(hatHome, "fixtures", "claude-code");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(
+      join(dir, "linux-Stop-01J0000000000000000000000A.json"),
+      JSON.stringify({ cwd: join(userHome, "code"), hook_event_name: "Stop" }),
+    );
+    const { code, out } = await hat(["fixtures", "anonymize", "--output", "out"]);
+    expect(code).toBe(0);
+    expect(out).toContain("claude-code: captured Stop. Still missing: SessionStart");
+    const written = JSON.parse(
+      readFileSync(
+        join(project, "out", "claude-code", "linux-Stop-01J0000000000000000000000A.json"),
+        "utf8",
+      ),
+    );
+    expect(written.cwd).toBe("/home/dev/project");
+  });
+
+  it("warns in doctor while capture is on", async () => {
+    mkdirSync(hatHome, { recursive: true });
+    writeFileSync(join(hatHome, "config.json"), JSON.stringify({ captureFixtures: true }));
+    expect((await hat(["doctor"])).out).toContain("Fixture capture is on");
+  });
+
+  it("turns capture on and off without touching other settings", async () => {
+    mkdirSync(hatHome, { recursive: true });
+    const config = join(hatHome, "config.json");
+    writeFileSync(config, JSON.stringify({ captureLevel: "full" }));
+    expect((await hat(["fixtures", "enable"])).out).toContain("Fixture capture is on");
+    expect(JSON.parse(readFileSync(config, "utf8"))).toEqual({
+      captureLevel: "full",
+      captureFixtures: true,
+    });
+    expect((await hat(["doctor"])).out).toContain("Fixture capture is on");
+    expect((await hat(["fixtures", "disable"])).code).toBe(0);
+    expect(JSON.parse(readFileSync(config, "utf8"))).toEqual({ captureLevel: "full" });
+    expect((await hat(["doctor"])).out).not.toContain("Fixture capture is on");
+  });
+
+  it("rejects an unknown fixtures action", async () => {
+    expect(await hat(["fixtures"])).toMatchObject({ code: 2 });
+  });
+});
+
+describe("hat doctor delivery checks", () => {
+  it("reports recent hook errors and failed spool files", async () => {
+    const logs = join(hatHome, "logs");
+    mkdirSync(join(hatHome, "spool", "failed"), { recursive: true });
+    mkdirSync(logs, { recursive: true });
+    writeFileSync(join(hatHome, "spool", "failed", "x.jsonl"), "{}\n");
+    const now = new Date().toISOString();
+    writeFileSync(
+      join(logs, "hook.log"),
+      [
+        JSON.stringify({ time: now, level: "error", message: "boom" }),
+        JSON.stringify({ time: "2020-01-01T00:00:00.000Z", level: "error", message: "old" }),
+        JSON.stringify({ time: now, level: "warn", message: "meh" }),
+        "{truncated",
+      ].join("\n"),
+    );
+    const { out } = await hat(["doctor"]);
+    expect(out).toContain("1 hook errors in the last 24 hours");
+    expect(out).toContain("1 spool files could not be ingested");
+  });
+
+  it("reports signs of lost events from the log", async () => {
+    mkdirSync(hatHome, { recursive: true });
+    const store = EventStore.open(join(hatHome, DATABASE_FILENAME));
+    const base = {
+      schemaVersion: 1 as const,
+      source: "claude-code" as const,
+      projectId: "p",
+      runId: "r",
+    };
+    const at = (m: number) => new Date(Date.now() - (10 - m) * 60_000).toISOString();
+    store.append({ ...base, id: ulid(), occurredAt: at(0), type: "session.started", payload: {} });
+    store.append({
+      ...base,
+      id: ulid(),
+      occurredAt: at(1),
+      type: "tool.started",
+      payload: { toolName: "Bash", toolUseId: "t1" },
+    });
+    store.append({ ...base, id: ulid(), occurredAt: at(2), type: "session.ended", payload: {} });
+    store.close();
+    const { out } = await hat(["doctor"]);
+    expect(out).toContain("1 tool calls in finished runs of the last 7 days have no result");
+    expect(out).not.toContain("No signs of lost events");
+  });
+});
+
+describe("hat stop and hat service", () => {
+  it("reports that nothing is running", async () => {
+    expect(await hat(["stop"])).toMatchObject({ code: 0, out: "HAT is not running." });
+  });
+
+  const recorder = () => {
+    const calls: string[][] = [];
+    const run = (argv: string[]): CommandResult => {
+      calls.push(argv);
+      return { status: 0, stdout: "", stderr: "" };
+    };
+    return { calls, run };
+  };
+  const bin = () => writeFileSync(join(distDir, "bin.js"), "// cli\n");
+
+  it("installs and removes a systemd user unit on Linux", async () => {
+    bin();
+    const { calls, run } = recorder();
+    const overrides = { platform: "linux" as const, run, nodePath: "/opt/node dir/bin/node" };
+    const unit = join(userHome, ".config", "systemd", "user", "hat.service");
+
+    const dry = await hat(["service", "install", "--dry-run"], { overrides });
+    expect(dry.out).toContain("ExecStart=");
+    expect(existsSync(unit)).toBe(false);
+    expect(calls).toEqual([]);
+
+    expect((await hat(["service", "install"], { overrides })).code).toBe(0);
+    const content = readFileSync(unit, "utf8");
+    // systemd unquotes C-style escapes, so backslashes in (Windows test) paths are doubled.
+    const esc = (s: string) => s.replace(/\\/g, "\\\\");
+    expect(content).toContain(
+      `ExecStart="/opt/node dir/bin/node" "${esc(join(distDir, "bin.js"))}" "start" "--foreground" "--no-open"`,
+    );
+    expect(content).toContain(`Environment="HAT_HOME=${esc(hatHome)}"`);
+    expect(calls).toEqual([
+      ["systemctl", "--user", "daemon-reload"],
+      ["systemctl", "--user", "enable", "--now", "hat.service"],
+    ]);
+    expect((await hat(["doctor"], { overrides })).out).toContain("The server starts at login");
+    expect((await hat(["service", "install"], { overrides })).out).toContain("already installed");
+
+    calls.length = 0;
+    expect((await hat(["service", "uninstall"], { overrides })).code).toBe(0);
+    expect(existsSync(unit)).toBe(false);
+    expect(existsSync(join(hatHome, "service.json"))).toBe(false);
+    expect(calls).toEqual([
+      ["systemctl", "--user", "disable", "--now", "hat.service"],
+      ["systemctl", "--user", "daemon-reload"],
+    ]);
+  });
+
+  it("writes a launchd agent on macOS and escapes XML", async () => {
+    bin();
+    const { calls, run } = recorder();
+    const overrides = { platform: "darwin" as const, run, nodePath: "/opt/a&b/node" };
+    expect((await hat(["service", "install"], { overrides })).code).toBe(0);
+    const plist = readFileSync(
+      join(userHome, "Library", "LaunchAgents", "hat-tool.server.plist"),
+      "utf8",
+    );
+    expect(plist).toContain("<string>/opt/a&amp;b/node</string>");
+    expect(plist).toContain("<key>RunAtLoad</key>");
+    expect(calls[0]?.slice(0, 2)).toEqual(["launchctl", "bootstrap"]);
+  });
+
+  it("uses the per-user Run key on Windows", async () => {
+    bin();
+    const { calls, run } = recorder();
+    const overrides = { platform: "win32" as const, run, nodePath: "C:\\Program Files\\node.exe" };
+    const { out } = await hat(["service", "install"], { overrides });
+    expect(out).toContain("hat start --background");
+    expect(calls[0]).toContain(
+      `"C:\\Program Files\\node.exe" "${join(distDir, "bin.js")}" start --background --no-open`,
+    );
+    await hat(["service", "uninstall"], { overrides });
+    expect(calls[1]?.slice(0, 2)).toEqual(["reg", "delete"]);
+  });
+
+  it("rolls back when enabling fails and never overwrites a foreign file", async () => {
+    bin();
+    const run = (): CommandResult => ({ status: 1, stdout: "", stderr: "no user bus" });
+    const overrides = { platform: "linux" as const, run };
+    const unit = join(userHome, ".config", "systemd", "user", "hat.service");
+    const failed = await hat(["service", "install"], { overrides });
+    expect(failed.code).toBe(1);
+    expect(failed.err).toContain("no user bus");
+    expect(existsSync(unit)).toBe(false);
+    expect(existsSync(join(hatHome, "service.json"))).toBe(false);
+
+    mkdirSync(join(userHome, ".config", "systemd", "user"), { recursive: true });
+    writeFileSync(unit, "mine");
+    expect((await hat(["service", "install"], { overrides })).code).toBe(1);
+    expect(readFileSync(unit, "utf8")).toBe("mine");
   });
 });
