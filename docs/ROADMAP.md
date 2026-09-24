@@ -1,6 +1,6 @@
 # Roadmap after M5
 
-Status on 2026-09-23: M0–M5 are done and CI is green on Linux, macOS and
+Status on 2026-09-24: M0–M5 are done and CI is green on Linux, macOS and
 Windows (see [REPORT.md](REPORT.md)). This document orders the remaining work
 and proposes improvements. Items marked **ADR** change the design and need an
 accepted ADR before implementation (AGENTS.md, rule 2).
@@ -78,16 +78,16 @@ be checked again at that point, because it changes between revisions.
 
 ## Execution plan and status
 
-The detailed plan groups the items above into phases. Status on 2026-09-23:
+The detailed plan groups the items above into phases. Status on 2026-09-24:
 
 | Phase | Content | Status |
 |---|---|---|
 | A | Fixture capture mode (1.1) and the [capture guide](contributing-fixtures.md) | Code done; captures need the maintainer's machine (1.2) |
-| B | Background server, `hat stop`, login service (1.3) | Waiting for [ADR 0021](adr/0021-background-server-and-login-service.md) |
-| C | Release pipeline (1.4) | Waiting for [ADR 0022](adr/0022-release-pipeline.md), npm scope and trusted publisher |
+| B | Background server, `hat stop`, login service (1.3) | Done ([ADR 0021](adr/0021-background-server-and-login-service.md)) |
+| C | Release pipeline (1.4) and standalone verifier (2.3) | Code done ([ADR 0022](adr/0022-release-pipeline.md)); needs the npm scope, a first publish and the trusted publisher |
 | D | Delivery audit in `hat doctor` (1.6), open wait (1.7), [screen-reader script](a11y/screen-reader-script.md) (1.5), dogfooding week | Audit and fix done; the review and the week are manual |
 | E | Release 0.1.0 | After B, C and D |
-| F | Recurring failures (2.1), standalone verifier (2.3), timeline search (2.5), compile cache experiment (2.6), anchors (2.2, [ADR 0023](adr/0023-chain-anchors.md)), retention (2.4, [ADR 0024](adr/0024-retention.md)) | Not started |
+| F | Recurring failures (2.1), timeline search (2.5), compile cache experiment (2.6), anchors (2.2, [ADR 0023](adr/0023-chain-anchors.md)), retention (2.4, [ADR 0024](adr/0024-retention.md)) | Not started |
 | G | v0.2: harness versions and diff, before/after metrics, failure causes, command palette | Not started |
 
 Found while dogfooding the delivery audit: a resumed session (same

@@ -3,12 +3,31 @@
   "version": "0.0.0",
   "description": "HAT: a local, open-source observer for coding agents that turns their activity into an auditable kanban board.",
   "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CarlosGutierrezMartin/HarnessAsana.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://github.com/CarlosGutierrezMartin/HarnessAsana#readme",
+  "bugs": {
+    "url": "https://github.com/CarlosGutierrezMartin/HarnessAsana/issues"
+  },
+  "keywords": [
+    "claude-code",
+    "codex",
+    "coding-agents",
+    "observability",
+    "harness-engineering",
+    "kanban",
+    "hooks"
+  ],
   "type": "module",
   "bin": {
     "hat": "./dist/bin.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
   "engines": {
     "node": ">=22.13.0"
@@ -17,7 +36,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup && node scripts/copy-web.mjs",
+    "build": "tsup && node scripts/copy-assets.mjs",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {

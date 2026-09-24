@@ -8,7 +8,7 @@ import {
   readdirSync,
   readFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { homePath } from "@hat/core/home";
 import { startServer } from "@hat/server";
 import { EventStore } from "@hat/store";
@@ -278,7 +278,7 @@ export async function exportEvents(ctx: CliContext, args: ParsedArgs): Promise<n
   let count = 0;
   try {
     if (output) {
-      const stream = createWriteStream(join(ctx.cwd, output));
+      const stream = createWriteStream(resolve(ctx.cwd, output));
       for (const event of store.iterate()) {
         if (!stream.write(`${JSON.stringify(event)}\n`))
           await new Promise<void>((r) => stream.once("drain", () => r()));

@@ -101,6 +101,13 @@ hat status      # server, spool and installation state
 hat doctor      # checks Node, token, hooks, server, spool, log integrity and signs of lost events
 hat verify      # verifies the event log's hash chain
 hat export --output events.jsonl   # full, verifiable export
+```
+
+Anyone can check an export without HAT, with only Node.js:
+`node verify-export.mjs events.jsonl`. The script ships in the package
+(`dist/verify-export.mjs`) and is attached to every GitHub release.
+
+```sh
 hat uninstall   # removes exactly what init added; your data stays in ~/.hat
 ```
 

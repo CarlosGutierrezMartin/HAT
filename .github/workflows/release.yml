@@ -1,0 +1,64 @@
+name: Release
+
+# ADR 0022. On every push to main: changesets opens or updates the
+# "Version Packages" pull request; once that is merged (no changesets left),
+# scripts/release.mjs publishes the new version with npm trusted publishing
+# and creates the GitHub release with the tarball and its SBOM.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # release commits, tags and GitHub releases
+      pull-requests: write # the "Version Packages" pull request
+      id-token: write # npm trusted publishing (OIDC)
+    steps:
+      # Actions are pinned by commit SHA because this job can publish.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11.19.1
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm check
+
+      - name: Version pull request
+        id: changesets
+        uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        with:
+          commit-message: "chore: version packages"
+          pr-title: "chore: version packages"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish to npm and create the GitHub release
+        if: steps.changesets.outputs.has-changesets == 'false'
+        run: node scripts/release.mjs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Only for the very first publish, before the trusted publisher
+          # exists. Delete the NPM_TOKEN secret afterwards.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

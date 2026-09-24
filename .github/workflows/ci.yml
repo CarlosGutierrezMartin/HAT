@@ -84,3 +84,6 @@ jobs:
 
       - name: Playwright (keyboard, i18n, axe WCAG 2.2 AA)
         run: pnpm e2e
+
+      - name: Package check, SBOM and npm publish dry run (ADR 0022)
+        run: node scripts/release.mjs --dry-run

@@ -209,6 +209,9 @@ describe("hat verify / export / rebuild", () => {
     expect(verifyChain(lines)).toMatchObject({ ok: true, count: 3 });
     expect((await hat(["export", "--output", "events.jsonl"])).code).toBe(0);
     expect(readFileSync(join(project, "events.jsonl"), "utf8").trim().split("\n")).toHaveLength(3);
+    const absolute = join(root, "elsewhere.jsonl");
+    expect((await hat(["export", "--output", absolute])).code).toBe(0);
+    expect(readFileSync(absolute, "utf8").trim().split("\n")).toHaveLength(3);
     expect((await hat(["rebuild"], { env: { LANG: "es_ES.UTF-8" } })).out).toBe(
       "Proyecciones reconstruidas. Eventos reproducidos: 3.",
     );

@@ -1,5 +1,6 @@
-// Copies the built dashboard into dist/web so the single published package serves it.
-import { cpSync, existsSync, rmSync } from "node:fs";
+// Copies the built dashboard into dist/web so the single published package serves
+// it, and the standalone export verifier into dist/.
+import { copyFileSync, cpSync, existsSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -12,3 +13,4 @@ if (existsSync(source)) {
 } else {
   console.warn("@hat/web is not built; the dashboard will be missing from dist/web");
 }
+copyFileSync(join(root, "scripts", "verify-export.mjs"), join(root, "dist", "verify-export.mjs"));
