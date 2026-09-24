@@ -145,12 +145,7 @@ esperar 60 s…), después `hat fixtures anonymize --output ~/hat-captured`,
 **revisa los ficheros** y envíame la carpeta comprimida. Termina con
 `hat fixtures disable`.
 
-## T12. Lector de pantalla (VoiceOver)
-
-Sigue [a11y/screen-reader-script.md](a11y/screen-reader-script.md) con
-VoiceOver (`Cmd+F5`) y Safari, rellena la tabla y envíamela.
-
-## T13. Desinstalar y reinstalar
+## T12. Desinstalar y reinstalar
 
 1. Guarda una copia de tu configuración:
    `cp ~/.claude/settings.json ~/settings-antes.json` (si existe).

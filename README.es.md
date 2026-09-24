@@ -38,11 +38,11 @@ primera publicación en npm. Detalles, benchmarks y costes:
 | Almacenamiento local: log SQLite append-only con cadena de hashes | ✅ Hecho (`hat verify`, `hat export`, verificador independiente) |
 | Huella del harness en cada inicio de sesión | ✅ Hecho (solo datos; la vista de harness es v0.2) |
 | Servidor local: API, actualizaciones en vivo, token y control de Host/Origin | ✅ Hecho |
-| Dashboard: tablero, timeline de cada run, ajustes, inglés y español | ✅ Hecho; axe (WCAG 2.2 AA) sin errores |
+| Dashboard: tablero, timeline de cada run, ajustes, inglés y español | ✅ Hecho; teclado y contraste comprobados automáticamente |
 | CLI con instalador guiado, servidor en segundo plano y servicio de inicio | ✅ Hecho |
 | Publicación en npm (trusted publishing, SBOM) | ✅ Lista; pendiente de la primera versión |
 | Capturas reales de Codex y de macOS/Windows | ⏳ En pruebas |
-| Revisión con lector de pantalla y una semana de uso real | ⏳ En pruebas |
+| Una semana de uso real | ⏳ En pruebas |
 
 ## Cómo funciona
 
@@ -107,8 +107,8 @@ hat uninstall   Elimina exactamente lo que añadieron setup/init
 ## Hoja de ruta
 
 - **v0.1, ahora:** captura, log auditable, tablero y timeline. Falta:
-  capturas reales en más plataformas, la revisión con lector de pantalla, una
-  semana de uso real y publicar en npm. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
+  capturas reales en más plataformas, una semana de uso real y publicar en
+  npm. Ver [docs/ROADMAP.md](docs/ROADMAP.md).
 - **v0.2, harness:** versiones del harness con diff, métricas antes/después
   por versión, fallos recurrentes y causas de fallo manuales.
 - **v0.3, interpretación:** autoinforme opcional de los agentes vía MCP y

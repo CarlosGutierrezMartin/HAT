@@ -55,7 +55,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish to npm and create the GitHub release
-        if: steps.changesets.outputs.has-changesets == 'false'
+        # Publishing stays off until the maintainer sets the repository variable
+        # RELEASE_ENABLED=true (after npm is set up; see ADR 0022).
+        if: steps.changesets.outputs.has-changesets == 'false' && vars.RELEASE_ENABLED == 'true'
         run: node scripts/release.mjs
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

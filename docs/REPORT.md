@@ -123,7 +123,8 @@ JetBrains Mono for data.
 **Accessibility:** WCAG 2.2 AA target, verified with axe on every view in
 both themes; cards move without dragging through a keyboard menu (2.5.7);
 polite `aria-live` announcements; visible focus; reduced motion; skip link.
-A manual screen-reader review is still pending ([§7](#7-what-is-not-verified-yet)).
+A manual screen-reader review is out of scope since ADR 0026; the automated
+checks stay.
 
 | Board (light, "Move to" menu open) | Board (dark, Spanish) |
 |---|---|
@@ -278,7 +279,6 @@ charge is different.
 |---|---|
 | One week of dogfooding and fixing what it finds | 1 calendar week; 1–3 agent sessions like this one, i.e. roughly $30–100 at list prices |
 | Real fixtures: Codex (all hooks), Claude Code on macOS/Windows, missing Claude events | 1–2 h with the agents installed |
-| Manual screen-reader review (NVDA and VoiceOver) | 2–4 h |
 | Claim the `@hat-tool` npm scope and set up provenance publishing | 1–2 h |
 | Confirm Codex `conversation.id` = hook `session_id`, and Codex project skills folder | < 1 h with Codex |
 
@@ -294,8 +294,6 @@ Stated plainly so nothing is mistaken for a fact:
   docs, not from captures.
 - **The plugin install (ADR 0016) was verified with the real `claude` CLI**
   in an isolated config directory, but CI tests it with a simulated CLI.
-- **No screen-reader review** has been done yet; axe covers automated rules
-  only.
 - **One week of real use (M6)** has not happened.
 - The official Codex, OpenTelemetry, W3C, IETF and GitHub documentation sites
   were not reachable from the build environment; where they were needed, the

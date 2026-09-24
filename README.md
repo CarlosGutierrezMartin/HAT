@@ -36,11 +36,11 @@ release. Details, benchmarks and costs: [docs/REPORT.md](docs/REPORT.md).
 | Local store: append-only, hash-chained SQLite log | ✅ Done (`hat verify`, `hat export`, standalone verifier) |
 | Harness fingerprint at every session start | ✅ Done (data only; the harness view is v0.2) |
 | Local server: API, live updates, token and Host/Origin checks | ✅ Done |
-| Dashboard: board, run timeline, settings, English and Spanish | ✅ Done; axe (WCAG 2.2 AA) clean |
+| Dashboard: board, run timeline, settings, English and Spanish | ✅ Done; keyboard and contrast checked automatically |
 | CLI with guided installer, background server, login service | ✅ Done |
 | Release pipeline to npm (trusted publishing, SBOM) | ✅ Ready; waiting for the first release |
 | Real captures of Codex and of macOS/Windows | ⏳ In testing |
-| Screen-reader review and a week of real use | ⏳ In testing |
+| A week of real use | ⏳ In testing |
 
 ## How it works
 
@@ -102,7 +102,7 @@ hat uninstall   Remove exactly what setup/init added
 ## Roadmap
 
 - **v0.1, now:** capture, auditable log, board and timeline. Remaining: real
-  captures on more platforms, a screen-reader review, a week of real use, and
+  captures on more platforms, a week of real use, and
   publishing to npm. See [docs/ROADMAP.md](docs/ROADMAP.md).
 - **v0.2, harness:** harness versions with diffs, before/after metrics per
   version, recurring failures and manual failure causes.

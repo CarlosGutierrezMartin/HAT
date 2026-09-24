@@ -5,11 +5,18 @@
 @import "@fontsource/jetbrains-mono/latin-400.css";
 
 /*
- * Design tokens. Neutral graphite surfaces; safety amber only for brand and
- * focus; colour otherwise reserved for states (always paired with icon and
- * text). Contrast pairs were chosen for WCAG 2.2 AA in both themes.
+ * Design tokens. Neutral graphite surfaces; the hard-hat palette
+ * (assets/brand/logo.svg) for brand only; colour otherwise reserved for states
+ * (always paired with icon and text). The logo keeps its own colours in both
+ * themes; --brand is the accent for text and borders, darkened in the light
+ * theme so it keeps 4.5:1 contrast.
  */
 :root {
+  --hat-yellow: #fec200;
+  --hat-amber: #fead00;
+  --hat-gold: #fea200;
+  --hat-orange: #fd8500;
+
   --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Barlow Condensed", var(--font-sans);
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
@@ -20,7 +27,7 @@
   --line: #d8d6ce;
   --text: #1c1d1f;
   --muted: #56585d;
-  --brand: #b87a00;
+  --brand: #a34f00;
   --focus: #0b5fff;
 
   --st-backlog: #5b5f66;
@@ -48,7 +55,7 @@
   --line: #34383e;
   --text: #ecebe6;
   --muted: #a9acb2;
-  --brand: #f5c04a;
+  --brand: #fead00;
   --focus: #7fb0ff;
   --st-backlog: #a9adb4;
   --st-working: #7fb0ff;
@@ -66,7 +73,7 @@
     --line: #34383e;
     --text: #ecebe6;
     --muted: #a9acb2;
-    --brand: #f5c04a;
+    --brand: #fead00;
     --focus: #7fb0ff;
     --st-backlog: #a9adb4;
     --st-working: #7fb0ff;
@@ -151,4 +158,16 @@ body {
     /* biome-ignore lint/complexity/noImportantStyles: reduced motion must override component styles */
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Thin band with the four hard-hat tones, under the top edge of the header. */
+.brand-stripe {
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--hat-yellow) 0 25%,
+    var(--hat-amber) 25% 50%,
+    var(--hat-gold) 50% 75%,
+    var(--hat-orange) 75% 100%
+  );
 }

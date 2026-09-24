@@ -123,8 +123,9 @@ Condensed para la señalética, Atkinson Hyperlegible Next para el texto
 **Accesibilidad:** objetivo WCAG 2.2 AA, verificado con axe en todas las vistas
 y ambos temas; las tarjetas se mueven sin arrastrar mediante un menú de
 teclado (2.5.7); anuncios `aria-live` corteses; foco visible; movimiento
-reducido; enlace para saltar al contenido. Falta la revisión manual con lector
-de pantalla ([§7](#7-qué-no-está-verificado-todavía)).
+reducido; enlace para saltar al contenido. La revisión manual con lector de
+pantalla queda fuera de alcance desde el ADR 0026; las comprobaciones
+automáticas se mantienen.
 
 | Tablero (claro, menú "Mover a" abierto) | Tablero (oscuro, en español) |
 |---|---|
@@ -281,7 +282,6 @@ real es distinto.
 |---|---|
 | Una semana de uso real y corregir lo que aparezca | 1 semana de calendario; 1–3 sesiones de agente como esta, unos 30–100 $ a precio de lista |
 | Fixtures reales: Codex (todos los hooks), Claude Code en macOS/Windows y los eventos de Claude que faltan | 1–2 h con los agentes instalados |
-| Revisión manual con lector de pantalla (NVDA y VoiceOver) | 2–4 h |
 | Reservar el scope `@hat-tool` en npm y configurar la publicación con provenance | 1–2 h |
 | Confirmar que `conversation.id` de Codex = `session_id` del hook, y la carpeta de skills de proyecto de Codex | < 1 h con Codex |
 
@@ -298,8 +298,6 @@ Dicho claramente para que nada se tome por un hecho:
 - **La instalación como plugin (ADR 0016) se verificó con la CLI real de
   `claude`** en un directorio de configuración aislado, pero el CI la prueba con
   una CLI simulada.
-- **No se ha hecho la revisión con lector de pantalla**; axe solo cubre las
-  reglas automáticas.
 - **La semana de uso real (M6)** no ha ocurrido.
 - Las webs oficiales de Codex, OpenTelemetry, W3C, IETF y GitHub no eran
   accesibles desde el entorno de desarrollo; donde hacían falta, el spike o el

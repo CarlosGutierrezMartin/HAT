@@ -43,6 +43,7 @@ export function Layout() {
         {t("web.nav.skip")}
       </a>
       <header className="sticky top-0 z-10 border-b border-line bg-surface/95 backdrop-blur">
+        <div aria-hidden="true" className="brand-stripe" />
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-4 px-4 py-2.5">
           <Link to="/" className="flex items-center gap-2 text-text no-underline">
             <Logo />

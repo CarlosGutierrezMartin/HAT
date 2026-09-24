@@ -11,6 +11,7 @@
 
 ### Patch Changes
 
+- New hard-hat logo and palette across the dashboard (header, favicon, brand stripe) and the terminal (pixel-art hat in truecolor, 256 colours, monochrome or ASCII).
 - dd8f5be: `hat doctor` now looks for signs of lost events: recent hook errors, spool files that could not be ingested, tool calls without a result and runs without a start. Resumed sessions no longer keep the end time of their previous exit; run `hat rebuild` once to fix runs recorded before this change.
 - 52bbfa5: Add `hat doctor --report [file]`: a shareable Markdown diagnosis (versions, installation, checks and recent logs, with secrets redacted and home paths shortened).
 - 51b9542: Add an opt-in fixture capture mode (`captureFixtures` in `~/.hat/config.json`) and the internal `hat fixtures anonymize` command, so contributors can share real, anonymized hook payloads. `hat doctor` warns while capture is on.
