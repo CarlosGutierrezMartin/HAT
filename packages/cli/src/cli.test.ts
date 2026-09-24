@@ -325,10 +325,12 @@ describe("hat stop and hat service", () => {
 
     expect((await hat(["service", "install"], { overrides })).code).toBe(0);
     const content = readFileSync(unit, "utf8");
+    // systemd unquotes C-style escapes, so backslashes in (Windows test) paths are doubled.
+    const esc = (s: string) => s.replace(/\\/g, "\\\\");
     expect(content).toContain(
-      `ExecStart="/opt/node dir/bin/node" "${join(distDir, "bin.js")}" "start" "--foreground" "--no-open"`,
+      `ExecStart="/opt/node dir/bin/node" "${esc(join(distDir, "bin.js"))}" "start" "--foreground" "--no-open"`,
     );
-    expect(content).toContain(`Environment="HAT_HOME=${hatHome}"`);
+    expect(content).toContain(`Environment="HAT_HOME=${esc(hatHome)}"`);
     expect(calls).toEqual([
       ["systemctl", "--user", "daemon-reload"],
       ["systemctl", "--user", "enable", "--now", "hat.service"],
