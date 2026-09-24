@@ -16,7 +16,6 @@
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { resolve } from "node:path";
-import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 
 const GENESIS_HASH = "0".repeat(64);
@@ -45,6 +44,25 @@ function eventHash(event) {
   return createHash("sha256")
     .update(event.prevHash + canonicalize(rest))
     .digest("hex");
+}
+
+/**
+ * Splits a text stream on "\n" only. `readline` is not used because recent
+ * Node.js versions also break lines on U+2028 and U+2029, which JSON allows
+ * unescaped inside strings.
+ */
+async function* jsonLines(stream) {
+  let buffer = "";
+  for await (const chunk of stream) {
+    buffer += chunk;
+    let index = buffer.indexOf("\n");
+    while (index >= 0) {
+      yield buffer.slice(0, index).replace(/\r$/, "");
+      buffer = buffer.slice(index + 1);
+      index = buffer.indexOf("\n");
+    }
+  }
+  if (buffer) yield buffer;
 }
 
 /** Verifies an async iterable of JSONL lines. Exported for tests. */
@@ -99,7 +117,7 @@ async function main() {
   const input = createReadStream(file, "utf8");
   const failed = new Promise((resolve) => input.once("error", resolve));
   const result = await Promise.race([
-    verifyLines(createInterface({ input, crlfDelay: Number.POSITIVE_INFINITY })),
+    verifyLines(jsonLines(input)),
     failed.then((error) => ({ error })),
   ]);
   if (result.error) {
