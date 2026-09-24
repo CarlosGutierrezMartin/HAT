@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { homePath } from "@hat/core/home";
-import type { CliContext, ParsedArgs } from "../context.ts";
+import type { CliContext, Io, ParsedArgs } from "../context.ts";
 
 /**
  * `hat service install|uninstall` (ADR 0021): starts the HAT server when the
@@ -165,36 +165,37 @@ function runAll(ctx: CliContext, commands: string[][]): string | null {
 
 export async function service(ctx: CliContext, args: ParsedArgs): Promise<number> {
   const action = args.positionals[0];
-  if (action === "install") return install(ctx, args.flags["dry-run"] === true);
+  if (action === "install") return installService(ctx, args.flags["dry-run"] === true);
   if (action === "uninstall") return uninstall(ctx, args.flags["dry-run"] === true);
   ctx.io.err(ctx.t("cli.service.usage"));
   return 2;
 }
 
-function install(ctx: CliContext, dryRun: boolean): number {
+/** Installs the login service; `io` lets `hat setup` capture the messages. */
+export function installService(ctx: CliContext, dryRun = false, io: Io = ctx.io): number {
   if (readServiceRecord(ctx.home)) {
-    ctx.io.out(ctx.t("cli.service.already"));
+    io.out(ctx.t("cli.service.already"));
     return 0;
   }
   const plan = servicePlan(ctx);
   if (!plan) {
-    ctx.io.err(ctx.t("cli.service.unsupported", { platform: ctx.platform }));
+    io.err(ctx.t("cli.service.unsupported", { platform: ctx.platform }));
     return 1;
   }
   if (!existsSync(join(ctx.distDir, "bin.js"))) {
-    ctx.io.err(ctx.t("cli.service.noBin", { path: join(ctx.distDir, "bin.js") }));
+    io.err(ctx.t("cli.service.noBin", { path: join(ctx.distDir, "bin.js") }));
     return 1;
   }
   for (const file of plan.files) {
     if (existsSync(file.path)) {
-      ctx.io.err(ctx.t("cli.service.exists", { path: file.path }));
+      io.err(ctx.t("cli.service.exists", { path: file.path }));
       return 1;
     }
   }
   if (dryRun) {
-    for (const file of plan.files) ctx.io.out(`--- ${file.path}\n${file.content}`);
-    for (const argv of plan.enable) ctx.io.out(`$ ${argv.join(" ")}`);
-    ctx.io.out(ctx.t("cli.init.dryRun"));
+    for (const file of plan.files) io.out(`--- ${file.path}\n${file.content}`);
+    for (const argv of plan.enable) io.out(`$ ${argv.join(" ")}`);
+    io.out(ctx.t("cli.init.dryRun"));
     return 0;
   }
   mkdirSync(homePath(ctx.home, "logs"), { recursive: true });
@@ -205,7 +206,7 @@ function install(ctx: CliContext, dryRun: boolean): number {
   const failure = runAll(ctx, plan.enable);
   if (failure) {
     for (const file of plan.files) rmSync(file.path, { force: true });
-    ctx.io.err(failure);
+    io.err(failure);
     return 1;
   }
   const record: ServiceRecord = {
@@ -218,10 +219,8 @@ function install(ctx: CliContext, dryRun: boolean): number {
   mkdirSync(ctx.home, { recursive: true });
   writeFileSync(homePath(ctx.home, "service"), `${JSON.stringify(record, null, 2)}\n`);
   // launchd (RunAtLoad) and systemd (--now) start it right away; the Run key only at login.
-  ctx.io.out(
-    ctx.t(plan.platform === "win32" ? "cli.service.installedLater" : "cli.service.installed"),
-  );
-  for (const note of plan.notes) ctx.io.out(`  • ${ctx.t(note, { path: ctx.home })}`);
+  io.out(ctx.t(plan.platform === "win32" ? "cli.service.installedLater" : "cli.service.installed"));
+  for (const note of plan.notes) io.out(`  • ${ctx.t(note, { path: ctx.home })}`);
   return 0;
 }
 

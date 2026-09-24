@@ -13,7 +13,9 @@ on a local dashboard. Nothing leaves your machine and HAT never calls an LLM.
 ## 1. Install the hooks
 
 ```sh
-hat init              # detects your agents and asks for the scope
+hat setup             # guided: detects agents, shows the changes, asks first
+hat init              # the same in a terminal; with flags it is fully scriptable
+hat setup --yes       # unattended, with the defaults (also: --plain, --no-start)
 hat init --dry-run    # shows exactly what would change, changes nothing
 ```
 

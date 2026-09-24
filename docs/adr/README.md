@@ -30,3 +30,4 @@ brief start as `proposed` and need maintainer approval.
 | [0022](0022-release-pipeline.md) | Release pipeline: Changesets, npm trusted publishing and an SBOM | Accepted |
 | [0023](0023-chain-anchors.md) | Anchor the hash chain outside the database, with optional signatures | Accepted |
 | [0024](0024-retention.md) | Explicit, logged retention that keeps the chain verifiable | Accepted |
+| [0025](0025-cli-interaction.md) | Guided CLI with @clack/prompts and a plain fallback | Accepted |

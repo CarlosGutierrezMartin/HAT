@@ -52,7 +52,7 @@ function installContext(ctx: CliContext, scope: InstallScope): InstallContext {
   };
 }
 
-function printChanges(ctx: CliContext, changes: FileChange[]): void {
+export function printChanges(ctx: CliContext, changes: FileChange[]): void {
   for (const change of changes) {
     ctx.io.out(`--- ${change.path}`);
     ctx.io.out(lineDiff(change.before, change.after));
@@ -70,30 +70,31 @@ function selectedAgents(ctx: CliContext, args: ParsedArgs): AgentId[] | null {
   return null;
 }
 
-/** `hat init`: install HAT's hooks for the detected agents (brief §11). */
-export async function init(ctx: CliContext, args: ParsedArgs): Promise<number> {
-  const dryRun = args.flags["dry-run"] === true;
-  const agents = selectedAgents(ctx, args);
-  if (!agents) return 2;
-  if (agents.length === 0) {
-    ctx.io.err(ctx.t("cli.init.noAgents"));
-    return 1;
-  }
-  let scope = flag(args, "scope");
-  if (!scope) scope = await ctx.ask(ctx.t("cli.init.askScope"), ["user", "project"], "user");
+export interface PreparedInit {
+  scope: InstallScope;
+  icx: InstallContext;
+  bundle: string;
+  plans: InstallPlan[];
+}
+
+export type PrepareResult =
+  | { ok: true; prepared: PreparedInit }
+  | { ok: false; key: string; params?: Record<string, string> };
+
+/** Builds the install plans without touching anything (used by `init` and `setup`). */
+export function prepareInit(
+  ctx: CliContext,
+  agents: AgentId[],
+  scope: string,
+  mode?: string,
+): PrepareResult {
   if (scope !== "user" && scope !== "project") {
-    ctx.io.err(ctx.t("cli.init.badScope", { scope }));
-    return 2;
+    return { ok: false, key: "cli.init.badScope", params: { scope } };
   }
-  const mode = flag(args, "mode");
   const icx = installContext(ctx, scope);
   const manifest = readManifest(ctx.home);
   const bundle = join(ctx.distDir, "hook.cjs");
-  if (!existsSync(bundle)) {
-    ctx.io.err(ctx.t("cli.init.noBundle", { path: bundle }));
-    return 1;
-  }
-
+  if (!existsSync(bundle)) return { ok: false, key: "cli.init.noBundle", params: { path: bundle } };
   const plans: InstallPlan[] = [];
   for (const agent of agents) {
     const previous = manifest.records.find((r) => r.agent === agent && r.scope === scope);
@@ -109,60 +110,116 @@ export async function init(ctx: CliContext, args: ParsedArgs): Promise<number> {
       plans.push(codex.planInstall(icx, previous));
     }
   }
+  return { ok: true, prepared: { scope, icx, bundle, plans } };
+}
 
-  ctx.io.out(ctx.t("cli.init.launcher", { path: icx.launcherPath }));
-  for (const plan of plans) {
+/** Copies the self-contained hook bundle to its stable path under ~/.hat/bin. */
+export function installLauncher(ctx: CliContext, prepared: PreparedInit): void {
+  mkdirSync(join(ctx.home, "bin"), { recursive: true });
+  copyFileSync(prepared.bundle, prepared.icx.launcherPath);
+}
+
+export function newBackupDir(ctx: CliContext, prefix = ""): string {
+  return join(
+    homePath(ctx.home, "backups"),
+    `${prefix}${new Date().toISOString().replace(/[:.]/g, "-")}`,
+  );
+}
+
+/**
+ * Applies one agent's plan: file changes (with backups), agent CLI commands,
+ * then the manifest. Returns an error message if a command failed.
+ */
+export function applyPlan(
+  ctx: CliContext,
+  prepared: PreparedInit,
+  plan: InstallPlan,
+  backupDir: string,
+): { ok: true } | { ok: false; error: string } {
+  applyChanges(plan.changes, backupDir);
+  for (const file of plan.record.files) {
+    const change = plan.changes.find((c) => c.path === file.path);
+    if (
+      !file.backupPath &&
+      change?.before !== null &&
+      change?.before !== undefined &&
+      !file.createdFile
+    ) {
+      file.backupPath = backupPathFor(backupDir, file.path);
+    }
+  }
+  for (const command of plan.commands) {
+    const result = ctx.run(command.argv, command.cwd);
+    if (result.status !== 0) {
+      return {
+        ok: false,
+        error: ctx.t("cli.init.commandFailed", {
+          command: command.argv.slice(1).join(" "),
+          output: result.stderr.trim() || result.stdout.trim(),
+        }),
+      };
+    }
+  }
+  const manifest = readManifest(ctx.home);
+  manifest.records = [
+    ...manifest.records.filter((r) => !(r.agent === plan.agent && r.scope === prepared.scope)),
+    plan.record,
+  ];
+  writeManifest(ctx.home, manifest);
+  return { ok: true };
+}
+
+/** Prints the diff of every file a plan changes, and its commands. */
+export function describePlan(ctx: CliContext, plan: InstallPlan, write = ctx.io.out): void {
+  for (const change of plan.changes) {
+    write(`--- ${change.path}`);
+    write(lineDiff(change.before, change.after));
+  }
+  for (const command of plan.commands) write(`$ ${command.argv.join(" ")}`);
+}
+
+/** `hat init`: install HAT's hooks for the detected agents (brief §11). */
+export async function init(ctx: CliContext, args: ParsedArgs): Promise<number> {
+  const dryRun = args.flags["dry-run"] === true;
+  const agents = selectedAgents(ctx, args);
+  if (!agents) return 2;
+  if (agents.length === 0) {
+    ctx.io.err(ctx.t("cli.init.noAgents"));
+    return 1;
+  }
+  let scope = flag(args, "scope");
+  if (!scope) scope = await ctx.ask(ctx.t("cli.init.askScope"), ["user", "project"], "user");
+  const result = prepareInit(ctx, agents, scope, flag(args, "mode"));
+  if (!result.ok) {
+    ctx.io.err(ctx.t(result.key, result.params));
+    return result.key === "cli.init.badScope" ? 2 : 1;
+  }
+  const { prepared } = result;
+
+  ctx.io.out(ctx.t("cli.init.launcher", { path: prepared.icx.launcherPath }));
+  for (const plan of prepared.plans) {
     ctx.io.out(
       ctx.t("cli.init.planFor", {
         agent: ctx.t(`web.agents.${plan.agent}`),
         mode: plan.mode,
-        scope,
+        scope: prepared.scope,
       }),
     );
-    printChanges(ctx, plan.changes);
-    for (const command of plan.commands) ctx.io.out(`$ ${command.argv.join(" ")}`);
+    describePlan(ctx, plan);
   }
   if (dryRun) {
     ctx.io.out(ctx.t("cli.init.dryRun"));
     return 0;
   }
 
-  mkdirSync(join(ctx.home, "bin"), { recursive: true });
-  copyFileSync(bundle, icx.launcherPath);
-  const backupDir = join(
-    homePath(ctx.home, "backups"),
-    new Date().toISOString().replace(/[:.]/g, "-"),
-  );
-  for (const plan of plans) {
-    applyChanges(plan.changes, backupDir);
-    for (const file of plan.record.files) {
-      const change = plan.changes.find((c) => c.path === file.path);
-      if (
-        !file.backupPath &&
-        change?.before !== null &&
-        change?.before !== undefined &&
-        !file.createdFile
-      ) {
-        file.backupPath = backupPathFor(backupDir, file.path);
-      }
+  installLauncher(ctx, prepared);
+  const backupDir = newBackupDir(ctx);
+  for (const plan of prepared.plans) {
+    const applied = applyPlan(ctx, prepared, plan, backupDir);
+    if (!applied.ok) {
+      ctx.io.err(applied.error);
+      return 1;
     }
-    for (const command of plan.commands) {
-      const result = ctx.run(command.argv, command.cwd);
-      if (result.status !== 0) {
-        ctx.io.err(
-          ctx.t("cli.init.commandFailed", {
-            command: command.argv.slice(1).join(" "),
-            output: result.stderr.trim() || result.stdout.trim(),
-          }),
-        );
-        return 1;
-      }
-    }
-    manifest.records = [
-      ...manifest.records.filter((r) => !(r.agent === plan.agent && r.scope === scope)),
-      plan.record,
-    ];
-    writeManifest(ctx.home, manifest);
     ctx.io.out(ctx.t("cli.init.done", { agent: ctx.t(`web.agents.${plan.agent}`) }));
     for (const note of plan.notes) ctx.io.out(`  • ${ctx.t(`cli.${note}`)}`);
   }
@@ -182,10 +239,7 @@ export async function uninstall(ctx: CliContext, args: ParsedArgs): Promise<numb
     ctx.io.out(ctx.t("cli.uninstall.nothing"));
     return 0;
   }
-  const backupDir = join(
-    homePath(ctx.home, "backups"),
-    `uninstall-${new Date().toISOString().replace(/[:.]/g, "-")}`,
-  );
+  const backupDir = newBackupDir(ctx, "uninstall-");
   for (const record of targets) {
     const icx = installContext(ctx, record.scope);
     if (record.projectRoot) icx.projectRoot = record.projectRoot;

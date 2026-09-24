@@ -41,11 +41,30 @@ produjo.
 No lanza ni orquesta agentes, no llama a ningún LLM, no gasta tokens y no envía
 datos fuera de tu máquina. No hay telemetría.
 
+## Instalación
+
+HAT aún no está en npm. Desde una copia del repositorio (Node.js 22.13+ y pnpm):
+
+```sh
+git clone https://github.com/CarlosGutierrezMartin/HarnessAsana ~/hat-src
+cd ~/hat-src
+pnpm install:local
+```
+
+Compila e instala el comando `hat` y arranca una instalación guiada que detecta
+tus agentes, muestra exactamente qué va a cambiar y pregunta antes de tocar
+nada. Puedes repetirla cuando quieras con `hat setup`.
+
+![Instalación guiada](docs/images/setup.png)
+
 ## CLI
 
 ```
+hat setup       Instalación guiada (recomendado)
 hat init        Instala los hooks de HAT para los agentes detectados
-hat start       Arranca el servidor local y abre el dashboard
+hat start       Arranca el servidor local y abre el dashboard (--background)
+hat stop        Detiene el servidor local
+hat service     Arranca el servidor al iniciar sesión (install|uninstall)
 hat status      Muestra el estado del servidor y de la captura
 hat doctor      Diagnostica la instalación
 hat verify      Verifica la cadena de hashes del log de eventos

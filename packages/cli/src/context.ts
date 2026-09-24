@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { resolveHatHome } from "@hat/core/home";
 import { detectLocale, type Locale, translate } from "@hat/i18n";
 import pkg from "../package.json" with { type: "json" };
+import type { Prompter } from "./ui/prompter.ts";
 
 export interface Io {
   out: (line: string) => void;
@@ -33,6 +34,8 @@ export interface CliContext {
   isTTY: boolean;
   t: (key: string, params?: Record<string, string | number>) => string;
   run: (argv: string[], cwd: string) => CommandResult;
+  /** Guided-UI factory (ADR 0025); tests inject a scripted one. */
+  prompter?: (args: ParsedArgs) => Promise<Prompter>;
   /** Asks a question on a TTY; returns the default when not interactive. */
   ask: (question: string, choices: string[], fallback: string) => Promise<string>;
 }
@@ -79,6 +82,7 @@ export function createContext(
         cwd,
         encoding: "utf8",
         shell: win,
+        timeout: 60_000,
       });
       return {
         status: r.status ?? 1,

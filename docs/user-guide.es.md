@@ -13,7 +13,9 @@ un dashboard local. Nada sale de tu máquina y HAT nunca llama a un LLM.
 ## 1. Instala los hooks
 
 ```sh
-hat init              # detecta tus agentes y pregunta el ámbito
+hat setup             # guiado: detecta agentes, enseña los cambios y pregunta antes
+hat init              # lo mismo en un terminal; con opciones es scriptable
+hat setup --yes       # desatendido, con los valores por defecto (también: --plain, --no-start)
 hat init --dry-run    # muestra exactamente qué cambiaría, sin cambiar nada
 ```
 

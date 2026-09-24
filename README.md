@@ -40,11 +40,30 @@ of work** (task, attempt, goal) with the **harness** that produced it.
 It does not launch or orchestrate agents, call any LLM, spend tokens, or send
 any data off your machine. There is no telemetry.
 
+## Install
+
+HAT is not on npm yet. From a checkout (Node.js 22.13+ and pnpm):
+
+```sh
+git clone https://github.com/CarlosGutierrezMartin/HarnessAsana ~/hat-src
+cd ~/hat-src
+pnpm install:local
+```
+
+It builds and installs the `hat` command, then starts a guided setup that
+detects your agents, shows exactly what will change, and asks before touching
+anything. Run it again any time with `hat setup`.
+
+![Guided setup](docs/images/setup.png)
+
 ## CLI
 
 ```
+hat setup       Guided installation (recommended)
 hat init        Install HAT hooks for detected agents
-hat start       Start the local server and open the dashboard
+hat start       Start the local server and open the dashboard (--background)
+hat stop        Stop the local server
+hat service     Start the server at login (install|uninstall)
 hat status      Show server and capture status
 hat doctor      Diagnose the installation
 hat verify      Verify the event log hash chain

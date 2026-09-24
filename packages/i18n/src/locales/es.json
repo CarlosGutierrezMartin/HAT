@@ -14,6 +14,7 @@
       "version": "Muestra la versión"
     },
     "commands": {
+      "setup": "Instalación guiada (recomendado)",
       "init": "Instala los hooks de HAT para los agentes detectados",
       "start": "Arranca el servidor local y abre el dashboard",
       "stop": "Detener el servidor local",
@@ -34,7 +35,7 @@
       "hash-mismatch": "se modificó el contenido del evento",
       "malformed": "el evento está mal formado"
     },
-    "helpDetails": "Opciones de init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. De start: --port <n>, --no-open, --background. De service: install|uninstall, --dry-run. De export: --output <fichero>.",
+    "helpDetails": "Opciones de setup: --yes, --plain, --no-start, --scope user|project. Opciones de init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. De start: --port <n>, --no-open, --background. De service: install|uninstall, --dry-run. De export: --output <fichero>.",
     "init": {
       "badAgent": "Agente desconocido \"{{agent}}\". Usa claude-code, codex o all.",
       "badScope": "Ámbito desconocido \"{{scope}}\". Usa user o project.",
@@ -104,7 +105,8 @@
       "auditOk": "Sin señales de eventos perdidos en los últimos 7 días.",
       "auditUnmatched": "{{count}} llamadas a herramientas de runs terminados en los últimos 7 días no tienen resultado. Puede que se hayan perdido eventos; revisa el log del hook.",
       "auditNoStart": "{{count}} runs de los últimos 7 días no tienen inicio de sesión. Puede que se hayan perdido eventos, o que HAT se instalara a mitad de sesión.",
-      "serviceInstalled": "El servidor arranca al iniciar sesión (\"hat service\")."
+      "serviceInstalled": "El servidor arranca al iniciar sesión (\"hat service\").",
+      "summary": "{{total}} comprobaciones: {{ok}} correctas, {{warn}} avisos, {{fail}} fallos."
     },
     "fixtures": {
       "usage": "Uso: hat fixtures enable|disable, o hat fixtures anonymize [fichero] [--output <dir>]",
@@ -132,6 +134,73 @@
       "removed": "Servicio de inicio de sesión eliminado. Si el servidor sigue en marcha, continúa hasta \"hat stop\".",
       "windowsHome": "HAT_HOME apunta a {{path}}: defínela como variable de entorno de usuario para que HAT la use al iniciar sesión.",
       "installedLater": "HAT arrancará al iniciar sesión. Para arrancarlo ahora, ejecuta \"hat start --background\"."
+    },
+    "setup": {
+      "title": "HAT · Harness Engineering & Agentic Organization Tool",
+      "subtitle": "v{{version}} · un observador local para tus agentes de código",
+      "intro": "Instalación",
+      "checking": "Comprobando tu sistema",
+      "checked": "Sistema comprobado",
+      "systemTitle": "Tu sistema",
+      "node": "Node.js {{version}}",
+      "agentFound": "{{agent}} {{version}}",
+      "agentMissing": "{{agent}}: no encontrado",
+      "alreadyInstalled": "HAT ya está instalado para: {{agents}} (repetir la instalación lo actualiza)",
+      "askAgents": "¿Qué agentes debe observar HAT?",
+      "askScope": "¿Dónde debe observarlos?",
+      "scopeUser": "En todos los proyectos",
+      "scopeProject": "Solo en este proyecto",
+      "recommended": "recomendado",
+      "askAutostart": "¿Arrancar HAT automáticamente al iniciar sesión?",
+      "summaryTitle": "Qué va a cambiar",
+      "summaryAgent": "{{agent}}: {{mode}}, {{files}} ficheros",
+      "summaryLauncher": "Lanzador de hooks en {{path}}",
+      "summaryBackups": "Se hace copia de cada fichero antes; \"hat uninstall\" lo revierte exactamente",
+      "summaryService": "El dashboard arranca al iniciar sesión",
+      "proceed": "¿Listo para instalar?",
+      "actionInstall": "Instalar",
+      "actionReview": "Ver antes los cambios exactos",
+      "actionCancel": "Cancelar",
+      "cancelled": "Instalación cancelada. No se ha cambiado nada.",
+      "installingLauncher": "Instalando el lanzador de hooks",
+      "launcherDone": "Lanzador de hooks instalado",
+      "configuring": "Configurando {{agent}}",
+      "configured": "{{agent}} configurado ({{mode}})",
+      "configureFailed": "No se pudo configurar {{agent}}",
+      "partial": "Instalación detenida. Ejecuta \"hat uninstall\" para revertir lo ya instalado.",
+      "installingService": "Configurando el arranque automático",
+      "serviceDone": "HAT arrancará al iniciar sesión",
+      "serviceFailed": "No se pudo configurar el arranque automático",
+      "startingServer": "Arrancando el dashboard",
+      "serverStarted": "Dashboard en marcha",
+      "serverFailed": "El dashboard no arrancó",
+      "checkingHealth": "Ejecutando comprobaciones",
+      "nextTitle": "Siguientes pasos",
+      "nextAgent": "Abre Claude Code o Codex en cualquier repositorio y dale una tarea.",
+      "nextDashboard": "Míralo en directo en {{url}}",
+      "nextStart": "Arranca el dashboard con \"hat start --background\".",
+      "nextDoctor": "¿Algo raro? Ejecuta \"hat doctor\".",
+      "nextUndo": "¿Cambias de idea? \"hat uninstall\" lo revierte todo.",
+      "openNow": "¿Abrir el dashboard ahora?",
+      "done": "Todo listo.",
+      "modes": {
+        "plugin": "plugin de Claude Code",
+        "settings": "hooks en settings",
+        "hooks-json": "hooks.json"
+      }
+    },
+    "installLocal": {
+      "title": "Instalando HAT desde el código fuente",
+      "subtitle": "Tarda alrededor de un minuto. Si un paso falla se conserva el log completo.",
+      "node": "Node.js {{version}} (22.13 o posterior)",
+      "dependencies": "Instalando dependencias",
+      "build": "Compilando la CLI y el dashboard",
+      "pack": "Empaquetando",
+      "globalInstall": "Instalando el comando hat",
+      "installed": "El comando hat está instalado. Arrancando la instalación guiada…",
+      "notOnPath": "\"hat\" aún no está en tu PATH. Añade la carpeta bin global de npm ({{path}}/bin) al PATH, o abre un terminal nuevo.",
+      "failed": "Ese paso ha fallado. Log completo: {{path}}",
+      "eacces": "npm no pudo escribir en su carpeta global (EACCES). Usa un gestor de versiones de Node (nvm, fnm, Volta) o configura un prefijo de npm en tu carpeta personal, y vuelve a intentarlo."
     }
   },
   "web": {

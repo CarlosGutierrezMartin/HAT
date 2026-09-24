@@ -214,6 +214,9 @@ importers:
 
   packages/cli:
     dependencies:
+      '@clack/prompts':
+        specifier: 1.8.1
+        version: 1.8.1
       fastify:
         specifier: ^5.12.5
         version: 5.12.5
