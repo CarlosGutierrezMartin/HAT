@@ -1,0 +1,19 @@
+# @hat-tool/cli
+
+## 0.1.0
+
+### Minor Changes
+
+- 24d9e64: Add `hat start --background`, `hat stop` and `hat service install|uninstall` (start the server at login with launchd, systemd or the Windows Run key). See ADR 0021.
+- 1c2ad67: Add the full v0.1 command set: `hat init` (Claude Code plugin or settings mode, Codex hooks.json, `--dry-run`), `hat start` (local server and dashboard), `hat status`, `hat doctor`, `hat export` and `hat uninstall`, plus the self-contained hook bundle.
+- 53a9380: Add `hat setup`, a guided installer: it detects your agents, shows what will change, asks before touching anything and finishes with a health check. A bare `hat init` in a terminal starts it too; `--yes`, `--plain` and flags keep a scriptable path. `hat doctor` gains a summary line, and `pnpm install:local` installs from a checkout in one command.
+- 128e892: Add `hat verify`, which checks the event log's hash chain and reports the first break, and the internal `hat rebuild` command, which rebuilds projections from the log.
+
+### Patch Changes
+
+- dd8f5be: `hat doctor` now looks for signs of lost events: recent hook errors, spool files that could not be ingested, tool calls without a result and runs without a start. Resumed sessions no longer keep the end time of their previous exit; run `hat rebuild` once to fix runs recorded before this change.
+- 52bbfa5: Add `hat doctor --report [file]`: a shareable Markdown diagnosis (versions, installation, checks and recent logs, with secrets redacted and home paths shortened).
+- 51b9542: Add an opt-in fixture capture mode (`captureFixtures` in `~/.hat/config.json`) and the internal `hat fixtures anonymize` command, so contributors can share real, anonymized hook payloads. `hat doctor` warns while capture is on.
+- 1b6babe: Add `hat fixtures enable|disable` to turn fixture capture on and off without editing `~/.hat/config.json` by hand.
+- 686ada8: The "waiting for you" metric of an active run now includes the wait in progress.
+- 8ae9e74: Ship `dist/verify-export.mjs`, a dependency-free script that verifies a `hat export` file without HAT (`node verify-export.mjs events.jsonl`). `hat export --output` now accepts absolute paths.
