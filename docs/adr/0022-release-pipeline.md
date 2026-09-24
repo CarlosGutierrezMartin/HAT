@@ -1,6 +1,6 @@
 ---
-status: "proposed"
-date: 2026-09-23
+status: "accepted"
+date: 2026-09-24
 ---
 
 # Release pipeline: Changesets, npm trusted publishing and an SBOM

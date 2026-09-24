@@ -6,6 +6,7 @@ import { EventStore } from "@hat/store";
 import type { CliContext } from "../context.ts";
 import { readManifest } from "./install.ts";
 import { health, spoolCount } from "./server.ts";
+import { readServiceRecord } from "./service.ts";
 
 type Level = "ok" | "warn" | "fail";
 const SYMBOL: Record<Level, string> = { ok: "✓", warn: "!", fail: "✗" };
@@ -111,6 +112,8 @@ export async function doctor(ctx: CliContext): Promise<number> {
     }
     if (record.agent === "codex") add("warn", "codexTrust");
   }
+
+  if (readServiceRecord(ctx.home)) add("ok", "serviceInstalled");
 
   const h = await health(ctx.home);
   add(h ? "ok" : "warn", h ? "serverOk" : "serverDown", h ? { events: h.events } : {});

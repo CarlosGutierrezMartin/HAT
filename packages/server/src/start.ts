@@ -23,6 +23,8 @@ export interface RunningServer extends HatApp {
   spool: SpoolResult;
   store: EventStore;
   close: () => Promise<void>;
+  /** Resolves once the server has closed, including through `POST /api/shutdown`. */
+  closed: Promise<void>;
 }
 
 /**
@@ -33,7 +35,9 @@ export async function startServer(options: StartOptions): Promise<RunningServer>
   mkdirSync(options.home, { recursive: true });
   const token = ensureToken(homePath(options.home, "token"));
   const store = EventStore.open(homePath(options.home, "database"));
+  let shutdown = () => {};
   const hat = createApp({
+    onShutdown: () => shutdown(),
     store,
     home: options.home,
     token,
@@ -63,7 +67,21 @@ export async function startServer(options: StartOptions): Promise<RunningServer>
     `${JSON.stringify({ port, pid: process.pid, startedAt: new Date().toISOString(), version: options.version }, null, 2)}\n`,
   );
   const spool = drainSpool(options.home, (batch) => hat.ingest(batch));
-  let closed = false;
+  let closing: Promise<void> | undefined;
+  let markClosed = () => {};
+  const closed = new Promise<void>((resolve) => {
+    markClosed = resolve;
+  });
+  const close = () => {
+    closing ??= (async () => {
+      await hat.app.close();
+      store.close();
+      rmSync(serverFile, { force: true });
+      markClosed();
+    })();
+    return closing;
+  };
+  shutdown = () => void close();
   return {
     ...hat,
     port,
@@ -71,12 +89,7 @@ export async function startServer(options: StartOptions): Promise<RunningServer>
     url: `http://127.0.0.1:${port}`,
     spool,
     store,
-    close: async () => {
-      if (closed) return;
-      closed = true;
-      await hat.app.close();
-      store.close();
-      rmSync(serverFile, { force: true });
-    },
+    close,
+    closed,
   };
 }

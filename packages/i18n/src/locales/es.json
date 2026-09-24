@@ -16,6 +16,8 @@
     "commands": {
       "init": "Instala los hooks de HAT para los agentes detectados",
       "start": "Arranca el servidor local y abre el dashboard",
+      "stop": "Detener el servidor local",
+      "service": "Arrancar el servidor al iniciar sesión (install|uninstall)",
       "status": "Muestra el estado del servidor y de la captura",
       "doctor": "Diagnostica la instalación",
       "verify": "Verifica la cadena de hashes del log de eventos",
@@ -32,7 +34,7 @@
       "hash-mismatch": "se modificó el contenido del evento",
       "malformed": "el evento está mal formado"
     },
-    "helpDetails": "Opciones de init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. De start: --port <n>, --no-open. De export: --output <fichero>.",
+    "helpDetails": "Opciones de init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. De start: --port <n>, --no-open, --background. De service: install|uninstall, --dry-run. De export: --output <fichero>.",
     "init": {
       "badAgent": "Agente desconocido \"{{agent}}\". Usa claude-code, codex o all.",
       "badScope": "Ámbito desconocido \"{{scope}}\". Usa user o project.",
@@ -60,7 +62,9 @@
       "already": "HAT ya está en marcha: {{url}}",
       "listening": "HAT está en marcha: {{url}}",
       "spool": "Se ingirieron {{batches}} lotes pendientes del spool ({{failed}} ilegibles).",
-      "stop": "Pulsa Ctrl+C para detenerlo."
+      "stop": "Pulsa Ctrl+C para detenerlo.",
+      "background": "HAT se está ejecutando en segundo plano: {{url}}\nLogs: {{path}}. Detenlo con \"hat stop\".",
+      "backgroundFailed": "El servidor no arrancó en 10 segundos. Consulta {{path}}."
     },
     "status": {
       "running": "Servidor: en marcha en el puerto {{port}} ({{events}} eventos).",
@@ -99,7 +103,8 @@
       "spoolFailed": "{{count}} ficheros del spool no se pudieron ingerir y se movieron a {{path}}.",
       "auditOk": "Sin señales de eventos perdidos en los últimos 7 días.",
       "auditUnmatched": "{{count}} llamadas a herramientas de runs terminados en los últimos 7 días no tienen resultado. Puede que se hayan perdido eventos; revisa el log del hook.",
-      "auditNoStart": "{{count}} runs de los últimos 7 días no tienen inicio de sesión. Puede que se hayan perdido eventos, o que HAT se instalara a mitad de sesión."
+      "auditNoStart": "{{count}} runs de los últimos 7 días no tienen inicio de sesión. Puede que se hayan perdido eventos, o que HAT se instalara a mitad de sesión.",
+      "serviceInstalled": "El servidor arranca al iniciar sesión (\"hat service\")."
     },
     "fixtures": {
       "usage": "Uso: hat fixtures anonymize [fichero] [--output <dir>]",
@@ -107,6 +112,24 @@
       "written": "{{count}} payloads anonimizados en {{path}}.",
       "captured": "{{agent}}: capturados {{events}}. Faltan: {{missing}}.",
       "review": "Revisa cada fichero a mano antes de hacer commit: anonimizar ayuda, pero no es una garantía."
+    },
+    "stop": {
+      "notRunning": "HAT no está en ejecución.",
+      "done": "HAT detenido.",
+      "failed": "No se pudo detener el servidor (PID {{pid}}). Detén ese proceso a mano."
+    },
+    "service": {
+      "usage": "Uso: hat service install|uninstall [--dry-run]",
+      "already": "El servicio de inicio de sesión ya está instalado. Quítalo con \"hat service uninstall\".",
+      "unsupported": "Arrancar al iniciar sesión no está soportado en {{platform}}.",
+      "noBin": "Falta el paquete de la CLI de HAT en {{path}}. Reinstala HAT.",
+      "exists": "{{path}} ya existe y no lo creó HAT. Bórralo o renómbralo antes.",
+      "commandFailed": "Falló el comando: {{command}}\n{{output}}",
+      "installed": "HAT arrancará al iniciar sesión, y ya está en marcha.",
+      "notInstalled": "El servicio de inicio de sesión no está instalado.",
+      "removed": "Servicio de inicio de sesión eliminado. Si el servidor sigue en marcha, continúa hasta \"hat stop\".",
+      "windowsHome": "HAT_HOME apunta a {{path}}: defínela como variable de entorno de usuario para que HAT la use al iniciar sesión.",
+      "installedLater": "HAT arrancará al iniciar sesión. Para arrancarlo ahora, ejecuta \"hat start --background\"."
     }
   },
   "web": {

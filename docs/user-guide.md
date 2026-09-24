@@ -34,8 +34,21 @@ hat init --dry-run    # shows exactly what would change, changes nothing
 hat start             # prints a URL with a one-time token and opens the browser
 ```
 
-Keep it running while you work. If it is not running, hooks write events to
-`~/.hat/spool/` and HAT ingests them the next time it starts: nothing is lost.
+`hat start` runs in the foreground. To keep it running without a terminal:
+
+```sh
+hat start --background   # detached; logs to ~/.hat/logs/server.log
+hat stop                 # stops it
+hat service install      # start it every time you log in (hat service uninstall to undo)
+```
+
+`hat service install` uses launchd on macOS, a systemd user unit on Linux and
+the per-user Run registry key on Windows. Add `--dry-run` to see what it
+would do.
+
+If the server is not running, hooks write events to `~/.hat/spool/` and HAT
+ingests them the next time it starts: nothing is lost, but the board only
+catches up then.
 
 ## 3. Use it
 
@@ -85,7 +98,7 @@ estimate (always labelled as such); it never stores your e-mail or account IDs.
 
 ```sh
 hat status      # server, spool and installation state
-hat doctor      # checks Node, token, hooks, server, spool and log integrity
+hat doctor      # checks Node, token, hooks, server, spool, log integrity and signs of lost events
 hat verify      # verifies the event log's hash chain
 hat export --output events.jsonl   # full, verifiable export
 hat uninstall   # removes exactly what init added; your data stays in ~/.hat

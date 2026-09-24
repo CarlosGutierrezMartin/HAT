@@ -47,6 +47,18 @@ jobs:
       - name: CLI smoke test
         run: node packages/cli/dist/bin.js --version
 
+      - name: Background server and login service smoke test (ADR 0021)
+        shell: bash
+        env:
+          HAT_HOME: ${{ runner.temp }}/hat-smoke
+        run: |
+          node packages/cli/dist/bin.js start --background --no-open --port 0
+          node packages/cli/dist/bin.js status | tee status.txt
+          grep -q "running on port" status.txt
+          node packages/cli/dist/bin.js stop
+          node packages/cli/dist/bin.js status | grep -q "not running"
+          node packages/cli/dist/bin.js service install --dry-run
+
       - name: Hook latency budget (brief §11, p95 < 150 ms)
         run: node bench/hook-latency.mjs 60 --max-p95 150
 

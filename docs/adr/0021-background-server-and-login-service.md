@@ -1,6 +1,6 @@
 ---
-status: "proposed"
-date: 2026-09-23
+status: "accepted"
+date: 2026-09-24
 ---
 
 # Background server with `hat stop`, and an opt-in login service
@@ -34,9 +34,18 @@ hook and without installing anything the user did not ask for.
   as for every route, ADR 0007). It falls back to killing the recorded PID.
   An HTTP call is used because signals are unreliable on Windows.
 - `hat service install|uninstall` writes one per-user unit: a launchd agent
-  on macOS, a systemd user unit on Linux, or a Task Scheduler task at logon on
-  Windows. It follows the installer rules of `hat init`: dry run, backup,
-  manifest and exact reversal. `hat doctor` reports it.
+  on macOS (`~/Library/LaunchAgents/hat-tool.server.plist`, `RunAtLoad`,
+  restarted only after a crash), a systemd user unit on Linux
+  (`hat.service`, enabled with `--now`), or a value in the per-user `Run`
+  registry key on Windows that runs `hat start --background` at login. It
+  follows the installer rules of `hat init`: dry run, never overwriting a
+  file it did not create, a record in `~/.hat/service.json`, and exact
+  reversal. `hat doctor` reports it.
+
+*Implementation note (2026-09-24):* the first draft named Task Scheduler for
+Windows. The per-user `Run` key was chosen instead because it needs no
+administrator rights and no XML task definition. Custom `HAT_HOME` values
+must then be user environment variables, which the command prints.
 
 Option 3 was rejected because it breaks brief §11: a hook must be ephemeral
 and cheap, and spawning a long-lived process from an agent's hook is

@@ -34,8 +34,21 @@ hat init --dry-run    # muestra exactamente qué cambiaría, sin cambiar nada
 hat start             # muestra una URL con un token de un solo uso y abre el navegador
 ```
 
-Déjalo en marcha mientras trabajas. Si no lo está, los hooks guardan los eventos
-en `~/.hat/spool/` y HAT los ingiere al arrancar: no se pierde nada.
+`hat start` se ejecuta en primer plano. Para mantenerlo en marcha sin terminal:
+
+```sh
+hat start --background   # separado del terminal; logs en ~/.hat/logs/server.log
+hat stop                 # lo detiene
+hat service install      # arrancarlo cada vez que inicias sesión (hat service uninstall para deshacerlo)
+```
+
+`hat service install` usa launchd en macOS, una unidad de usuario de systemd en
+Linux y la clave de registro Run del usuario en Windows. Añade `--dry-run` para
+ver lo que haría.
+
+Si el servidor no está en marcha, los hooks guardan los eventos en
+`~/.hat/spool/` y HAT los ingiere al arrancar: no se pierde nada, pero el
+tablero no se pone al día hasta entonces.
 
 ## 3. Úsalo
 
@@ -89,7 +102,7 @@ identificadores de cuenta.
 
 ```sh
 hat status      # estado del servidor, del spool y de la instalación
-hat doctor      # comprueba Node, token, hooks, servidor, spool e integridad del log
+hat doctor      # comprueba Node, token, hooks, servidor, spool, integridad del log y señales de eventos perdidos
 hat verify      # verifica la cadena de hashes del log de eventos
 hat export --output events.jsonl   # exportación completa y verificable
 hat uninstall   # elimina exactamente lo que añadió init; tus datos siguen en ~/.hat

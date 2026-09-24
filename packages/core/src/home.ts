@@ -9,6 +9,7 @@ export const HOME_FILES = {
   config: "config.json",
   token: "token",
   server: "server.json",
+  service: "service.json",
   install: "install.json",
   spool: "spool",
   logs: "logs",

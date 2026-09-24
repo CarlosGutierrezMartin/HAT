@@ -1,6 +1,6 @@
 ---
-status: "proposed"
-date: 2026-09-23
+status: "accepted"
+date: 2026-09-24
 ---
 
 # Explicit, logged retention that keeps the chain verifiable

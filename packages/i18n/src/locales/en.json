@@ -16,6 +16,8 @@
     "commands": {
       "init": "Install HAT hooks for detected agents",
       "start": "Start the local server and open the dashboard",
+      "stop": "Stop the local server",
+      "service": "Start the server at login (install|uninstall)",
       "status": "Show server and capture status",
       "doctor": "Diagnose the installation",
       "verify": "Verify the event log hash chain",
@@ -32,7 +34,7 @@
       "hash-mismatch": "event content was modified",
       "malformed": "event is malformed"
     },
-    "helpDetails": "Options for init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. For start: --port <n>, --no-open. For export: --output <file>.",
+    "helpDetails": "Options for init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. For start: --port <n>, --no-open, --background. For service: install|uninstall, --dry-run. For export: --output <file>.",
     "init": {
       "badAgent": "Unknown agent \"{{agent}}\". Use claude-code, codex or all.",
       "badScope": "Unknown scope \"{{scope}}\". Use user or project.",
@@ -60,7 +62,9 @@
       "already": "HAT is already running: {{url}}",
       "listening": "HAT is running: {{url}}",
       "spool": "Ingested {{batches}} pending batches from the spool ({{failed}} unreadable).",
-      "stop": "Press Ctrl+C to stop."
+      "stop": "Press Ctrl+C to stop.",
+      "background": "HAT is running in the background: {{url}}\nLogs: {{path}}. Stop it with \"hat stop\".",
+      "backgroundFailed": "The server did not start within 10 seconds. See {{path}}."
     },
     "status": {
       "running": "Server: running on port {{port}} ({{events}} events).",
@@ -99,7 +103,8 @@
       "spoolFailed": "{{count}} spool files could not be ingested and were moved to {{path}}.",
       "auditOk": "No signs of lost events in the last 7 days.",
       "auditUnmatched": "{{count}} tool calls in finished runs of the last 7 days have no result. Events may have been lost; check the hook log.",
-      "auditNoStart": "{{count}} runs of the last 7 days have no session start. Events may have been lost, or HAT was installed mid-session."
+      "auditNoStart": "{{count}} runs of the last 7 days have no session start. Events may have been lost, or HAT was installed mid-session.",
+      "serviceInstalled": "The server starts at login (\"hat service\")."
     },
     "fixtures": {
       "usage": "Usage: hat fixtures anonymize [file] [--output <dir>]",
@@ -107,6 +112,24 @@
       "written": "Anonymized {{count}} payloads into {{path}}.",
       "captured": "{{agent}}: captured {{events}}. Still missing: {{missing}}.",
       "review": "Review every file by hand before committing it: anonymizing is a helper, not a guarantee."
+    },
+    "stop": {
+      "notRunning": "HAT is not running.",
+      "done": "HAT stopped.",
+      "failed": "Could not stop the server (PID {{pid}}). Stop that process by hand."
+    },
+    "service": {
+      "usage": "Usage: hat service install|uninstall [--dry-run]",
+      "already": "The login service is already installed. Remove it with \"hat service uninstall\".",
+      "unsupported": "Starting at login is not supported on {{platform}}.",
+      "noBin": "The HAT CLI bundle is missing at {{path}}. Reinstall HAT.",
+      "exists": "{{path}} already exists and was not created by HAT. Remove it or rename it first.",
+      "commandFailed": "Command failed: {{command}}\n{{output}}",
+      "installed": "HAT will start when you log in, and it is running now.",
+      "notInstalled": "The login service is not installed.",
+      "removed": "Login service removed. A server that is still running keeps running until \"hat stop\".",
+      "windowsHome": "HAT_HOME is set to {{path}}: define it as a user environment variable so HAT uses it at login.",
+      "installedLater": "HAT will start when you log in. To start it now, run \"hat start --background\"."
     }
   },
   "web": {
