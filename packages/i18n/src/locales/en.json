@@ -35,7 +35,7 @@
       "hash-mismatch": "event content was modified",
       "malformed": "event is malformed"
     },
-    "helpDetails": "Options for setup: --yes, --plain, --no-start, --scope user|project. Options for init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. For start: --port <n>, --no-open, --background. For service: install|uninstall, --dry-run. For export: --output <file>.",
+    "helpDetails": "Options for setup: --yes, --plain, --no-start, --scope user|project. Options for init: --agent claude-code|codex|all, --scope user|project, --mode plugin|settings, --dry-run. For start: --port <n>, --no-open, --background. For service: install|uninstall, --dry-run. For export: --output <file>. For doctor: --report [file].",
     "init": {
       "badAgent": "Unknown agent \"{{agent}}\". Use claude-code, codex or all.",
       "badScope": "Unknown scope \"{{scope}}\". Use user or project.",
@@ -106,7 +106,8 @@
       "auditUnmatched": "{{count}} tool calls in finished runs of the last 7 days have no result. Events may have been lost; check the hook log.",
       "auditNoStart": "{{count}} runs of the last 7 days have no session start. Events may have been lost, or HAT was installed mid-session.",
       "serviceInstalled": "The server starts at login (\"hat service\").",
-      "summary": "{{total}} checks: {{ok}} passed, {{warn}} warnings, {{fail}} failed."
+      "summary": "{{total}} checks: {{ok}} passed, {{warn}} warnings, {{fail}} failed.",
+      "reportWritten": "Report written to {{path}}. Check it, then attach it to your message or issue."
     },
     "fixtures": {
       "usage": "Usage: hat fixtures enable|disable, or hat fixtures anonymize [file] [--output <dir>]",

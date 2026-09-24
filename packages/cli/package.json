@@ -5,12 +5,12 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/CarlosGutierrezMartin/HarnessAsana.git",
+    "url": "git+https://github.com/CarlosGutierrezMartin/HAT.git",
     "directory": "packages/cli"
   },
-  "homepage": "https://github.com/CarlosGutierrezMartin/HarnessAsana#readme",
+  "homepage": "https://github.com/CarlosGutierrezMartin/HAT#readme",
   "bugs": {
-    "url": "https://github.com/CarlosGutierrezMartin/HarnessAsana/issues"
+    "url": "https://github.com/CarlosGutierrezMartin/HAT/issues"
   },
   "keywords": [
     "claude-code",
