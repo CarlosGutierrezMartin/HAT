@@ -13,7 +13,9 @@ const LOG_LINES = 60;
 
 /** Redacts secrets and shortens home paths, so the report is safe to share. */
 function scrub(ctx: CliContext, text: string): string {
-  return redactString(text.split(ctx.userHome).join("~")).value;
+  // Logs are JSON lines, where Windows paths appear with escaped backslashes.
+  const escaped = JSON.stringify(ctx.userHome).slice(1, -1);
+  return redactString(text.split(escaped).join("~").split(ctx.userHome).join("~")).value;
 }
 
 function version(ctx: CliContext, command: string): string {

@@ -492,8 +492,9 @@ describe("hat doctor --report", () => {
     expect(report).toContain("# HAT report");
     expect(report).toContain("## Checks");
     expect(report).toContain("## logs/hook.log");
-    expect(report).toContain("failed in ~/x");
+    expect(report).toContain("failed in ~");
     expect(report).not.toContain(userHome);
+    expect(report).not.toContain(JSON.stringify(userHome).slice(1, -1));
     expect(report).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz0123456789");
   });
 });
