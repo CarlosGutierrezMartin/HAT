@@ -2,11 +2,11 @@ import type { Settings as ApiSettings } from "@hat/core";
 import { CAPTURE_LEVELS } from "@hat/core/enums";
 import { SUPPORTED_LOCALES } from "@hat/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Button, Form, Input, Label, NumberField, Radio, RadioGroup } from "react-aria-components";
 import { useTranslation } from "react-i18next";
 import { api, send } from "../api.ts";
+import { Glyph } from "../components/Glyph.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import {
   applyAppearance,
@@ -19,7 +19,7 @@ import {
 } from "../prefs.ts";
 
 const radio =
-  "flex cursor-default items-start gap-2 rounded px-2 py-1.5 outline-none before:mt-1 before:size-4 before:shrink-0 before:rounded-full before:border-2 before:border-[var(--muted)] data-[selected]:before:border-[5px] data-[selected]:before:border-[var(--focus)] hover:bg-surface-2";
+  "term-radio flex cursor-default items-start gap-2 px-2 py-1 outline-none hover:bg-surface-2";
 
 function Choice({
   label,
@@ -47,11 +47,8 @@ function Appearance() {
     (readPref("density") as Density | null) ?? "comfortable",
   );
   return (
-    <section
-      aria-labelledby="appearance-title"
-      className="rounded-lg border border-line bg-surface p-6"
-    >
-      <h2 id="appearance-title" className="signage text-xl">
+    <section aria-labelledby="appearance-title" className="border-l border-line pl-4">
+      <h2 id="appearance-title" className="signage rule-heading -ml-4 text-base">
         {t("web.settings.appearance")}
       </h2>
       <p className="mb-4 text-sm text-muted">{t("web.settings.localOnly")}</p>
@@ -131,11 +128,8 @@ function Capture() {
     staleAfterMinutes: draft.staleAfterMinutes ?? settings.data.staleAfterMinutes ?? 10,
   };
   return (
-    <section
-      aria-labelledby="capture-title"
-      className="rounded-lg border border-line bg-surface p-6"
-    >
-      <h2 id="capture-title" className="signage mb-4 text-xl">
+    <section aria-labelledby="capture-title" className="border-l border-line pl-4">
+      <h2 id="capture-title" className="signage rule-heading -ml-4 mb-4 text-base">
         {t("web.settings.capture")}
       </h2>
       <Form
@@ -171,7 +165,7 @@ function Capture() {
         <div className="flex items-center gap-3">
           <Button
             type="submit"
-            className="rounded border border-line bg-surface-2 px-4 py-2 font-bold outline-none hover:border-[var(--brand)]"
+            className="border border-brand px-4 py-1.5 font-bold text-brand outline-none hover:bg-brand hover:text-bg"
           >
             {t("web.settings.save")}
           </Button>
@@ -181,7 +175,7 @@ function Capture() {
               className="inline-flex items-center gap-1 text-sm"
               style={{ color: "var(--st-done)" }}
             >
-              <Check aria-hidden size={16} />
+              <Glyph char="✓" />
               {t("web.settings.saved")}
             </span>
           )}

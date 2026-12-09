@@ -1,10 +1,10 @@
 import type { ApiBoard, ApiCard, ApiProject } from "@hat/core";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api.ts";
+import { Glyph } from "../components/Glyph.tsx";
 import { RecurringFailures } from "../components/RecurringFailures.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import { AgentName, ColumnBadge } from "../components/status.tsx";
@@ -13,12 +13,12 @@ import { formatRelative } from "../format.ts";
 function Panel({ title, empty, cards }: { title: ReactNode; empty: string; cards: ApiCard[] }) {
   const { t } = useTranslation();
   return (
-    <section className="rounded-lg border border-line bg-surface p-[var(--card-pad)]">
-      <h2 className="signage text-lg">{title}</h2>
+    <section>
+      <h2 className="signage rule-heading text-base">{title}</h2>
       {cards.length === 0 ? (
-        <p className="mt-2 text-muted">{empty}</p>
+        <p className="mt-2 border-l border-line pl-3 text-muted">{empty}</p>
       ) : (
-        <ul className="mt-2 divide-y divide-[var(--line)]">
+        <ul className="mt-2 border-l border-line pl-3">
           {cards.map((card) => (
             <li
               key={card.taskId}
@@ -71,15 +71,15 @@ export function ProjectHome() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-muted">{project?.name ?? projectId}</p>
-          <h1 className="signage text-4xl">{t("web.project.question")}</h1>
+          <h1 className="signage text-3xl">{t("web.project.question")}</h1>
         </div>
         <Link
           to="/projects/$projectId/board"
           params={{ projectId }}
-          className="inline-flex items-center gap-2 rounded border border-line bg-surface px-3 py-2 font-bold text-text no-underline hover:border-[var(--brand)]"
+          className="inline-flex items-center gap-2 border border-brand px-3 py-1.5 font-bold text-brand no-underline hover:bg-brand hover:text-bg"
         >
           {t("web.project.openBoard")}
-          <ArrowRight aria-hidden size={16} />
+          <Glyph char="→" />
         </Link>
       </div>
       <div className="grid gap-[var(--gap)] lg:grid-cols-3">

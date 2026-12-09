@@ -1,87 +1,93 @@
 @import "tailwindcss";
-@import "@fontsource/atkinson-hyperlegible-next/latin-400.css";
-@import "@fontsource/atkinson-hyperlegible-next/latin-700.css";
-@import "@fontsource/barlow-condensed/latin-600.css";
 @import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-700.css";
 
 /*
- * Design tokens. Neutral graphite surfaces; the hard-hat palette
- * (assets/brand/logo.svg) for brand only; colour otherwise reserved for states
- * (always paired with icon and text). The logo keeps its own colours in both
- * themes; --brand is the accent for text and borders, darkened in the light
- * theme so it keeps 4.5:1 contrast.
+ * Design tokens (ADR 0031): a terminal interface. One monospace face, ASCII
+ * glyphs instead of icons, square corners, no shadows. Colour is reserved for
+ * states (always paired with a glyph and text); amber, the hard-hat colour,
+ * marks what needs the human. Dark is the native look; the light theme is the
+ * same terminal printed on paper. Every pair keeps 4.5:1 contrast.
  */
 :root {
-  --hat-yellow: #fec200;
-  --hat-amber: #fead00;
-  --hat-gold: #fea200;
-  --hat-orange: #fd8500;
+  --font-sans: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: var(--font-sans);
+  --font-mono: var(--font-sans);
 
-  --font-sans: "Atkinson Hyperlegible Next", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Barlow Condensed", var(--font-sans);
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --bg: #f6f5ef;
+  --surface: #fbfaf6;
+  --surface-2: #ecebe3;
+  --line: #cfccc0;
+  --text: #1b1d1a;
+  --muted: #555a52;
+  --brand: #8a5a00;
+  --focus: #1b1d1a;
 
-  --bg: #f4f3ef;
-  --surface: #fbfaf7;
-  --surface-2: #ecebe5;
-  --line: #d8d6ce;
-  --text: #1c1d1f;
-  --muted: #56585d;
-  --brand: #a34f00;
-  --focus: #0b5fff;
-
-  --st-backlog: #5b5f66;
-  --st-working: #1d5fb8;
-  --st-needs: #a14b00;
+  --st-backlog: #555a52;
+  --st-working: #0b5cad;
+  --st-needs: #8f4e00;
   --st-review: #6b3fa0;
-  --st-done: #1f7a3a;
-  --st-dropped: #8a2d2d;
+  --st-done: #1f6f35;
+  --st-dropped: #a8261b;
 
-  --gap: 1rem;
-  --card-pad: 0.875rem;
-  --text-base: 0.9375rem;
+  --gap: 0.875rem;
+  --card-pad: 0.75rem;
+  --text-base: 0.875rem;
 }
 
 :root[data-density="compact"] {
   --gap: 0.5rem;
   --card-pad: 0.5rem;
-  --text-base: 0.875rem;
+  --text-base: 0.8125rem;
 }
 
 :root[data-theme="dark"] {
-  --bg: #121315;
-  --surface: #1a1c1f;
-  --surface-2: #23262a;
-  --line: #34383e;
-  --text: #ecebe6;
-  --muted: #a9acb2;
-  --brand: #fead00;
-  --focus: #7fb0ff;
-  --st-backlog: #a9adb4;
-  --st-working: #7fb0ff;
-  --st-needs: #ffab5e;
+  --bg: #0b0d0b;
+  --surface: #111411;
+  --surface-2: #1a1e19;
+  --line: #2f352e;
+  --text: #dfe5da;
+  --muted: #949e90;
+  --brand: #ffb000;
+  --focus: #f2f5ee;
+  --st-backlog: #949e90;
+  --st-working: #6cc7ff;
+  --st-needs: #ffb000;
   --st-review: #c5a3f5;
-  --st-done: #6fd08c;
-  --st-dropped: #f08a8a;
+  --st-done: #7ddc8b;
+  --st-dropped: #ff7a6b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme="system"] {
-    --bg: #121315;
-    --surface: #1a1c1f;
-    --surface-2: #23262a;
-    --line: #34383e;
-    --text: #ecebe6;
-    --muted: #a9acb2;
-    --brand: #fead00;
-    --focus: #7fb0ff;
-    --st-backlog: #a9adb4;
-    --st-working: #7fb0ff;
-    --st-needs: #ffab5e;
+    --bg: #0b0d0b;
+    --surface: #111411;
+    --surface-2: #1a1e19;
+    --line: #2f352e;
+    --text: #dfe5da;
+    --muted: #949e90;
+    --brand: #ffb000;
+    --focus: #f2f5ee;
+    --st-backlog: #949e90;
+    --st-working: #6cc7ff;
+    --st-needs: #ffb000;
     --st-review: #c5a3f5;
-    --st-done: #6fd08c;
-    --st-dropped: #f08a8a;
+    --st-done: #7ddc8b;
+    --st-dropped: #ff7a6b;
   }
+}
+
+/* Terminal geometry: square corners and flat surfaces everywhere. */
+@theme {
+  --radius-xs: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
 }
 
 @theme inline {
@@ -109,44 +115,43 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  /* Faint drafting grid: a nod to engineering paper, below 3% contrast. */
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--line) 35%, transparent) 1px, transparent 1px),
-    linear-gradient(
-      to bottom,
-      color-mix(in srgb, var(--line) 35%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 32px 32px;
 }
 
 /* Always-visible focus (WCAG 2.4.7 / 2.4.13). React Aria sets data-focus-visible. */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible,
 [data-focus-visible] {
-  outline: 3px solid var(--focus);
+  outline: 2px dashed var(--focus);
   outline-offset: 2px;
-  border-radius: 4px;
 }
 
+/* Headings: bold, sentence case, tight tracking. */
 .signage {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.glyph {
+  font-family: var(--font-mono);
+  white-space: pre;
+}
+
+/* The ASCII hard hat (components/Logo.tsx). */
+.ascii-hat {
+  margin: 0;
+  font-family: var(--font-mono);
+  line-height: 1.1;
+  color: var(--brand);
+  white-space: pre;
+}
+
+::selection {
+  background: var(--brand);
+  color: var(--bg);
 }
 
 .mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
-}
-
-/* Hazard stripe used sparingly: only the "Needs you" column header. */
-.hazard {
-  background-image: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--st-needs) 85%, transparent) 0 6px,
-    transparent 6px 12px
-  );
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -160,14 +165,36 @@ body {
   }
 }
 
-/* Thin band with the four hard-hat tones, under the top edge of the header. */
-.brand-stripe {
-  height: 3px;
-  background: linear-gradient(
-    90deg,
-    var(--hat-yellow) 0 25%,
-    var(--hat-amber) 25% 50%,
-    var(--hat-gold) 50% 75%,
-    var(--hat-orange) 75% 100%
-  );
+/*
+ * Section heading drawn as a terminal box edge: "┌─ Title ─────". The corner
+ * has empty alt text so screen readers only hear the title.
+ */
+.rule-heading {
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  white-space: nowrap;
+}
+.rule-heading::before {
+  content: "┌─" / "";
+  color: var(--muted);
+  font-weight: 400;
+}
+.rule-heading::after {
+  content: "";
+  flex: 1;
+  min-width: 2ch;
+  border-top: 1px solid var(--line);
+}
+
+/* Radio drawn as "( )" / "(•)"; React Aria sets data-selected. */
+.term-radio::before {
+  content: "( )" / "";
+  color: var(--muted);
+  white-space: pre;
+}
+.term-radio[data-selected]::before {
+  content: "(•)" / "";
+  color: var(--brand);
+  font-weight: 700;
 }

@@ -2,7 +2,6 @@ import type { ApiBoard, ApiCard } from "@hat/core";
 import { BOARD_COLUMNS, type BoardColumn } from "@hat/core/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { Ellipsis, Plus, Timer, TriangleAlert, Wrench } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Button,
@@ -27,6 +26,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { api, send } from "../api.ts";
 import { useAnnounce } from "../components/Announcer.tsx";
+import { Glyph } from "../components/Glyph.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import { AgentName, COLUMN_STYLE } from "../components/status.tsx";
 import { formatDuration } from "../format.ts";
@@ -40,7 +40,7 @@ function runDurationMs(card: ApiCard): number | null {
 }
 
 const button =
-  "inline-flex items-center gap-1.5 rounded border border-line bg-surface px-3 py-1.5 text-text outline-none hover:bg-surface-2 data-[pressed]:bg-surface-2";
+  "inline-flex items-center gap-1.5 border border-line bg-bg px-3 py-1 text-text outline-none hover:border-[var(--brand)] data-[pressed]:bg-surface-2";
 
 function CardActions({
   card,
@@ -56,11 +56,11 @@ function CardActions({
     <MenuTrigger>
       <Button
         aria-label={t("web.board.actions", { title })}
-        className="rounded p-1 text-muted outline-none hover:bg-surface-2"
+        className="px-1 text-muted outline-none hover:bg-surface-2 hover:text-text"
       >
-        <Ellipsis aria-hidden size={18} />
+        <Glyph char="[…]" />
       </Button>
-      <Popover className="min-w-48 rounded-lg border border-line bg-surface p-1 shadow-lg">
+      <Popover className="min-w-48 border border-line bg-surface p-1">
         <Menu
           className="outline-none"
           onAction={(key) => onAction(card, key as Action)}
@@ -69,7 +69,7 @@ function CardActions({
           {!closed && (
             <MenuItem
               id="accept"
-              className="cursor-default rounded px-3 py-1.5 outline-none data-[focused]:bg-surface-2"
+              className="cursor-default px-3 py-1.5 outline-none data-[focused]:bg-surface-2"
             >
               {t("web.board.moveToColumn", { column: t("web.columns.done") })}
             </MenuItem>
@@ -77,7 +77,7 @@ function CardActions({
           {!closed && (
             <MenuItem
               id="drop"
-              className="cursor-default rounded px-3 py-1.5 outline-none data-[focused]:bg-surface-2"
+              className="cursor-default px-3 py-1.5 outline-none data-[focused]:bg-surface-2"
             >
               {t("web.board.moveToColumn", { column: t("web.columns.dropped") })}
             </MenuItem>
@@ -85,7 +85,7 @@ function CardActions({
           {closed && (
             <MenuItem
               id="reopen"
-              className="cursor-default rounded px-3 py-1.5 outline-none data-[focused]:bg-surface-2"
+              className="cursor-default px-3 py-1.5 outline-none data-[focused]:bg-surface-2"
             >
               {t("web.board.reopen")}
             </MenuItem>
@@ -93,7 +93,7 @@ function CardActions({
           {card.latestRun && (
             <MenuItem
               id="open"
-              className="cursor-default rounded px-3 py-1.5 outline-none data-[focused]:bg-surface-2"
+              className="cursor-default px-3 py-1.5 outline-none data-[focused]:bg-surface-2"
             >
               {t("web.board.openRun")}
             </MenuItem>
@@ -117,8 +117,14 @@ function Card({
   const title = card.title ?? t("web.board.untitled");
   return (
     <article
-      className="rounded-md border border-line bg-surface p-[var(--card-pad)] shadow-[0_1px_0_var(--line)]"
-      style={{ borderLeft: `4px solid ${COLUMN_STYLE[card.column].color}` }}
+      className="border-l-2 py-[var(--card-pad)] pr-1 pl-3"
+      style={{
+        borderColor: card.column === "needs_you" ? "var(--st-needs)" : "var(--line)",
+        background:
+          card.column === "needs_you"
+            ? "color-mix(in srgb, var(--st-needs) 9%, transparent)"
+            : undefined,
+      }}
       data-testid="card"
       data-task-id={card.taskId}
     >
@@ -142,31 +148,25 @@ function Card({
         <dl className="mono mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
           <div className="flex gap-1">
             <dt className="sr-only">{t("web.run.agent")}</dt>
-            <dd className="font-sans">
+            <dd className="text-text">
               <AgentName source={run.source} />
             </dd>
           </div>
           {duration !== null && (
             <div className="flex items-center gap-1">
-              <dt>
-                <Timer aria-hidden size={12} />
-                <span className="sr-only">{t("web.board.duration")}</span>
-              </dt>
+              <dt className="sr-only">{t("web.board.duration")}</dt>
               <dd>{formatDuration(duration)}</dd>
             </div>
           )}
           <div className="flex items-center gap-1">
-            <dt>
-              <Wrench aria-hidden size={12} />
-              <span className="sr-only">{t("web.board.tools")}</span>
-            </dt>
+            <dt>{t("web.board.tools")}</dt>
             <dd>{run.toolCalls}</dd>
           </div>
           {run.toolFailures > 0 && (
             <div className="flex items-center gap-1" style={{ color: "var(--st-dropped)" }}>
               <dt>
-                <TriangleAlert aria-hidden size={12} />
-                <span className="sr-only">{t("web.board.failures")}</span>
+                <Glyph char="✕ " />
+                {t("web.board.failures")}
               </dt>
               <dd>{run.toolFailures}</dd>
             </div>
@@ -190,23 +190,22 @@ function Column({
   onAction: (c: ApiCard, a: Action) => void;
 }) {
   const { t } = useTranslation();
-  const { icon: Icon, color } = COLUMN_STYLE[column];
+  const { glyph, color } = COLUMN_STYLE[column];
   const id = `col-${column}`;
   return (
-    <section aria-labelledby={id} className="flex min-w-0 flex-col rounded-lg bg-surface-2/70 p-2">
-      {column === "needs_you" && (
-        <div aria-hidden className="hazard -mx-2 -mt-2 mb-2 h-1.5 rounded-t-lg" />
-      )}
-      <header className="mb-2 px-1">
-        <h2 id={id} className="signage flex items-center gap-2 text-base" style={{ color }}>
-          <Icon aria-hidden size={16} strokeWidth={2.25} />
-          <span className="text-text">{t(`web.columns.${column}`)}</span>
-          <span className="mono ml-auto text-xs text-muted">{cards.length}</span>
+    <section aria-labelledby={id} className="flex min-w-0 flex-col">
+      <header className="mb-2">
+        <h2 id={id} className="signage rule-heading text-sm" style={{ color }}>
+          <Glyph char={glyph} />
+          <span>{t(`web.columns.${column}`)}</span>
+          <span className="font-normal">{cards.length}</span>
         </h2>
         <p className="text-xs text-muted">{t(`web.columnHints.${column}`)}</p>
       </header>
       {cards.length === 0 ? (
-        <p className="px-1 py-4 text-center text-sm text-muted">{t("web.board.emptyColumn")}</p>
+        <p className="border-l-2 border-line py-2 pl-3 text-sm text-muted">
+          {t("web.board.emptyColumn")}
+        </p>
       ) : (
         <ul
           className="flex flex-col gap-[var(--gap)]"
@@ -244,13 +243,13 @@ function FilterSelect({
       <Button className={button}>
         <SelectValue />
       </Button>
-      <Popover className="min-w-40 rounded-lg border border-line bg-surface p-1 shadow-lg">
+      <Popover className="min-w-40 border border-line bg-surface p-1">
         <ListBox className="outline-none">
           {options.map((o) => (
             <ListBoxItem
               key={o.id}
               id={o.id}
-              className="cursor-default rounded px-3 py-1.5 outline-none data-[focused]:bg-surface-2 data-[selected]:font-bold"
+              className="cursor-default px-3 py-1.5 outline-none data-[focused]:bg-surface-2 data-[selected]:font-bold"
             >
               {o.label}
             </ListBoxItem>
@@ -271,11 +270,11 @@ function NewTask({ projectId }: { projectId: string }) {
   return (
     <DialogTrigger>
       <Button className={button}>
-        <Plus aria-hidden size={16} />
+        <Glyph char="+" />
         {t("web.board.newTask")}
       </Button>
       <ModalOverlay className="fixed inset-0 z-20 flex items-center justify-center bg-black/40 p-4">
-        <Modal className="w-full max-w-md rounded-lg border border-line bg-surface p-6 shadow-xl">
+        <Modal className="w-full max-w-md border border-line bg-surface p-6">
           <Dialog className="outline-none">
             {({ close }) => (
               <Form
@@ -285,12 +284,12 @@ function NewTask({ projectId }: { projectId: string }) {
                   if (title) create.mutate(title, { onSuccess: close });
                 }}
               >
-                <Heading slot="title" className="signage text-xl">
+                <Heading slot="title" className="signage text-lg">
                   {t("web.board.newTaskTitle")}
                 </Heading>
                 <TextField name="title" isRequired autoFocus className="mt-4 flex flex-col gap-1">
                   <Label>{t("web.board.taskTitle")}</Label>
-                  <Input maxLength={500} className="rounded border border-line bg-bg px-3 py-2" />
+                  <Input maxLength={500} className="border border-line bg-bg px-3 py-2" />
                 </TextField>
                 <div className="mt-6 flex justify-end gap-2">
                   <Button className={button} onPress={close}>
@@ -382,7 +381,7 @@ export function Board() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h1 className="signage mr-auto text-3xl">{t("web.board.title")}</h1>
+        <h1 className="signage mr-auto text-2xl">{t("web.board.title")}</h1>
         <fieldset className="m-0 flex flex-wrap items-center gap-3 border-0 p-0">
           <legend className="sr-only">{t("web.board.filters")}</legend>
           <FilterSelect
@@ -409,7 +408,7 @@ export function Board() {
         <NewTask projectId={projectId} />
       </div>
       <p className="mb-3 text-sm text-muted">{t("web.shortcuts.hint")}</p>
-      <div className="grid gap-[var(--gap)] md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6">
+      <div className="grid gap-[var(--gap)] md:grid-cols-2 lg:grid-cols-3 min-[1360px]:grid-cols-6">
         {BOARD_COLUMNS.map((column) => (
           <Column key={column} column={column} cards={filtered[column]} onAction={onAction} />
         ))}
