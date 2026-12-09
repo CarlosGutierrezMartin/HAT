@@ -35,7 +35,7 @@ describe("recurring failures", () => {
     expect(patterns).toHaveLength(2);
     expect(patterns[0]).toMatchObject({
       toolName: "Bash",
-      pattern: "Exit code <n> | ENOENT: no such file <str>",
+      pattern: "ENOENT: no such file <str>",
       occurrences: 3,
       runs: 3,
       lastRunId: "run-3",

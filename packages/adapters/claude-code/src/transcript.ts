@@ -20,7 +20,7 @@ import {
  * fixtures in `fixtures/claude-code/transcripts/`. Bump the version whenever
  * the mapping changes, and add a fixture for the agent version that needed it.
  */
-export const CLAUDE_TRANSCRIPT_PARSER_VERSION = "1";
+export const CLAUDE_TRANSCRIPT_PARSER_VERSION = "2";
 
 /** Record types that carry nothing HAT maps today. Anything else is counted as unknown. */
 const IGNORED_TYPES = new Set([
@@ -46,8 +46,17 @@ const IGNORED_TYPES = new Set([
   "denial-counts",
 ]);
 
-/** `system` subtypes seen in real transcripts that HAT does not map. */
-const IGNORED_SYSTEM = new Set(["stop_hook_summary", "turn_duration", "informational"]);
+/**
+ * `system` subtypes seen in real transcripts that HAT does not map.
+ * `api_error` is a model request that Claude Code retries (`source:
+ * "request_retry"`); the turn goes on, so it is not a turn failure.
+ */
+const IGNORED_SYSTEM = new Set([
+  "stop_hook_summary",
+  "turn_duration",
+  "informational",
+  "api_error",
+]);
 
 /** Prompts Claude Code writes on the user's behalf for local slash commands. */
 const LOCAL_COMMAND = /^<(local-command-stdout|local-command-caveat|local-command-stderr)>/;
@@ -242,7 +251,18 @@ export function parseClaudeTranscript(
       }
       case "system": {
         const subtype = s(r, "subtype") ?? "";
-        if (!IGNORED_SYSTEM.has(subtype)) countUnknown(stats, `system:${subtype}`);
+        if (subtype === "compact_boundary" && at) {
+          // Seen from Claude Code 2.1.335: one record per compaction.
+          const trigger = s(isRec(r.compactMetadata) ? r.compactMetadata : undefined, "trigger");
+          pending.push({
+            key: s(r, "uuid") ?? `compact:${at}`,
+            occurredAt: at,
+            build: (ctx) =>
+              draft(ctx, runId, "context.compacted", {
+                trigger: trigger === "auto" || trigger === "manual" ? trigger : undefined,
+              }),
+          });
+        } else if (!IGNORED_SYSTEM.has(subtype)) countUnknown(stats, `system:${subtype}`);
         break;
       }
       default:

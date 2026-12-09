@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { hatEventDraftSchema } from "@hat/core";
 import type { TranscriptOptions } from "@hat/core/transcript";
 import { describe, expect, it } from "vitest";
-import { CODEX_ROLLOUT_PARSER_VERSION, parseCodexRollout } from "./rollout.ts";
+import { CODEX_ROLLOUT_PARSER_VERSION, codexToolFailed, parseCodexRollout } from "./rollout.ts";
 
 const DIR = join(import.meta.dirname, "../../../../fixtures/codex/rollouts");
 const read = (path: string) => readFileSync(join(DIR, path), "utf8");
@@ -23,7 +23,14 @@ describe("Codex rollout import (real fixtures)", () => {
       "0.136.0/rollout.jsonl",
       "0.136.0-alpha.2",
       39,
-      { "session.started": 1, "prompt.submitted": 1, "usage.reported": 4, "turn.stopped": 1 },
+      {
+        "session.started": 1,
+        "prompt.submitted": 1,
+        "tool.started": 8,
+        "tool.completed": 8,
+        "usage.reported": 4,
+        "turn.stopped": 1,
+      },
     ],
     [
       "0.154.0/rollout.jsonl",
@@ -32,6 +39,8 @@ describe("Codex rollout import (real fixtures)", () => {
       {
         "session.started": 1,
         "prompt.submitted": 3,
+        "tool.started": 7,
+        "tool.completed": 7,
         "turn.interrupted": 1,
         "usage.reported": 9,
         "turn.stopped": 2,
@@ -81,6 +90,23 @@ describe("Codex rollout import (real fixtures)", () => {
     const result = parseCodexRollout(text, options);
     expect(result?.stats.malformed).toBe(1);
     expect(Object.keys(result?.stats.unknown ?? {})).toHaveLength(1);
+  });
+
+  it("derives failed tool calls from the result text, as Codex writes it", () => {
+    // Shapes seen in Codex 0.107 to 0.167 (exec_command, apply_patch, exec, older JSON output).
+    expect(
+      codexToolFailed(
+        "Chunk ID: 1\nWall time: 0.2 seconds\nProcess exited with code 1\nOutput:\nboom",
+      ),
+    ).toBe(true);
+    expect(codexToolFailed("Process exited with code 0\nOutput:\nok")).toBe(false);
+    expect(codexToolFailed("Exit code: 2\nWall time: 0 seconds\nOutput:\nerror")).toBe(true);
+    expect(codexToolFailed([{ type: "input_text", text: "Script failed\nError: x" }])).toBe(true);
+    expect(codexToolFailed([{ type: "input_text", text: "Script completed\nok" }])).toBe(false);
+    expect(codexToolFailed('{"output":"x","metadata":{"exit_code":127}}')).toBe(true);
+    expect(codexToolFailed('{"output":"x","metadata":{"exit_code":0}}')).toBe(false);
+    expect(codexToolFailed("the word Exit code: 1 mid-line is not a status")).toBe(false);
+    expect(codexToolFailed(undefined)).toBe(false);
   });
 
   it("returns null for a file without session_meta", () => {

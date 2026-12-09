@@ -64,6 +64,6 @@ test("run timeline shows facts and says when tokens are not available", async ({
 test("project home groups a failure that repeats across runs", async ({ page }) => {
   await page.goto(withToken(`/projects/${PROJECT}`));
   const panel = page.getByRole("region", { name: "Recurring failures" });
-  await expect(panel).toContainText("Exit code <n> | pnpm test auth: failed");
+  await expect(panel).toContainText("pnpm test auth: failed");
   await expect(panel).toContainText("2 runs");
 });

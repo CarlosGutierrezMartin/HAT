@@ -43,8 +43,13 @@ const KEEP = new Set([
   "level",
   "service_tier",
   "kind",
+  "trigger",
+  "source",
 ]);
-const ID = /^(toolu_|call_|req_|msg_|resp_|srvtoolu_)|^[0-9a-f]{8}-[0-9a-f]{4}-|^[0-9a-f]{24,}$/i;
+// An ID needs a known prefix followed by a long token, so field names such as
+// `call_id` are never mistaken for IDs.
+const ID =
+  /^(toolu_|call_|req_|msg_|resp_|srvtoolu_)[A-Za-z0-9]{8,}$|^[0-9a-f]{8}-[0-9a-f]{4}-|^[0-9a-f]{24,}$/i;
 const PATH = /(?:[A-Za-z]:\\|\/)(?:Users|home)[\\/][^\s"']+/g;
 
 const [input, output, ...rest] = process.argv.slice(2);

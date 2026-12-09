@@ -548,7 +548,7 @@ describe("hat import", () => {
   it("previews with --dry-run and rejects an unknown agent", async () => {
     const preview = await hat(["import", "--dry-run"], { env: env() });
     expect(preview.code).toBe(0);
-    expect(preview.out).toContain("Found 3 sessions with 170 events (last 30 days).");
+    expect(preview.out).toContain("Found 3 sessions with 184 events (last 30 days).");
     expect(existsSync(join(hatHome, DATABASE_FILENAME))).toBe(false);
     const claudeOnly = await hat(["import", "--dry-run", "--agent", "claude-code"], { env: env() });
     expect(claudeOnly.out).toContain("Found 1 sessions with 152 events");
@@ -568,9 +568,9 @@ describe("hat import", () => {
     try {
       const first = await hat(["import"], { env: env() });
       expect(first.code).toBe(0);
-      expect(first.out).toContain("Imported 170 new events. Already imported: 0.");
+      expect(first.out).toContain("Imported 184 new events. Already imported: 0.");
       const again = await hat(["import"], { env: env() });
-      expect(again.out).toContain("Imported 0 new events. Already imported: 170.");
+      expect(again.out).toContain("Imported 0 new events. Already imported: 184.");
       expect(server.store.verify().ok).toBe(true);
       // The Codex subagent lands on its parent's run.
       const parent = server.store.events({ runId: "00000000-0000-4000-8154-000000000001" });

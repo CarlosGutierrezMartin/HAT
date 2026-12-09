@@ -95,6 +95,16 @@ describe("Claude Code transcript import (fixture 2.1.321)", () => {
     expect(drifted?.stats.unknown).toEqual({ "brand-new-record": 1 });
   });
 
+  it("maps compactions and ignores retried API errors (records seen in 2.1.335)", () => {
+    const records = readFileSync(join(DIR, "../2.1.335/system-records.jsonl"), "utf8");
+    const result = parseClaudeTranscript(`${session}${records}`, options);
+    expect(result?.stats.unknown).toEqual({});
+    const compacted = result?.drafts.filter((d) => d.type === "context.compacted") ?? [];
+    expect(compacted).toHaveLength(1);
+    expect(compacted[0]?.payload).toEqual({ trigger: "auto" });
+    expect(compacted[0]?.runId).toBe(result?.runId);
+  });
+
   it("returns null for a file without a session", () => {
     expect(parseClaudeTranscript("", options)).toBeNull();
     expect(parseClaudeTranscript('{"type":"summary"}\n', options)).toBeNull();

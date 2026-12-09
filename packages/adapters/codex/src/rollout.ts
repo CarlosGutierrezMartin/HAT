@@ -17,7 +17,7 @@ import {
  * records observed in Codex CLI 0.107 to 0.167, kept as anonymized fixtures in
  * `fixtures/codex/rollouts/`. Bump the version whenever the mapping changes.
  */
-export const CODEX_ROLLOUT_PARSER_VERSION = "1";
+export const CODEX_ROLLOUT_PARSER_VERSION = "2";
 
 /** Top-level record types HAT does not map. */
 const IGNORED_TYPES = new Set(["turn_context", "world_state"]);
@@ -72,6 +72,31 @@ const parseArgs = (value: unknown): unknown => {
     return value;
   }
 };
+
+/**
+ * Rollouts do not flag failed tool calls; the result text does. Observed in
+ * Codex 0.107 to 0.167: `exec_command` output starts a line with "Process
+ * exited with code N", `apply_patch` with "Exit code: N", the `exec` tool's
+ * array output with "Script failed", and older JSON outputs carry
+ * `metadata.exit_code`.
+ */
+const EXIT_LINE = /^(?:Process exited with code|Exit code:?)\s*(-?\d+)/m;
+export function codexToolFailed(output: unknown): boolean {
+  const text = typeof output === "string" ? output : textOf(output);
+  if (text === undefined) return false;
+  const exit = EXIT_LINE.exec(text);
+  if (exit) return exit[1] !== "0";
+  if (/^Script failed\b/.test(text)) return true;
+  if (text.trimStart().startsWith("{")) {
+    try {
+      const meta = (JSON.parse(text) as { metadata?: { exit_code?: unknown } }).metadata;
+      return typeof meta?.exit_code === "number" && meta.exit_code !== 0;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
 
 interface Pending {
   key: string;
@@ -172,11 +197,18 @@ export function parseCodexRollout(
           if (!id) break;
           const toolName = toolNames.get(id) ?? "unknown";
           const output = typeof p.output === "string" ? p.output : (textOf(p.output) ?? p.output);
+          const failed = codexToolFailed(p.output);
           pending.push({
             key: `result:${id}`,
             occurredAt: at,
             build: (ctx, runId) =>
-              draft(ctx, runId, "tool.completed", { toolUseId: id, toolName, output }),
+              failed
+                ? draft(ctx, runId, "tool.failed", {
+                    toolUseId: id,
+                    toolName,
+                    error: typeof output === "string" ? output : undefined,
+                  })
+                : draft(ctx, runId, "tool.completed", { toolUseId: id, toolName, output }),
           });
         } else if (item === "message" && s(p, "role") === "user") {
           // Older rollouts: a typed prompt is tagged `user.text`; injected context is not.
