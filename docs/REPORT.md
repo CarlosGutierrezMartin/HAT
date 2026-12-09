@@ -123,8 +123,9 @@ JetBrains Mono for data.
 **Accessibility:** WCAG 2.2 AA target, verified with axe on every view in
 both themes; cards move without dragging through a keyboard menu (2.5.7);
 polite `aria-live` announcements; visible focus; reduced motion; skip link.
-A manual screen-reader review is out of scope since ADR 0026; the automated
-checks stay.
+Screen-reader structure (landmarks, one H1, heading order, a name for every
+control and focus stop) is checked in CI on the accessibility tree, in both
+languages, plus a manual VoiceOver/NVDA pass before releases (ADR 0030).
 
 | Board (light, "Move to" menu open) | Board (dark, Spanish) |
 |---|---|

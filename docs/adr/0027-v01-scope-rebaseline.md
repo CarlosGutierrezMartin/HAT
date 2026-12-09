@@ -49,9 +49,8 @@ agent tree view, `/goal` state in the board, and the `dedupKey` corroboration
 events. Until then, hooks keep using Node by absolute, upgrade-stable path,
 and `hat doctor` reports when that path is gone.
 
-**Unchanged:** ADR 0026 (no manual screen-reader review) stays in force over
-brief v2 §16 until the maintainer decides otherwise; automated axe checks
-remain a release gate.
+**Accessibility:** the maintainer chose brief v2 §16 over ADR 0026; see
+[ADR 0030](0030-screen-reader-testing.md).
 
 ### Consequences
 

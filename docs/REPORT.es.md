@@ -123,9 +123,11 @@ Condensed para la señalética, Atkinson Hyperlegible Next para el texto
 **Accesibilidad:** objetivo WCAG 2.2 AA, verificado con axe en todas las vistas
 y ambos temas; las tarjetas se mueven sin arrastrar mediante un menú de
 teclado (2.5.7); anuncios `aria-live` corteses; foco visible; movimiento
-reducido; enlace para saltar al contenido. La revisión manual con lector de
-pantalla queda fuera de alcance desde el ADR 0026; las comprobaciones
-automáticas se mantienen.
+reducido; enlace para saltar al contenido. La estructura para lectores de
+pantalla (landmarks, un solo H1, orden de encabezados, nombre en cada control
+y parada de foco) se comprueba en CI sobre el árbol de accesibilidad en ambos
+idiomas, más una revisión manual con VoiceOver/NVDA antes de cada versión
+(ADR 0030).
 
 | Tablero (claro, menú "Mover a" abierto) | Tablero (oscuro, en español) |
 |---|---|
