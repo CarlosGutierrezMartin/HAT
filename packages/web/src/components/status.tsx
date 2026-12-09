@@ -1,6 +1,7 @@
 import type { BoardColumn } from "@hat/core/enums";
 import {
   Activity,
+  BookOpen,
   CircleCheck,
   CircleX,
   Eye,
@@ -17,6 +18,7 @@ import {
   Pause,
   Power,
   PowerOff,
+  Settings2,
   TriangleAlert,
   UserRound,
   Wrench,
@@ -60,6 +62,8 @@ const EVENT_ICONS: Record<string, { icon: LucideIcon; color?: string }> = {
   "subagent.stopped": { icon: GitBranch },
   "context.compacted": { icon: Minimize2 },
   "harness.snapshot": { icon: HardHat, color: "var(--brand)" },
+  "instructions.loaded": { icon: BookOpen, color: "var(--brand)" },
+  "config.changed": { icon: Settings2, color: "var(--brand)" },
   "usage.reported": { icon: Gauge },
 };
 

@@ -32,3 +32,4 @@ brief start as `proposed` and need maintainer approval.
 | [0024](0024-retention.md) | Explicit, logged retention that keeps the chain verifiable | Accepted |
 | [0025](0025-cli-interaction.md) | Guided CLI with @clack/prompts and a plain fallback | Accepted |
 | [0026](0026-accessibility-scope.md) | Accessibility scope: automated checks yes, manual screen-reader review no | Accepted |
+| [0028](0028-session-import.md) | Session import: a second capture channel with deterministic IDs, where hooks win | Accepted |

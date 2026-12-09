@@ -135,7 +135,7 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   return { command, positionals: rest, flags };
 }
 
-const VALUE_FLAGS = new Set(["agent", "scope", "mode", "port", "output", "report"]);
+const VALUE_FLAGS = new Set(["agent", "scope", "mode", "port", "output", "report", "since"]);
 
 export function flag(args: ParsedArgs, name: string): string | undefined {
   const value = args.flags[name];

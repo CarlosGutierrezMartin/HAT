@@ -39,6 +39,15 @@ function summary(event: HatEvent): string | null {
       return first(p.message) ?? null;
     case "session.started":
       return first(p.model, p.trigger) ?? null;
+    case "instructions.loaded":
+      return (
+        (p.files as { path: string }[] | undefined)
+          ?.map((f) => f.path)
+          .join(", ")
+          .slice(0, 300) ?? null
+      );
+    case "config.changed":
+      return [p.source, p.path].filter(Boolean).join(" · ") || null;
     default:
       return null;
   }

@@ -110,6 +110,35 @@ describe("HAT server", () => {
     expect(projects).toEqual([expect.objectContaining({ id: "p1", name: "widget" })]);
   });
 
+  it("lets live hooks win over imported sessions (ADR 0028)", async () => {
+    const post = (body: object) =>
+      json<{ accepted: number; duplicates: number; skipped: number }>("/api/ingest", {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+    const imported = (runId: string, n: number) =>
+      Array.from({ length: n }, () =>
+        draft("tool.started", { toolName: "Bash" }, { runId, capture: "transcript" }),
+      );
+    // run-live was seen by hooks: its import is dropped, so nothing is counted twice.
+    await post({ events: [draft("session.started", {}, { runId: "run-live", capture: "hook" })] });
+    expect(await post({ mode: "import", events: imported("run-live", 2) })).toMatchObject({
+      accepted: 0,
+      skipped: 2,
+    });
+    // run-old predates HAT: its import is accepted, and importing it again is a no-op.
+    const old = imported("run-old", 2);
+    expect(await post({ mode: "import", events: old })).toMatchObject({ accepted: 2, skipped: 0 });
+    expect(await post({ mode: "import", events: old })).toMatchObject({
+      accepted: 0,
+      duplicates: 2,
+    });
+    // Imported events do not count as live capture, and live ingest is never skipped.
+    expect(server.store.runHasLiveCapture("run-old")).toBe(false);
+    expect(await post({ events: imported("run-live", 1) })).toMatchObject({ accepted: 1 });
+    expect(server.store.verify().ok).toBe(true);
+  });
+
   it("serves the board and records human actions as user events", async () => {
     await api("/api/ingest", {
       method: "POST",

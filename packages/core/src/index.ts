@@ -8,5 +8,6 @@ export * from "./ingest.ts";
 export * from "./jcs.ts";
 export * from "./redact.ts";
 export * from "./schema.ts";
+export * from "./transcript.ts";
 export * from "./ulid.ts";
 export * from "./upcast.ts";

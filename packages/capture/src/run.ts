@@ -25,6 +25,8 @@ export const NORMALIZERS: Record<string, AgentNormalizer> = {
   codex: codexNormalizer,
 };
 
+const homeDir = (): string | undefined => process.env.HOME || process.env.USERPROFILE || undefined;
+
 export interface HookIo {
   env: NodeJS.ProcessEnv;
   stdin: string;
@@ -64,6 +66,8 @@ export function buildBatch(
     projectName: projectConfig?.name ?? project.name,
     ...(project.git ? { git: project.git } : {}),
     captureLevel,
+    projectRoot: project.root,
+    ...(homeDir() ? { homeDir: homeDir() as string } : {}),
     newId,
   };
   let drafts: HatEventDraft[] = normalizer.normalize(nativeEvent, payload, ctx);
@@ -94,7 +98,9 @@ export function buildBatch(
     });
     if (snapshot.blobs.length > 0) blobs = snapshot.blobs;
   }
-  drafts = drafts.map((d) => redact(applyCaptureLevel(d, captureLevel)).value);
+  drafts = drafts.map(
+    (d) => redact(applyCaptureLevel({ ...d, capture: "hook" }, captureLevel)).value,
+  );
   return blobs ? { events: drafts, blobs } : { events: drafts };
 }
 

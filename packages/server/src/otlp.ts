@@ -158,6 +158,7 @@ function usageDraft(
     ...(version ? { sourceVersion: version } : {}),
     projectId: ctx.projectFor(runId, repositoryUrl),
     runId,
+    capture: "otel",
     type: "usage.reported",
     payload: Object.fromEntries(Object.entries(payload).filter(([, v]) => v !== undefined)),
   } as HatEventDraft;

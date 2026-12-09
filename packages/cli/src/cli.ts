@@ -1,6 +1,7 @@
 import { runHook } from "@hat/capture";
 import { doctor } from "./commands/doctor.ts";
 import { fixtures } from "./commands/fixtures.ts";
+import { importSessions } from "./commands/import.ts";
 import { init, uninstall } from "./commands/install.ts";
 import { writeReport } from "./commands/report.ts";
 import { exportEvents, rebuild, start, status, stop, verify } from "./commands/server.ts";
@@ -11,6 +12,7 @@ import { type CliContext, createContext, type Io, parseArgs } from "./context.ts
 export const COMMANDS = [
   "setup",
   "init",
+  "import",
   "start",
   "stop",
   "service",
@@ -80,6 +82,8 @@ export async function run(
     }
     case "uninstall":
       return uninstall(ctx, args);
+    case "import":
+      return importSessions(ctx, args);
     case "start":
       return start(ctx, args);
     case "stop":

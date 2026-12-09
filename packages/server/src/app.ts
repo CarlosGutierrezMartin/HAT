@@ -49,6 +49,8 @@ export interface HatApp {
   ingest: (batch: unknown) => {
     accepted: number;
     duplicates: number;
+    /** Imported events dropped because hooks already captured their run. */
+    skipped: number;
     rejected: { index: number; error: string }[];
   };
 }
@@ -107,8 +109,20 @@ export function createApp(options: AppOptions): HatApp {
     if (batch.blobs?.length) store.putBlobs(batch.blobs);
     let accepted = 0;
     let duplicates = 0;
+    let skipped = 0;
     const rejected: { index: number; error: string }[] = [];
+    const live = new Map<string, boolean>();
+    const capturedLive = (draft: unknown): boolean => {
+      const runId = (draft as { runId?: unknown } | null)?.runId;
+      if (batch.mode !== "import" || typeof runId !== "string") return false;
+      if (!live.has(runId)) live.set(runId, store.runHasLiveCapture(runId));
+      return live.get(runId) === true;
+    };
     batch.events.forEach((draft, index) => {
+      if (capturedLive(draft)) {
+        skipped++;
+        return;
+      }
       try {
         if (append(draft).duplicate) duplicates++;
         else accepted++;
@@ -119,7 +133,7 @@ export function createApp(options: AppOptions): HatApp {
         });
       }
     });
-    return { accepted, duplicates, rejected };
+    return { accepted, duplicates, skipped, rejected };
   };
 
   const settingsPath = homePath(home, "config");
@@ -142,6 +156,7 @@ export function createApp(options: AppOptions): HatApp {
       schemaVersion: 1,
       occurredAt: now().toISOString(),
       source: "user",
+      capture: "user",
       projectId,
       ...ids,
       type,

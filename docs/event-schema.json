@@ -65,6 +65,16 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -201,6 +211,16 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -312,6 +332,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -437,6 +467,16 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -554,6 +594,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -678,6 +728,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -809,6 +869,16 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -931,6 +1001,16 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -1044,6 +1124,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -1168,6 +1258,16 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -1278,6 +1378,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -1396,6 +1506,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -1519,6 +1639,16 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -1633,6 +1763,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -1784,6 +1924,302 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
+        "raw": {},
+        "seq": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "receivedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "prevHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "type": {
+          "type": "string",
+          "const": "instructions.loaded"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "files": {
+              "maxItems": 500,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "maxLength": 1000
+                  },
+                  "memoryType": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "loadReason": {
+                    "type": "string",
+                    "maxLength": 500
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "files"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "schemaVersion",
+        "occurredAt",
+        "source",
+        "projectId",
+        "seq",
+        "receivedAt",
+        "prevHash",
+        "hash",
+        "type",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        "schemaVersion": {
+          "type": "number",
+          "const": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "codex",
+            "user",
+            "hat"
+          ]
+        },
+        "sourceVersion": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "git": {
+          "type": "object",
+          "properties": {
+            "branch": {
+              "type": "string"
+            },
+            "headSha": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "captureLevel": {
+          "type": "string",
+          "enum": [
+            "minimal",
+            "metadata",
+            "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
+        "raw": {},
+        "seq": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "receivedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "prevHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "type": {
+          "type": "string",
+          "const": "config.changed"
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "source": {
+              "type": "string",
+              "maxLength": 500
+            },
+            "path": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          "required": [
+            "source"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "schemaVersion",
+        "occurredAt",
+        "source",
+        "projectId",
+        "seq",
+        "receivedAt",
+        "prevHash",
+        "hash",
+        "type",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-7][0-9A-HJKMNP-TV-Z]{25}$"
+        },
+        "schemaVersion": {
+          "type": "number",
+          "const": 1
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "claude-code",
+            "codex",
+            "user",
+            "hat"
+          ]
+        },
+        "sourceVersion": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "taskId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "goalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "git": {
+          "type": "object",
+          "properties": {
+            "branch": {
+              "type": "string"
+            },
+            "headSha": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "captureLevel": {
+          "type": "string",
+          "enum": [
+            "minimal",
+            "metadata",
+            "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -1898,6 +2334,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -2016,6 +2462,16 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -2122,6 +2578,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -2237,6 +2703,16 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -2345,6 +2821,16 @@
             "full"
           ]
         },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
+          ]
+        },
         "raw": {},
         "seq": {
           "type": "integer",
@@ -2451,6 +2937,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -2575,6 +3071,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},
@@ -2704,6 +3210,16 @@
             "minimal",
             "metadata",
             "full"
+          ]
+        },
+        "capture": {
+          "type": "string",
+          "enum": [
+            "hook",
+            "transcript",
+            "otel",
+            "user",
+            "hat"
           ]
         },
         "raw": {},

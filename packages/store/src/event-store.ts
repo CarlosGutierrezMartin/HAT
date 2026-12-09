@@ -171,6 +171,25 @@ export class EventStore {
     });
   }
 
+  /**
+   * True when hooks captured part of this run. Importers skip such runs
+   * (ADR 0028): live capture wins, so a session is never counted twice.
+   */
+  runHasLiveCapture(runId: string): boolean {
+    return (
+      this.#db
+        .prepare(
+          `SELECT 1 FROM events
+           WHERE run_id = ?
+             AND type <> 'usage.reported'
+             AND json_extract(body, '$.source') IN ('claude-code', 'codex')
+             AND COALESCE(json_extract(body, '$.capture'), 'hook') = 'hook'
+           LIMIT 1`,
+        )
+        .get(runId) !== undefined
+    );
+  }
+
   /** Stored events in `seq` order, upcast to the current schema. */
   *iterate(): Generator<HatEvent> {
     for (const row of this.#db.prepare("SELECT body FROM events ORDER BY seq").iterate()) {

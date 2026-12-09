@@ -16,6 +16,7 @@
     "commands": {
       "setup": "Instalación guiada (recomendado)",
       "init": "Instala los hooks de HAT para los agentes detectados",
+      "import": "Importa las sesiones recientes de Claude Code y Codex desde sus ficheros locales",
       "start": "Arranca el servidor local y abre el dashboard",
       "stop": "Detener el servidor local",
       "service": "Arrancar el servidor al iniciar sesión (install|uninstall)",
@@ -202,6 +203,16 @@
       "notOnPath": "\"hat\" aún no está en tu PATH. Añade la carpeta bin global de npm ({{path}}/bin) al PATH, o abre un terminal nuevo.",
       "failed": "Ese paso ha fallado. Log completo: {{path}}",
       "eacces": "npm no pudo escribir en su carpeta global (EACCES). Usa un gestor de versiones de Node (nvm, fnm, Volta) o configura un prefijo de npm en tu carpeta personal, y vuelve a intentarlo."
+    },
+    "import": {
+      "found": "Encontradas {{sessions}} sesiones con {{events}} eventos ({{since}}).",
+      "days": "últimos {{count}} días",
+      "allTime": "todo el historial",
+      "done": "Importados {{accepted}} eventos nuevos. Ya importados: {{duplicates}}. Omitidos porque los capturaron los hooks: {{skipped}}.",
+      "rejected": "Se rechazaron {{count}} eventos; revisa ~/.hat/logs/server.log.",
+      "noServer": "No se pudo contactar ni arrancar el servidor de HAT. Ejecuta \"hat start\" y vuelve a intentarlo.",
+      "badAgent": "Agente desconocido \"{{agent}}\". Usa claude-code o codex.",
+      "drift": "Registros que esta versión de HAT no reconoce: {{kinds}}. Líneas mal formadas: {{malformed}}. Puede que el agente haya cambiado su formato de sesión; por favor, avísanos."
     }
   },
   "web": {
@@ -268,6 +279,8 @@
       "subagent_stopped": "Subagente terminado",
       "context_compacted": "Contexto compactado",
       "harness_snapshot": "Huella del harness",
+      "instructions_loaded": "Instrucciones cargadas",
+      "config_changed": "Configuración cambiada",
       "task_created": "Tarea creada",
       "task_updated": "Tarea renombrada",
       "task_accepted": "Tarea aceptada",
