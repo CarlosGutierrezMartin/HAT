@@ -1,9 +1,9 @@
 import type { ApiProject } from "@hat/core";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { FolderGit2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api.ts";
+import { Glyph } from "../components/Glyph.tsx";
 import { Onboarding } from "../components/Onboarding.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import { formatRelative } from "../format.ts";
@@ -29,10 +29,10 @@ export function Home() {
             <Link
               to="/projects/$projectId"
               params={{ projectId: p.id }}
-              className="block rounded-lg border border-line bg-surface p-[var(--card-pad)] text-text no-underline hover:border-[var(--brand)]"
+              className="block border border-line bg-surface p-[var(--card-pad)] text-text no-underline hover:border-[var(--brand)]"
             >
               <span className="flex items-center gap-2 text-lg font-bold">
-                <FolderGit2 aria-hidden size={18} />
+                <Glyph char="~/" className="text-brand" />
                 {p.name ?? p.id}
               </span>
               <span className="mt-1 block text-sm text-muted">

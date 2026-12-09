@@ -1,11 +1,11 @@
 import type { ApiRunDetail, HatEvent } from "@hat/core";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, Disclosure, DisclosurePanel, Heading } from "react-aria-components";
 import { useTranslation } from "react-i18next";
 import { api } from "../api.ts";
+import { DisclosureGlyph, Glyph } from "../components/Glyph.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import { AgentName, EventIcon, EventLabel } from "../components/status.tsx";
 import { formatDateTime, formatDuration, formatNumber, formatTime, formatUsd } from "../format.ts";
@@ -64,7 +64,7 @@ function groupByTurn(events: HatEvent[]): HatEvent[][] {
 
 function Stat({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="rounded-md border border-line bg-surface px-3 py-2">
+    <div className="border-l border-line px-3 py-1">
       <dt className="text-xs text-muted">{label}</dt>
       <dd className="mono text-lg">{children}</dd>
     </div>
@@ -78,7 +78,7 @@ function EventRow({ event, previousAt }: { event: HatEvent; previousAt: string |
   const delta = previousAt ? Date.parse(event.occurredAt) - Date.parse(previousAt) : null;
   return (
     <li
-      className="grid grid-cols-[auto_1fr] gap-x-3 border-l-4 py-1.5 pl-3"
+      className="grid grid-cols-[auto_1fr] gap-x-3 border-l-2 py-1.5 pl-3"
       style={{ borderColor: failed ? "var(--st-dropped)" : "var(--line)" }}
     >
       <span className="mono pt-0.5 text-xs text-muted">
@@ -104,16 +104,12 @@ function EventRow({ event, previousAt }: { event: HatEvent; previousAt: string |
               slot="trigger"
               className="group inline-flex items-center gap-1 rounded text-xs text-muted outline-none hover:text-text"
             >
-              <ChevronRight
-                aria-hidden
-                size={14}
-                className="transition-transform group-aria-expanded:rotate-90"
-              />
+              <DisclosureGlyph />
               {t("web.run.details")}
             </Button>
           </Heading>
           <DisclosurePanel>
-            <pre className="mono mt-1 max-h-80 overflow-auto rounded bg-surface-2 p-3 text-xs">
+            <pre className="mono mt-1 max-h-80 overflow-auto border border-line bg-surface-2 p-3 text-xs">
               {JSON.stringify(event.payload, null, 2)}
             </pre>
             <Disclosure className="mt-1">
@@ -122,16 +118,12 @@ function EventRow({ event, previousAt }: { event: HatEvent; previousAt: string |
                   slot="trigger"
                   className="group inline-flex items-center gap-1 rounded text-xs text-muted outline-none hover:text-text"
                 >
-                  <ChevronRight
-                    aria-hidden
-                    size={14}
-                    className="transition-transform group-aria-expanded:rotate-90"
-                  />
+                  <DisclosureGlyph />
                   {t("web.run.raw")}
                 </Button>
               </Heading>
               <DisclosurePanel>
-                <pre className="mono mt-1 max-h-96 overflow-auto rounded bg-surface-2 p-3 text-xs">
+                <pre className="mono mt-1 max-h-96 overflow-auto border border-line bg-surface-2 p-3 text-xs">
                   {JSON.stringify(event, null, 2)}
                 </pre>
               </DisclosurePanel>
@@ -171,7 +163,7 @@ export function RunTimeline() {
           params={{ projectId: run.projectId }}
           className="inline-flex items-center gap-1 text-sm text-muted"
         >
-          <ArrowLeft aria-hidden size={14} />
+          <Glyph char="←" />
           {t("web.run.back")}
         </Link>
         <h1 className="mt-1 text-3xl font-bold">{task?.title ?? t("web.board.untitled")}</h1>
@@ -181,7 +173,7 @@ export function RunTimeline() {
       </div>
 
       <section aria-labelledby="summary-title">
-        <h2 id="summary-title" className="signage mb-2 text-lg">
+        <h2 id="summary-title" className="signage rule-heading mb-2 text-base">
           {t("web.run.summary")}
         </h2>
         <dl className="grid grid-cols-2 gap-[var(--gap)] sm:grid-cols-3 lg:grid-cols-6">
@@ -222,11 +214,8 @@ export function RunTimeline() {
         </dl>
       </section>
 
-      <section
-        aria-labelledby="tokens-title"
-        className="rounded-lg border border-line bg-surface p-[var(--card-pad)]"
-      >
-        <h2 id="tokens-title" className="signage text-lg">
+      <section aria-labelledby="tokens-title">
+        <h2 id="tokens-title" className="signage rule-heading text-base">
           {t("web.run.tokens")}
         </h2>
         {u.reports === 0 ? (
@@ -262,7 +251,7 @@ export function RunTimeline() {
       </section>
 
       <section aria-labelledby="timeline-title">
-        <h2 id="timeline-title" className="signage mb-2 text-lg">
+        <h2 id="timeline-title" className="signage rule-heading mb-2 text-base">
           {t("web.run.timeline")}
         </h2>
         <div className="space-y-4">
@@ -276,9 +265,12 @@ export function RunTimeline() {
               <section
                 key={group[0]?.id}
                 aria-label={heading}
-                className="rounded-lg border border-line bg-surface p-[var(--card-pad)]"
+                className="border-l border-line pl-3"
               >
-                <h3 className="signage mb-1 text-sm text-muted">{heading}</h3>
+                <h3 className="mb-1 text-sm font-bold text-muted">
+                  <Glyph char="## " />
+                  {heading}
+                </h3>
                 <ol>
                   {group.map((event) => {
                     const row = <EventRow key={event.id} event={event} previousAt={previousAt} />;

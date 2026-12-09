@@ -1,12 +1,11 @@
 import { Link, Outlet, useParams } from "@tanstack/react-router";
-import { LayoutGrid, Radio, Settings as SettingsIcon, SquareActivity, WifiOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { type LiveState, useLiveUpdates } from "../api.ts";
+import { Glyph } from "./Glyph.tsx";
 import { Logo } from "./Logo.tsx";
 
 function LiveIndicator({ state }: { state: LiveState }) {
   const { t } = useTranslation();
-  const Icon = state === "offline" ? WifiOff : Radio;
   const color =
     state === "live"
       ? "var(--st-done)"
@@ -21,14 +20,14 @@ function LiveIndicator({ state }: { state: LiveState }) {
         : t("web.app.connecting");
   return (
     <span className="inline-flex items-center gap-1.5 text-sm" style={{ color }}>
-      <Icon aria-hidden size={16} />
+      <Glyph char={state === "live" ? "●" : state === "offline" ? "✕" : "○"} />
       {label}
     </span>
   );
 }
 
 const navLink =
-  "inline-flex items-center gap-1.5 rounded px-2.5 py-1.5 text-muted hover:text-text hover:bg-surface-2 data-[status=active]:text-text data-[status=active]:bg-surface-2";
+  "px-2 py-0.5 text-muted no-underline hover:text-text data-[status=active]:bg-brand data-[status=active]:font-bold data-[status=active]:text-bg";
 
 export function Layout() {
   const { t } = useTranslation();
@@ -42,16 +41,14 @@ export function Layout() {
       >
         {t("web.nav.skip")}
       </a>
-      <header className="sticky top-0 z-10 border-b border-line bg-surface/95 backdrop-blur">
-        <div aria-hidden="true" className="brand-stripe" />
-        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-4 px-4 py-2.5">
-          <Link to="/" className="flex items-center gap-2 text-text no-underline">
+      <header className="sticky top-0 z-10 border-b border-line bg-bg">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-2">
+          <Link to="/" className="flex items-center gap-3 text-text no-underline">
             <Logo />
-            <span className="signage text-xl">{t("app.name")}</span>
+            <span className="text-xl font-bold tracking-tight">{t("app.name")}</span>
           </Link>
-          <nav aria-label={t("web.nav.primary")} className="flex items-center gap-1">
+          <nav aria-label={t("web.nav.primary")} className="flex items-center gap-3">
             <Link to="/" className={navLink} activeOptions={{ exact: true }}>
-              <SquareActivity aria-hidden size={16} />
               {t("web.nav.projects")}
             </Link>
             {params.projectId && (
@@ -60,12 +57,10 @@ export function Layout() {
                 params={{ projectId: params.projectId }}
                 className={navLink}
               >
-                <LayoutGrid aria-hidden size={16} />
                 {t("web.nav.board")}
               </Link>
             )}
             <Link to="/settings" className={navLink}>
-              <SettingsIcon aria-hidden size={16} />
               {t("web.nav.settings")}
             </Link>
           </nav>
