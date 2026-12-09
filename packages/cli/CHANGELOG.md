@@ -15,6 +15,8 @@
 
 ### Patch Changes
 
+- Screen-reader support is tested again (ADR 0030, replacing ADR 0026): CI checks the accessibility tree of every view in English and Spanish (landmarks, one H1, heading order, named controls and focus stops), and a manual VoiceOver/NVDA pass is part of each release.
+
 - Hooks call the `node` on your PATH when it is the same binary as the one running HAT, so a Homebrew or version-manager upgrade no longer breaks capture. `hat doctor` reports when Claude Code's managed settings set `allowManagedHooksOnly`, which silently blocks HAT's hooks.
 
 - New hard-hat logo and palette across the dashboard (header, favicon, brand stripe) and the terminal (pixel-art hat in truecolor, 256 colours, monochrome or ASCII).

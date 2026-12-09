@@ -39,7 +39,7 @@ is v0.2 or later.
 | 1.2 | Capture the 4 missing Claude Code events (`PermissionRequest`, `Notification`, `StopFailure`, `PostCompact`) and real Codex events with 1.1 | Their mapping comes from the docs, not from captures (brief §0.5) | S (needs the maintainer's machine) | P0 |
 | 1.3 | **Server lifecycle**: `hat start --background` (detached, PID in `server.json`) and `hat stop`; optional `hat service install` for launchd, systemd user units and Windows Task Scheduler | Today, if the user forgets `hat start`, events wait in the spool and the board looks stale. That is the most likely first-week complaint | M | P0 (background), P1 (service) **ADR** |
 | 1.4 | **Release pipeline**: Changesets release workflow, npm publish from GitHub Actions with provenance, claim the `@hat-tool` scope, SBOM in the release | ADR 0012 and ADR 0019; nothing is published yet | M | P0 |
-| 1.5 | ~~Screen-reader pass~~: dropped, see [ADR 0026](adr/0026-accessibility-scope.md) | | | |
+| 1.5 | Screen-reader support: accessibility-tree checks in CI (done) and a manual VoiceOver/NVDA pass before each release, see [ADR 0030](adr/0030-screen-reader-testing.md) | Brief v2 §16 | S | P0 |
 | 1.6 | Dogfooding week with a loss check: `hat doctor` compares hook invocations (counter in `~/.hat/logs/hook.log`) with ingested events | M6 acceptance: "no lost events". Today loss would be invisible | S | P0 |
 | 1.7 | Waiting-time metric counts an open wait up to now, not only closed ones (done) | A run currently in *Needs you* shows 0 s waiting | XS | P1 |
 

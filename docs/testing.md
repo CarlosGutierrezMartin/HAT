@@ -32,7 +32,8 @@ match. The Spanish version is the reference for the current tester.
 | T9 | `hat stop`, use an agent 2 min, `hat start --background` | Pending events ingested; nothing lost |
 | T10 | `hat verify`; `hat export --output e.jsonl`; `node "$(npm root -g)/@hat-tool/cli/dist/verify-export.mjs" e.jsonl` | Chain intact in both |
 | T11 | Fixture capture ([contributing-fixtures.md](contributing-fixtures.md)) | Anonymized payloads for the missing events |
-| T12 | Copy `~/.claude/settings.json`, `hat service uninstall`, `hat uninstall`, `diff` with the copy, `hat setup` again | No differences; reinstall works |
+| T12 | Screen-reader pass ([a11y/screen-reader-script.md](a11y/screen-reader-script.md)) with VoiceOver + Safari or NVDA + Firefox | Filled result table |
+| T13 | Copy `~/.claude/settings.json`, `hat service uninstall`, `hat uninstall`, `diff` with the copy, `hat setup` again | No differences; reinstall works |
 
 During the dogfooding week, run `hat doctor` once a day and send
 `hat doctor --report` whenever it shows `!` or `✗`.
