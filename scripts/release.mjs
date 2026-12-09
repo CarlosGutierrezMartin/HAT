@@ -4,6 +4,12 @@
 //   node scripts/release.mjs --check     pack and check the tarball contents only
 //   node scripts/release.mjs --dry-run   also build the SBOM and run `npm publish --dry-run`
 //   node scripts/release.mjs             publish to npm, then create the GitHub release
+//   node scripts/release.mjs --npm-only  publish to npm only (first publish from a
+//                                        maintainer's machine, with npm's 2FA prompt)
+//
+// When the version is already on npm but its GitHub release is missing (for
+// example after a first publish with --npm-only), the workflow run creates
+// the GitHub release without publishing again.
 //
 // Publishing is skipped when the version is already on npm, so the release
 // workflow can run on every push to main. Authentication comes from npm
@@ -21,7 +27,9 @@ const mode = process.argv.includes("--check")
   ? "check"
   : process.argv.includes("--dry-run")
     ? "dry-run"
-    : "publish";
+    : process.argv.includes("--npm-only")
+      ? "npm-only"
+      : "publish";
 const win = process.platform === "win32";
 
 const run = (cmd, args, options = {}) =>
@@ -135,8 +143,19 @@ function publishedVersion(name, version) {
   }
 }
 
+function githubReleaseExists(tag) {
+  try {
+    run("gh", ["release", "view", tag, "--json", "tagName"]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const { name, version } = JSON.parse(readFileSync(join(cliDir, "package.json"), "utf8"));
-if (mode === "publish" && publishedVersion(name, version)) {
+const tag = `v${version}`;
+const onNpm = (mode === "publish" || mode === "npm-only") && publishedVersion(name, version);
+if (onNpm && (mode === "npm-only" || githubReleaseExists(tag))) {
   console.log(`${name}@${version} is already on npm; nothing to publish.`);
   process.exit(0);
 }
@@ -163,8 +182,16 @@ if (mode === "dry-run") {
   process.exit(0);
 }
 
-run("npm", publishArgs, { stdio: "inherit" });
-const tag = `v${version}`;
+if (onNpm) {
+  console.log(`${name}@${version} is already on npm; creating the missing GitHub release.`);
+} else {
+  // stdio inherit: on a maintainer's machine npm can ask for the 2FA code.
+  execFileSync("npm", publishArgs, { stdio: "inherit", shell: win });
+}
+if (mode === "npm-only") {
+  console.log(`Published ${name}@${version} to npm. The release workflow adds the GitHub release.`);
+  process.exit(0);
+}
 const notes = join(outDir, "notes.md");
 writeFileSync(notes, `${changelogSection(version)}\n`);
 run(
@@ -185,4 +212,4 @@ run(
   ],
   { stdio: "inherit" },
 );
-console.log(`Published ${name}@${version} and created the GitHub release ${tag}.`);
+console.log(`${name}@${version} is on npm and the GitHub release ${tag} exists.`);
