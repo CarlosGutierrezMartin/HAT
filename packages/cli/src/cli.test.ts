@@ -143,6 +143,18 @@ describe("hat init / uninstall (settings mode)", () => {
     expect(doctor.code).toBe(1);
     expect(doctor.err).toContain("no longer exists");
   });
+
+  it("doctor reports managed settings that only allow managed hooks", async () => {
+    mkdirSync(join(userHome, ".claude"), { recursive: true });
+    await hat(["init", "--agent", "claude-code"]);
+    const managedSettingsPath = join(root, "managed-settings.json");
+    const doctor = () => hat(["doctor"], { overrides: { managedSettingsPath } });
+    expect((await doctor()).err).not.toContain("allowManagedHooksOnly");
+    writeFileSync(managedSettingsPath, JSON.stringify({ allowManagedHooksOnly: true }));
+    const blocked = await doctor();
+    expect(blocked.code).toBe(1);
+    expect(blocked.err).toContain("allowManagedHooksOnly");
+  });
 });
 
 describe("hat init / uninstall (Claude Code plugin mode)", () => {

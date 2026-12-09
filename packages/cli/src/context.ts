@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
+import { existsSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { resolveHatHome } from "@hat/core/home";
 import { detectLocale, type Locale, translate } from "@hat/i18n";
@@ -36,6 +37,8 @@ export interface CliContext {
   run: (argv: string[], cwd: string) => CommandResult;
   /** Guided-UI factory (ADR 0025); tests inject a scripted one. */
   prompter?: (args: ParsedArgs) => Promise<Prompter>;
+  /** Claude Code managed settings file; tests point it at a temp file. */
+  managedSettingsPath?: string;
   /** Asks a question on a TTY; returns the default when not interactive. */
   ask: (question: string, choices: string[], fallback: string) => Promise<string>;
 }
@@ -44,6 +47,37 @@ export function defaultDistDir(): string {
   // In the bundle this file is dist/bin.js; in tests it is src/context.ts.
   const here = dirname(fileURLToPath(import.meta.url));
   return here.endsWith("src") ? join(here, "..", "dist") : here;
+}
+
+/**
+ * The Node binary that hook commands should call. `process.execPath` is often
+ * a versioned path (Homebrew's Cellar, a version manager's install dir) that
+ * disappears on the next upgrade and silently stops capture. When a `node` on
+ * PATH resolves to the very same binary, its path is the stable one, so use it.
+ */
+export function stableNodePath(
+  execPath: string,
+  pathEnv: string | undefined,
+  platform: NodeJS.Platform = process.platform,
+): string {
+  const real = (p: string) => {
+    try {
+      return realpathSync(p);
+    } catch {
+      return undefined;
+    }
+  };
+  const target = real(execPath);
+  if (!target || !pathEnv) return execPath;
+  const names = platform === "win32" ? ["node.exe"] : ["node"];
+  for (const dir of pathEnv.split(delimiter)) {
+    if (!dir) continue;
+    for (const name of names) {
+      const candidate = join(dir, name);
+      if (existsSync(candidate) && real(candidate) === target) return candidate;
+    }
+  }
+  return execPath;
 }
 
 export function createContext(
@@ -62,7 +96,7 @@ export function createContext(
     locale,
     version: pkg.version,
     distDir: defaultDistDir(),
-    nodePath: process.execPath,
+    nodePath: stableNodePath(process.execPath, env.PATH),
     platform: process.platform,
     isTTY: Boolean(process.stdin.isTTY && process.stdout.isTTY),
     t: (key, params = {}) =>

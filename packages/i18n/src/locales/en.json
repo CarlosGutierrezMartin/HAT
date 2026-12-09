@@ -91,6 +91,7 @@
       "launcherOk": "Hook launcher is up to date.",
       "hooksMissing": "{{agent}}: HAT hooks not found in {{path}}. Run \"hat init\" again.",
       "nodeMoved": "{{agent}}: the Node.js path used by the hooks no longer exists ({{path}}). Run \"hat init\" again.",
+      "managedHooksOnly": "Claude Code: managed settings at {{path}} set allowManagedHooksOnly, so HAT's hooks never run. Ask your administrator to add HAT as a managed hook, or use \"hat import\" to read past sessions.",
       "hooksOk": "{{agent}}: {{count}} hooks installed.",
       "codexTrust": "Codex: make sure the HAT hooks are trusted in Codex, or they will not run.",
       "serverOk": "Server reachable ({{events}} events).",
