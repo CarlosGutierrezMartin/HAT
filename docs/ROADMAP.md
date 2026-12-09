@@ -5,6 +5,29 @@ Windows (see [REPORT.md](REPORT.md)). This document orders the remaining work
 and proposes improvements. Items marked **ADR** change the design and need an
 accepted ADR before implementation (AGENTS.md, rule 2).
 
+## Update 2026-12-09: brief v2 and the 0.1.0 preview
+
+Brief v2 widened v0.1. [ADR 0027](adr/0027-v01-scope-rebaseline.md) sets what
+ships in 0.1.0 and what moves to 0.2. Done since the last update:
+
+- **Session import** (`hat import`) for Claude Code and Codex, idempotent, with
+  versioned parsers and real anonymized fixtures ([ADR 0028](adr/0028-session-import.md)).
+- **Effective harness**: `instructions.loaded` and `config.changed` from the
+  Claude Code hooks and transcripts.
+- **Recurring failures** tied to harness snapshots (item 2.1 below, for
+  `tool.failed`; [ADR 0029](adr/0029-recurring-failures.md)).
+- Hooks call an upgrade-stable Node path; `hat doctor` flags a missing Node
+  binary and Claude Code's `allowManagedHooksOnly`.
+
+Known gap: Codex hooks give `PostToolUse.tool_response` untyped, so live Codex
+capture records no `tool.failed` yet; imported rollouts do (from the result
+text). Capturing real Codex hook payloads (item 1.2) unblocks mapping it.
+
+Next, for 0.2 (brief v2 §5): single binary after spike S2 and an install
+script; `hat init` offering an import behind a consent screen; `hat import
+--watch`; agent tree and `/goal` state; harness versions view with
+before/after metrics; signed checkpoints.
+
 Priorities: **P0** blocks the 0.1.0 release, **P1** belongs in 0.1.x, **P2**
 is v0.2 or later.
 
@@ -24,7 +47,7 @@ is v0.2 or later.
 
 | # | Item | Why | Size | Prio |
 |---|---|---|---|---|
-| 2.1 | **Recurring failures, deterministic**: group `tool.failed` and `turn.failed` by a normalized error signature (tool, exit code, message with paths, numbers and IDs masked) and show *Top recurring failures* per project | Answers "which failures repeat?" (brief §1) with zero tokens, and is the input v0.2 needs for before/after comparisons | M | P1 |
+| 2.1 | **Recurring failures, deterministic** (done for `tool.failed`, ADR 0029): group `tool.failed` and `turn.failed` by a normalized error signature (tool, exit code, message with paths, numbers and IDs masked) and show *Top recurring failures* per project | Answers "which failures repeat?" (brief §1) with zero tokens, and is the input v0.2 needs for before/after comparisons | M | P1 |
 | 2.2 | **Signed chain checkpoints**: after each N events, sign the head hash with a local Ed25519 key (`node:crypto`); `hat verify` checks signatures; `hat export` includes them | A plain hash chain detects edits in the middle but not a full rewrite of the file. Signed checkpoints, or copying the head hash somewhere else (for example a Git note), make a rewrite detectable | M | P1 **ADR** |
 | 2.3 | Standalone verifier: a dependency-free `verify-export.mjs` shipped with each release | Brief §10 says exports must be verifiable *outside* HAT | S | P1 |
 | 2.4 | Retention: `hat prune --before <date>` that writes a `retention.applied` event and re-anchors the chain | The brief allows deletion only through an explicit, logged policy; there is none yet | M | P2 **ADR** + schema bump |

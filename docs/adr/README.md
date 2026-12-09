@@ -32,4 +32,6 @@ brief start as `proposed` and need maintainer approval.
 | [0024](0024-retention.md) | Explicit, logged retention that keeps the chain verifiable | Accepted |
 | [0025](0025-cli-interaction.md) | Guided CLI with @clack/prompts and a plain fallback | Accepted |
 | [0026](0026-accessibility-scope.md) | Accessibility scope: automated checks yes, manual screen-reader review no | Accepted |
+| [0027](0027-v01-scope-rebaseline.md) | Release 0.1.0 from what is built; move brief v2's distribution changes to 0.2 | Accepted |
 | [0028](0028-session-import.md) | Session import: a second capture channel with deterministic IDs, where hooks win | Accepted |
+| [0029](0029-recurring-failures.md) | Recurring failures: deterministic signatures related to harness snapshots | Accepted |

@@ -1,19 +1,22 @@
 # HAT: Harness Engineering & Agentic Organization Tool
 
 > Documento de definición del proyecto. Es la fuente de verdad inicial para construir HAT desde cero con un agente de código (Claude Code). Describe la visión completa, pero el alcance a implementar ahora es **v0.1**.
+>
+> Versión del documento: 2 (9 de diciembre de 2026). Revisada contra la documentación vigente de Claude Code, Codex, MCP, OpenTelemetry y Node.js.
 
 ---
 
 ## 0. Instrucciones para el agente que construye HAT
 
 1. Lee este documento completo antes de escribir código.
-2. **Alcance actual: v0.1.** Las secciones de v0.2 y v0.3 existen para que el diseño de hoy no bloquee el de mañana. No las implementes salvo petición explícita.
-3. Empieza por el hito M0 y los spikes de investigación (§17). No pases de hito sin cumplir sus criterios de aceptación.
+2. **Alcance actual: v0.1.** Las secciones de versiones posteriores existen para que el diseño de hoy no bloquee el de mañana. No las implementes salvo petición explícita.
+3. Empieza por el hito M0 y los spikes de investigación (§19). No pases de hito sin cumplir sus criterios de aceptación.
 4. Registra cada decisión relevante como ADR en `docs/adr/` (formato MADR). Si necesitas contradecir una decisión de este documento, redacta un ADR con la propuesta y **pregunta antes de aplicarlo**.
-5. Los formatos de hooks de Claude Code y Codex cambian con frecuencia. Verifica siempre contra la documentación oficial (§23) y trabaja con payloads reales capturados como fixtures. No inventes campos.
+5. Claude Code y Codex publican versiones casi cada semana y cambian hooks, telemetría y formatos de sesión. Verifica siempre contra la documentación oficial (§25) y trabaja con payloads reales capturados como fixtures. No inventes campos. Si un dato de este documento no coincide con la documentación vigente, manda la documentación y anótalo en un ADR.
 6. Idioma: código, comentarios, commits, README, ADRs y documentación del repo en **inglés** (proyecto open source). La interfaz de usuario en **inglés y español**.
 7. Crea en la raíz un `CLAUDE.md` y un `AGENTS.md` con las convenciones del repo. HAT se construirá con agentes y debe ser legible para ellos.
 8. Ante ambigüedad, pregunta. Ante dos opciones válidas, elige la más simple y reversible.
+9. Usa HAT para construir HAT en cuanto la importación funcione (M2). Tus propias sesiones son el primer conjunto de datos real.
 
 ---
 
@@ -21,188 +24,275 @@
 
 **En una frase:** HAT es un observador local y open source para agentes de código que convierte su actividad en un tablero kanban auditable y responde a una pregunta: *¿mi harness está mejorando?*
 
-**Problema.** Hoy existen dos familias de herramientas:
+**Problema.** Cuando un agente falla, la pregunta útil en harness engineering es qué capacidad le falta al entorno y cómo hacerla legible y aplicable para el agente. Hoy nadie conecta de forma sistemática tres cosas:
 
-- Tableros que orquestan agentes (lanzan tareas, gestionan worktrees, revisan diffs).
-- Plataformas de observabilidad de LLMs que trabajan a nivel de llamada al modelo o traza.
+1. La **unidad de trabajo** (objetivo, tarea, intento) con su árbol de agentes: sesión principal, subagentes y workflows.
+2. El **harness** vigente en cada intento: instrucciones, skills, hooks, workflows guardados, configuración, modelo y nivel de esfuerzo.
+3. El **resultado verificable**: qué falló, por qué, cuánto costó y si un cambio de harness lo corrigió.
 
-Falta la capa intermedia: la **unidad de trabajo** (tarea, intento, objetivo) conectada con el **harness** (instrucciones, skills, hooks, configuración, modelo). En harness engineering, cuando un agente falla, la pregunta útil es qué capacidad le falta al entorno y cómo hacerla legible y aplicable para el agente. Ninguna herramienta muestra de forma sistemática qué fallos se repiten ni si los cambios en el harness los corrigen.
-
-**Qué es HAT en v0.1:** un observador pasivo. Captura eventos de Claude Code y Codex mediante hooks, los guarda en un log local auditable y los muestra en un dashboard en localhost.
+**Qué es HAT en v0.1:** un observador pasivo. Importa el historial de sesiones de Claude Code y Codex, captura eventos en vivo mediante hooks, los guarda en un log local auditable y los muestra en un dashboard en localhost.
 
 **Qué NO es HAT en v0.1:** no lanza agentes, no orquesta, no llama a ningún LLM y no envía datos fuera de la máquina.
 
+**Hacia dónde va:** de observar a **aconsejar**. En versiones posteriores HAT recomendará el mecanismo mínimo suficiente para cada tarea (sesión única, subagentes, workflow de un tamaño concreto) con datos del historial del propio usuario, y medirá si los cambios de harness mejoran los resultados.
+
 ---
 
-## 2. Principios de producto
+## 2. Panorama y diferenciación
 
-1. **Observador primero.** Los agentes se ejecutan donde ya lo hacen. HAT escucha y muestra. La orquestación, si llega, será una capa opcional.
+El terreno se ha movido rápido. HAT debe posicionarse frente a lo que ya existe:
+
+| Herramienta | Qué hace bien | Qué le falta respecto a HAT |
+|---|---|---|
+| Agent view de Claude Code (`claude agents`) | Despachar y supervisar sesiones en segundo plano, integrado | Solo Claude Code; sin historial analítico, harness ni auditoría |
+| `/workflows` de Claude Code | Progreso de un workflow en curso, tokens por agente | Vista de una ejecución; no compara entre ejecuciones ni versiones de harness |
+| `/insights` de Claude Code | Informe de fricciones y sugerencias generado por LLM a partir de sesiones locales | Puntual, gasta tokens, solo Claude Code, no verifica si las sugerencias funcionaron |
+| agentsview (open source) | Analítica local de sesiones de más de 20 agentes leyendo sus ficheros, coste, búsqueda | Sin tablero de trabajo, sin harness, sin auditoría, sin recomendaciones |
+| Vibe Kanban | Tablero para orquestar agentes con worktrees | En proceso de cierre como producto; pasa a mantenimiento comunitario |
+
+**Diferenciación de HAT** (todo lo demás es secundario):
+
+1. **Bucle de harness completo:** capturar, atribuir a una versión de harness, detectar fallos y discrepancias, recomendar un cambio y verificar si mejoró.
+2. **Multiagente real:** Claude Code y Codex en el mismo modelo de datos, con `/goal` de ambos como objetivos de primera clase.
+3. **Auditable:** log append-only verificable, apto para equipos y empresas.
+4. **Determinista y barato:** los hechos y métricas no gastan tokens; la interpretación con IA es opcional, medida y etiquetada.
+
+HAT no compite en número de agentes soportados ni en orquestación.
+
+---
+
+## 3. Principios de producto
+
+1. **Observador primero.** Los agentes se ejecutan donde ya lo hacen. HAT escucha, mide y, más adelante, aconseja. Nunca lanza trabajo por su cuenta.
 2. **Tres capas de información:**
-   - **Hechos:** eventos capturados por hooks. Inmutables. Cero tokens.
+   - **Hechos:** eventos capturados. Inmutables. Cero tokens.
    - **Métricas:** cálculos deterministas sobre los hechos. Cero tokens.
-   - **Interpretación:** autoinformes del agente o análisis con IA (v0.3+). Siempre etiquetada como tal y enlazada a los hechos en que se apoya.
-3. **Local-first y privado.** Todo vive en la máquina del usuario. Nada sale sin acción explícita.
-4. **Nunca estorbar al agente.** Un hook de HAT jamás bloquea, ralentiza de forma perceptible ni rompe una sesión. Si algo falla, falla en silencio hacia HAT, nunca hacia el agente.
-5. **Gasto de tokens mínimo y visible.** v0.1 no gasta tokens. Cuando haya interpretación (v0.3), su coste se mide y se muestra como *overhead del observador*.
-6. **Auditable por diseño.** Log append-only con cadena de hashes. El tablero es una proyección del log.
-7. **Enums antes que texto libre.** Estados, causas y categorías son valores cerrados: se traducen gratis, se comparan entre usuarios y abaratan cualquier uso futuro de LLM.
-8. **Accesible, claro y profesional.** Potente sin ser lioso. Divulgación progresiva: el novato ve resúmenes; el profesional baja hasta el evento crudo.
-9. **Evolución sin roturas.** Esquema versionado, proyecciones reconstruibles desde el log y adaptadores desacoplados por agente.
+   - **Interpretación:** autoinformes del agente, recomendaciones o análisis con IA. Siempre etiquetada como tal y enlazada a los hechos en que se apoya.
+3. **Captura multicanal con reconciliación.** Cada agente expone varias fuentes (hooks, ficheros de sesión, telemetría OTel). HAT las combina y deduplica; ninguna fuente única es imprescindible.
+4. **Local-first y privado.** Todo vive en la máquina del usuario. Nada sale sin acción explícita.
+5. **Nunca estorbar al agente.** Los hooks de HAT son asíncronos, no bloquean ni deciden, y nunca muestran errores al usuario dentro del agente.
+6. **Gasto de tokens mínimo y visible.** v0.1 no gasta tokens. Cuando haya interpretación, su coste se mide y se muestra como *overhead del observador*.
+7. **Dimensionar a la baja.** Cuando HAT recomiende, prefiere el mecanismo más pequeño que resuelve la tarea. Recomendar "esto no necesita un workflow" es tan valioso como recomendar uno.
+8. **Auditable por diseño.** Log append-only con cadena de hashes y checkpoints firmados. El tablero es una proyección del log.
+9. **Enums antes que texto libre.** Estados, causas y categorías son valores cerrados: se traducen gratis, se comparan y abaratan cualquier uso futuro de LLM.
+10. **Rigor antes que gráficos bonitos.** Ninguna comparativa se muestra sin tamaño de muestra suficiente ni sin indicar sus factores de confusión. Ninguna estimación se muestra como dato medido.
+11. **Accesible, claro y profesional.** Potente sin ser lioso. Divulgación progresiva: el novato ve resúmenes; el profesional baja hasta el evento crudo.
+12. **Evolución sin roturas.** Esquema versionado, proyecciones reconstruibles desde el log y adaptadores desacoplados por agente.
 
 ---
 
-## 3. Usuarios
+## 4. Usuarios
 
 | Perfil | Necesidad | Cómo le sirve HAT |
 |---|---|---|
-| **Primerizo** | Entender qué hace su agente y por qué se atasca | Tablero claro, estados legibles, estados vacíos que enseñan, onboarding guiado |
-| **Profesional** | Mejorar su harness con datos | Timeline detallada, métricas, comparativa entre versiones del harness (v0.2) |
-| **Equipo / empresa** (futuro) | Trazabilidad y auditoría | Log verificable, exportación, retención, instancia autoalojada compartida |
+| **Primerizo** | Entender qué hace su agente y por qué se atasca | Historial importado desde el primer minuto, tablero claro, estados vacíos que enseñan, recomendaciones explicadas (modo aprendizaje) |
+| **Profesional** | Mejorar su harness con datos | Árbol de agentes, timeline, métricas, comparativa entre versiones de harness, biblioteca de workflows medida |
+| **Equipo / empresa** (futuro) | Trazabilidad, auditoría y control de coste | Log verificable con checkpoints firmados, exportación, retención, despliegue gestionado, instancia compartida |
 
 ---
 
-## 4. Alcance por versiones
+## 5. Alcance por versiones
 
 ### v0.1: Base determinista (ALCANCE ACTUAL)
 
-- Captura de eventos de **Claude Code y Codex** vía hooks en **macOS, Linux y Windows**.
-- Esquema de eventos normalizado y versionado.
-- Almacenamiento local SQLite con log append-only y cadena de hashes.
-- Captura de la **huella del harness** en cada inicio de sesión (solo datos, sin vista todavía; ver §18).
-- Servidor local con API y actualizaciones en vivo.
-- Dashboard con **tablero kanban** y **timeline de cada run**.
+- **Importación** del historial de sesiones de Claude Code y Codex desde sus ficheros locales (primer valor en minutos).
+- **Captura en vivo** con hooks asíncronos de Claude Code y Codex en **macOS, Linux y Windows**.
+- Esquema de eventos normalizado, versionado, con árbol de agentes (sesión, subagentes, workflows).
+- Almacenamiento local SQLite con log append-only, cadena de hashes y contenido separado de los metadatos.
+- Captura de la **huella del harness** en cada sesión y en cada cambio (solo datos, sin vista todavía; ver §20).
+- Servidor local con API y actualizaciones en vivo, con arranque automático.
+- Dashboard con **tablero kanban**, **timeline en árbol** de cada run y estado de los `/goal`.
 - Interfaz en inglés y español.
-- CLI: `init`, `start`, `status`, `doctor`, `verify`, `export`, `uninstall`.
+- CLI: `init`, `import`, `start`, `status`, `doctor`, `verify`, `export`, `uninstall`.
+- Distribución como binario único por plataforma y como plugin de Claude Code.
 
-**Fuera de alcance en v0.1:** servidor MCP, skill, llamadas a LLM, vista de harness, detección de discrepancias, multiusuario, sincronización remota, orquestación de agentes.
+**Fuera de alcance en v0.1:** receptor OpenTelemetry, coste en dinero, skill, autoinformes, recomendaciones, mod de Claude Code, vista de harness, multiusuario, sincronización remota, orquestación.
 
-### v0.2: Harness
+### v0.2: Harness y coste
 
-- Vista de versiones del harness con diff entre versiones.
-- Comparativa de métricas antes y después de un cambio de harness.
+- Receptor OTLP local para la telemetría de Claude Code y Codex: coste, tokens por tipo, atribución a workflows, skills y plugins.
+- Vista de versiones del harness con diff.
+- Comparativa de métricas entre versiones de harness con rigor estadístico (§18).
+- Importación de resultados de `claude plugin eval` como experimentos controlados.
 - Etiquetado manual de causas de fallo.
+- Checkpoints firmados y anclaje externo opcional del log.
 
-### v0.3: Interpretación y discrepancias
+### v0.3: Asesor heurístico e interpretación
 
-- Servidor MCP con 2 o 3 herramientas de autoinforme.
-- Skill breve que indica al agente cuándo y cómo informar.
-- Detección de discrepancias entre autoinforme y hechos.
+- Skill `hat-plan` (formato Agent Skills, común a ambos agentes) que consulta `hat recommend`.
+- Recomendaciones deterministas del mecanismo adecuado por tarea.
+- Autoinformes del agente mediante `hat report` y detección de discrepancias con los hechos.
+- Mod opcional para Claude Code: panel o banda con el estado de la tarea y comandos `/hat` sin turno de modelo.
 - Tablero de mejoras de harness generado a partir de fallos etiquetados.
 - Medición del overhead de tokens del observador.
 
+### v0.4: Asesor con historial
+
+- Recomendaciones basadas en el historial del propio usuario: rangos de coste y tasa de éxito por mecanismo, tamaño y modelo.
+- Biblioteca de workflows guardados como parte del harness: versionado, métricas por workflow y propuesta de guardar patrones repetidos.
+
 ### Futuro (sin compromiso)
 
-- Instancia de equipo autoalojada con RBAC y sincronización.
-- Exportación a OpenTelemetry (convenciones GenAI).
+- Instancia de equipo autoalojada con RBAC, que además puede actuar como colector OTLP del equipo.
+- Exportación a OpenTelemetry (convenciones GenAI) y a Agent Trace para atribución de código.
+- Vista del tablero como MCP App dentro de clientes compatibles.
+- Agrupación de agent teams de Claude Code.
 - Adaptadores para otros agentes.
-- Análisis opcional con modelos locales.
 
 ---
 
-## 5. Arquitectura
+## 6. Arquitectura
 
 ```mermaid
 flowchart LR
   subgraph Agentes
     CC[Claude Code]
     CX[Codex]
+    TR[("Ficheros de sesión\n~/.claude/projects\n~/.codex/sessions")]
   end
   subgraph HAT
-    HK["hat hook (proceso efímero)"]
-    SP[("spool/*.jsonl")]
+    HK["hat hook (async, efímero)"]
+    SP[("spool/ un fichero por evento")]
+    IM["Importadores"]
+    OT["Receptor OTLP (v0.2)"]
     SV["Servidor local 127.0.0.1"]
-    DB[("SQLite: log de eventos + proyecciones")]
+    DB[("SQLite: log + contenido + proyecciones")]
     WEB["Dashboard web"]
-    MCP["Servidor MCP (v0.3)"]
+    CLI["hat CLI: recommend, report (v0.3)"]
   end
-  CC -- "hook: JSON" --> HK
-  CX -- "hook: JSON" --> HK
-  HK -- "POST /ingest" --> SV
-  HK -. "si el servidor no responde" .-> SP
-  SP -. "ingesta al arrancar" .-> SV
+  CC -- "hooks" --> HK
+  CX -- "hooks" --> HK
+  HK --> SP
+  SP -- "vigilancia del directorio" --> SV
+  CC --> TR
+  CX --> TR
+  TR --> IM --> SV
+  CC -. "OTLP (v0.2)" .-> OT
+  CX -. "OTLP (v0.2)" .-> OT
+  OT -.-> SV
   SV --> DB
   SV -- "REST + SSE" --> WEB
-  MCP -. "v0.3" .-> SV
+  CLI -.-> SV
 ```
 
-**Flujo:**
+**Flujo de captura en vivo (spool-first):**
 
-1. El agente dispara un hook. Invoca `hat hook <agent> <event>` pasando el JSON del evento.
-2. El proceso `hat hook` lee el JSON, lo normaliza con el adaptador correspondiente, aplica redacción de secretos y lo envía al servidor con un timeout corto.
-3. Si el servidor no responde, escribe el evento en `spool/` y termina igualmente con éxito.
-4. El servidor es el **único escritor** de la base de datos. Añade el evento al log (con su hash encadenado), actualiza las proyecciones y notifica al dashboard por SSE.
-5. Al arrancar, el servidor ingiere el spool pendiente en orden.
+1. El agente dispara un hook asíncrono que ejecuta `hat hook <agent>` con el JSON del evento por stdin.
+2. `hat hook` añade metadatos baratos (instante, rama y SHA de Git si procede), escribe el evento en `spool/` como **un fichero por evento** (escritura en temporal y renombrado atómico) y termina con código 0. No usa la red ni toca la base de datos.
+3. Si el servidor no está en ejecución y el evento es de inicio de sesión, `hat hook` lo arranca en segundo plano (desacoplado).
+4. El servidor vigila `spool/`, normaliza con el adaptador, deduplica, aplica redacción, añade al log con su hash encadenado, actualiza proyecciones, notifica por SSE y borra el fichero del spool.
+5. El servidor se apaga solo tras un periodo configurable sin eventos ni clientes conectados.
+
+**Flujo de importación:** los importadores leen los ficheros de sesión de cada agente, generan los mismos eventos normalizados con `capture: "transcript"` y pasan por la misma deduplicación. Sirven para el historial inicial y para reconciliar lo que los hooks no ven (por ejemplo, uso de tokens).
 
 **Componentes:**
 
 | Componente | Responsabilidad |
 |---|---|
-| `core` | Esquema de eventos (Zod), tipos de dominio, enums, versión del esquema, utilidades de hash y redacción |
-| `adapters/claude-code` | Traduce payloads de Claude Code al esquema HAT; instala y desinstala sus hooks |
+| `core` | Esquema de eventos (Zod), tipos de dominio, enums, versionado, upcasters, hash, redacción |
+| `store` | SQLite, migraciones, log append-only, almacén de contenido, proyecciones reconstruibles |
+| `capture` | Entrada `hat hook`, escritor de spool, arranque del servidor |
+| `adapters/claude-code` | Normalización de hooks, importador de sesiones, instalador, capacidades (más tarde, mapeo OTel) |
 | `adapters/codex` | Lo mismo para Codex |
-| `store` | Acceso a SQLite, migraciones, log append-only, proyecciones reconstruibles |
-| `server` | API HTTP, ingesta, SSE, servir el dashboard compilado, autenticación local |
+| `server` | API HTTP, vigilancia del spool, ingesta, SSE, servir el dashboard, autenticación local |
 | `cli` | Punto de entrada `hat` y todos sus comandos |
 | `web` | Dashboard React |
 | `i18n` | Catálogos de traducción compartidos (en, es) |
-| `mcp` | Servidor MCP (paquete vacío con README en v0.1; se implementa en v0.3) |
+| `otlp` | Receptor OTLP/HTTP (paquete vacío con README hasta v0.2) |
+| `advisor` | Reglas de recomendación (paquete vacío con README hasta v0.3) |
+| `integrations/` | Plugin de Claude Code, plantilla de hooks de Codex, skill compartida |
 
 ---
 
-## 6. Stack técnico
+## 7. Stack técnico
 
-Verifica las versiones estables actuales al iniciar. Cada decisión marcada con ADR debe documentarse en M0.
+Verifica las versiones estables actuales al iniciar. Cada decisión marcada con ADR se documenta en M0 o al cerrar el spike correspondiente.
 
 | Área | Decisión | Motivo |
 |---|---|---|
-| Lenguaje | **TypeScript** estricto en todas las capas | Un único esquema compartido entre hooks, servidor y web (ADR) |
-| Runtime | **Node.js LTS** (≥ 22) | Ecosistema de Claude Code y Codex; SDK de MCP de referencia |
-| Monorepo | **pnpm workspaces** | Paquetes internos desacoplados, un solo paquete publicado |
+| Lenguaje | **TypeScript** estricto en todas las capas | Un único esquema compartido entre captura, servidor y web |
+| Runtime y distribución | **A decidir en spike S2.** Hipótesis por defecto: **Bun** con `bun build --compile` para un binario único por plataforma. Alternativa: **Node.js 26 LTS** (`node:sqlite`, en estado *release candidate*) distribuido por npm | Ni Claude Code ni Codex exigen Node instalado; un binario evita esa dependencia, arranca rápido para los hooks y funciona en Windows con hooks en forma exec. Bun pertenece a Anthropic y lo usa Claude Code. El SEA de Node sigue en desarrollo activo y no soporta macOS x64 (ADR) |
+| SQLite | `bun:sqlite` o `node:sqlite` según S2, **detrás de una interfaz propia** | Sin compilación nativa; permite cambiar de runtime sin tocar el dominio |
+| Servidor HTTP | **Hono** | Basado en estándares web, funciona igual en Bun y en Node |
 | Validación | **Zod** | Esquemas en runtime y tipos derivados |
-| Base de datos | **SQLite** | Local, un fichero, cero configuración |
-| Driver SQLite | A decidir en spike S2: `node:sqlite` frente a `better-sqlite3` | Criterio: instalación sin compilación en las tres plataformas (ADR) |
-| Servidor HTTP | **Fastify** | Maduro, rápido, validación por esquema |
 | Tiempo real | **Server-Sent Events** | Unidireccional, simple, suficiente |
 | Frontend | **React + Vite** | Ecosistema amplio, fácil de contribuir |
 | Componentes accesibles | **React Aria Components** | Accesibilidad sólida, incluido arrastrar y soltar con teclado (ADR) |
 | Estilos | **Tailwind CSS** con tokens de diseño en variables CSS | Temas claro/oscuro y densidad configurables |
 | Datos en cliente | **TanStack Query** | Caché y sincronización con SSE |
-| i18n | **i18next / react-i18next** | Estándar, soporta pluralización e interpolación |
+| i18n | **i18next / react-i18next** | Pluralización e interpolación |
 | Iconos | **Lucide** | Licencia permisiva, consistente |
 | IDs | **ULID** | Ordenables por tiempo |
-| Tests | **Vitest** (unidad e integración), **Playwright** + **axe-core** (e2e y accesibilidad) | |
-| Lint y formato | **Biome** o ESLint + Prettier (ADR) | |
-| Build | **tsup** (o equivalente) para CLI y servidor | Un paquete npm con CLI, servidor y web compilada |
+| Tests | **Vitest** (lógica pura), tests de integración en el runtime elegido, **Playwright** + **axe-core** (e2e y accesibilidad) | |
+| Lint y formato | **Biome** | Una sola herramienta rápida (ADR) |
+| Monorepo | **pnpm workspaces** o **Bun workspaces** según S2 | |
 | CI | **GitHub Actions**, matriz ubuntu, macos y windows | Soporte real de las tres plataformas desde el día uno |
 | Versionado | **Changesets** + SemVer | |
+| Publicación | Binarios en GitHub Releases con sumas de verificación, atestaciones de procedencia y SBOM; script de instalación; Homebrew; paquete npm opcional | Confianza y auditoría de la cadena de suministro |
 | Licencia | **Apache 2.0** | Permisiva y con concesión de patentes |
 
-**Nombre del paquete npm:** verifica disponibilidad antes de publicar. Usa un nombre provisional con scope (por ejemplo `@hat-tool/cli`) y registra la decisión en un ADR. El binario se llama `hat`.
+**Nombre del paquete:** verifica disponibilidad en npm y Homebrew antes de publicar. Usa un nombre provisional con scope (por ejemplo `@hat-tool/cli`) y registra la decisión en un ADR. El binario se llama `hat`.
 
 ---
 
-## 7. Estructura del repositorio
+## 8. Distribución e integración con cada agente
+
+### Instalación de HAT
+
+- Script de instalación (`curl … | sh` y `irm … | iex`) que deja el binario en `~/.hat/bin/hat` (ruta estable) y lo añade al PATH.
+- `hat init` configura los agentes detectados. Ofrece `--dry-run` con el diff exacto.
+
+### Claude Code: plugin
+
+HAT se distribuye como **plugin de Claude Code**, con el propio repositorio actuando como marketplace (`.claude-plugin/marketplace.json`). El plugin contiene:
+
+- `hooks/hooks.json` con hooks de tipo `command` en **forma exec** (`command` + `args`), `async: true`, apuntando a `~/.hat/bin/hat hook claude-code`.
+- En v0.3: la skill `hat-plan` y, opcionalmente, un mod (§13).
+
+Alternativa sin plugin: `hat init` escribe los mismos hooks en `~/.claude/settings.json` con marcadores identificables.
+
+### Codex: hooks de usuario
+
+Los plugins de Codex con hooks solo se cargan si se instalan a mano en la app de escritorio y no son elegibles para el directorio público. Por eso HAT integra Codex escribiendo en `~/.codex/hooks.json`:
+
+- Hooks con `async = true` salvo `SessionEnd`, que Codex ejecuta siempre de forma síncrona (su manejador debe tardar milisegundos).
+- **Definición estable:** el comando apunta siempre a `~/.hat/bin/hat`. Codex exige revisar y confiar en cada hook no gestionado y vincula la confianza a su hash; una definición que no cambia entre versiones de HAT evita pedir una nueva revisión en cada actualización (verificar en S1).
+- El onboarding explica cómo revisar y confiar en los hooks con `/hooks` o desde Ajustes en la app.
+
+### Reglas comunes
+
+- `hat init` hace copia de seguridad, fusiona sin pisar hooks existentes, es idempotente y `hat uninstall` revierte exactamente lo añadido.
+- Nunca usar hooks de tipo `prompt` o `agent`: gastan tokens.
+- Nunca devolver decisiones ni contexto al agente desde un hook de HAT.
+
+---
+
+## 9. Estructura del repositorio
 
 ```
 hat/
 ├── AGENTS.md
 ├── CLAUDE.md
-├── LICENSE                     # Apache 2.0
-├── README.md                   # en inglés; enlace a README.es.md
+├── LICENSE                         # Apache 2.0
+├── README.md                       # en inglés; enlace a README.es.md
 ├── README.es.md
 ├── CONTRIBUTING.md
 ├── SECURITY.md
+├── .claude-plugin/
+│   └── marketplace.json            # el repo como marketplace del plugin
 ├── docs/
-│   ├── PROJECT_BRIEF.md        # este documento
+│   ├── PROJECT_BRIEF.md            # este documento
 │   ├── adr/
+│   ├── spikes/
 │   ├── architecture.md
-│   ├── event-schema.md         # generado o sincronizado desde core
+│   ├── event-schema.md             # generado o sincronizado desde core
 │   └── adapters/
 │       ├── claude-code.md
 │       └── codex.md
 ├── packages/
 │   ├── core/
 │   ├── store/
+│   ├── capture/
 │   ├── adapters/
 │   │   ├── claude-code/
 │   │   └── codex/
@@ -210,32 +300,40 @@ hat/
 │   ├── cli/
 │   ├── web/
 │   ├── i18n/
-│   └── mcp/                    # placeholder hasta v0.3
+│   ├── otlp/                       # placeholder hasta v0.2
+│   └── advisor/                    # placeholder hasta v0.3
+├── integrations/
+│   ├── claude-code-plugin/         # .claude-plugin/plugin.json, hooks/hooks.json
+│   ├── codex/                      # plantilla de hooks.json
+│   └── skills/hat-plan/            # SKILL.md compartido (v0.3)
 ├── fixtures/
-│   ├── claude-code/            # payloads reales capturados, anonimizados
+│   ├── claude-code/                # hooks y sesiones reales anonimizadas, por versión del agente
 │   └── codex/
-├── assets/brand/               # logo SVG, favicon
+├── assets/brand/                   # logo SVG, favicon
 └── .github/workflows/
 ```
 
 ---
 
-## 8. Modelo de dominio
+## 10. Modelo de dominio
 
-| Entidad | Definición | Origen en v0.1 |
+| Entidad | Definición | Origen |
 |---|---|---|
-| **Project** | Un repositorio observado | ID derivado del remoto Git normalizado; si no hay remoto, de la ruta absoluta |
-| **Run** | Una sesión o hilo de un agente | `session_id` / identificador de hilo del agente |
-| **Task** | Unidad de trabajo que el humano quiere conseguir | Se crea automáticamente una por run (título = primer prompt truncado). El usuario puede renombrarla y **vincular varios runs como intentos** de la misma tarea |
-| **Goal** | Objetivo con criterios de aceptación que agrupa tareas | Manual en v0.1. Detección de `/goal` de Codex según spike S3 |
-| **Event** | Hecho atómico capturado | Hooks |
-| **HarnessSnapshot** | Huella de los ficheros y configuración del harness | Capturada en cada inicio de sesión (§18) |
-| **FailureCause** | Causa de un fallo (enum) | v0.2 manual; v0.3 sugerida |
-| **Report** | Autoinforme del agente | v0.3 vía MCP |
+| **Project** | Un repositorio observado | Remoto Git normalizado; sin remoto, ruta absoluta |
+| **Goal** | Objetivo con condición de cumplimiento | `/goal` de Claude Code y de Codex (spike S3), o creado a mano |
+| **Task** | Unidad de trabajo que el humano quiere conseguir | Una por run por defecto (título = primer prompt truncado). El usuario puede renombrarla y **vincular varios runs como intentos** |
+| **Run** | Una sesión o hilo de un agente | `session_id` / identificador de hilo |
+| **AgentNode** | Nodo del árbol de agentes dentro de un run: agente principal, subagente, agente de workflow o compañero de equipo | `agent_id`, `agent_type`, `parent_agent_id` cuando el agente los expone |
+| **WorkflowRun** | Ejecución de un workflow dinámico, con sus fases y agentes | Llamada a la herramienta `Workflow` y subagentes asociados; `workflow.run_id` vía OTel en v0.2 |
+| **NativeTask** | Tarea de la lista interna del agente | `TaskCreated` / `TaskCompleted` de Claude Code |
+| **Event** | Hecho atómico capturado | Hooks, importación, OTel, usuario |
+| **HarnessSnapshot** | Huella del harness vigente | Inicio de sesión y eventos de cambio (§20) |
+| **FailureCause** | Causa de un fallo (enum) | Determinista cuando el agente la expone; manual en v0.2; sugerida en v0.3 |
+| **Report** | Autoinforme del agente | v0.3 vía `hat report` |
 
-Relaciones: `Project 1..n Goal`, `Goal 0..n Task`, `Task 1..n Run`, `Run 1..n Event`, `Run n..1 HarnessSnapshot`.
+Relaciones: `Project 1..n Goal`, `Goal 0..n Task`, `Task 1..n Run`, `Run 1..n AgentNode` (árbol), `Run 0..n WorkflowRun`, `Run 0..n NativeTask`, `Run 1..n Event`, `Run 1..n HarnessSnapshot` (el harness puede cambiar a mitad de sesión).
 
-### Columnas del tablero en v0.1
+### Columnas del tablero
 
 El estado de una tarea se **deriva** de los eventos de su último run, salvo las transiciones humanas.
 
@@ -243,289 +341,336 @@ El estado de una tarea se **deriva** de los eventos de su último run, salvo las
 |---|---|
 | **Backlog** | Tarea creada a mano sin runs |
 | **Working** | Run activo con actividad reciente |
-| **Needs you** | Última señal = petición de permiso o notificación de espera |
+| **Needs you** | Última señal = petición de permiso o espera de entrada (en Claude Code, notificaciones `permission_prompt`, `idle_prompt` o `agent_needs_input`; en ambos, `PermissionRequest`) |
 | **Review** | El run terminó y la tarea no ha sido aceptada |
 | **Done** | El humano la marca como aceptada (acción explícita, queda en el log) |
-| **Dropped** | El humano la descarta, o el run terminó en error sin reintento |
+| **Dropped** | El humano la descarta, o el run terminó en error no recuperable |
 
-Los umbrales (por ejemplo, minutos sin actividad) son configurables. Las transiciones humanas se registran como eventos con `source: "user"`.
+Los umbrales son configurables. Las transiciones humanas se registran como eventos con `capture: "user"`. Las tareas nativas del agente aparecen como lista de comprobación dentro de la tarjeta, nunca como tarjetas propias.
 
 ---
 
-## 9. Esquema de eventos
+## 11. Esquema de eventos
 
 ### Sobre (envelope)
 
 ```ts
 // packages/core: definido con Zod; este es el tipo resultante
 interface HatEvent {
-  id: string;               // ULID
-  schemaVersion: number;    // empieza en 1
-  occurredAt: string;       // ISO 8601; momento del evento según el agente si existe, si no el de captura
-  receivedAt: string;       // ISO 8601; momento de ingesta en el servidor
-  source: "claude-code" | "codex" | "user" | "hat";
-  sourceVersion?: string;   // versión del agente, si está disponible
-  type: HatEventType;       // enum normalizado
+  id: string;                 // ULID
+  schemaVersion: number;      // empieza en 1
+  occurredAt: string;         // ISO 8601; instante según el agente si existe
+  receivedAt: string;         // ISO 8601; instante de ingesta
+  agent: "claude-code" | "codex" | string;
+  agentVersion?: string;
+  capture: "hook" | "transcript" | "otel" | "user" | "hat";
+  type: HatEventType;         // enum normalizado
   projectId: string;
   runId?: string;
+  agentNodeId?: string;       // nodo del árbol de agentes
+  parentAgentNodeId?: string;
+  workflowRunId?: string;
   taskId?: string;
   goalId?: string;
+  correlation?: {             // identificadores nativos para unir fuentes
+    promptId?: string; turnId?: string; toolUseId?: string; requestId?: string;
+  };
+  dedupKey: string;           // clave idempotente derivada de identificadores nativos
+  context?: { model?: string; effort?: string; permissionMode?: string };
   git?: { branch?: string; headSha?: string };
-  payload: Record<string, unknown>; // tipado por `type` mediante unión discriminada
-  raw?: unknown;            // payload original redactado, según nivel de captura
-  prevHash: string;         // hash del evento anterior en la cadena
-  hash: string;             // sha256(prevHash + JSON canónico del evento sin `hash`)
+  payload: Record<string, unknown>;   // tipado por `type` mediante unión discriminada
+  contentRef?: string;        // hash del contenido redactado, guardado aparte (§12)
+  prevHash: string;
+  hash: string;               // sha256(prevHash + JSON canónico del evento sin `hash`)
 }
 ```
 
+El hash cubre `contentRef`, nunca el contenido. Así el contenido puede purgarse por retención o privacidad sin romper la cadena.
+
 ### Tipos normalizados en v0.1
 
-`session.started`, `session.ended`, `prompt.submitted`, `tool.started`, `tool.completed`, `tool.failed`, `permission.requested`, `turn.stopped`, `turn.failed`, `subagent.started`, `subagent.stopped`, `context.compacted`, `harness.snapshot`, `task.created`, `task.updated`, `task.accepted`, `task.dropped`, `run.linked`, `goal.created`, `goal.updated`.
+Sesión y turno: `session.started`, `session.ended`, `prompt.submitted`, `turn.stopped`, `turn.failed`, `turn.interrupted`.
+Herramientas: `tool.started`, `tool.completed`, `tool.failed`, `permission.requested`.
+Agentes: `agent.started`, `agent.stopped`, `workflow.started`, `workflow.completed`.
+Contexto y modelo: `context.compacted`, `model.switched`, `instructions.loaded`, `config.changed`, `usage.recorded`.
+Trabajo: `native_task.created`, `native_task.completed`, `goal.set`, `goal.verdict`, `goal.cleared`.
+HAT y usuario: `harness.snapshot`, `task.created`, `task.updated`, `task.accepted`, `task.dropped`, `run.linked`, `import.completed`.
 
-Nombres alineados con las convenciones GenAI de OpenTelemetry cuando haya equivalente directo, para facilitar una exportación futura.
-
-### Correspondencia orientativa con los hooks
+### Correspondencia orientativa con las fuentes
 
 | HAT | Claude Code | Codex |
 |---|---|---|
-| `session.started` | `SessionStart` | `SessionStart` |
-| `session.ended` | `SessionEnd` | `SessionEnd` |
+| `session.started` / `ended` | `SessionStart` / `SessionEnd` | `SessionStart` / `SessionEnd` (solo hilo principal) |
 | `prompt.submitted` | `UserPromptSubmit` | `UserPromptSubmit` |
-| `tool.started` | `PreToolUse` | `PreToolUse` |
-| `tool.completed` | `PostToolUse` | `PostToolUse` |
-| `tool.failed` | `PostToolUseFailure` | (derivar del payload de `PostToolUse` si procede) |
+| `tool.started` / `completed` | `PreToolUse` / `PostToolUse` | `PreToolUse` / `PostToolUse` |
+| `tool.failed` | `PostToolUseFailure` | Derivar del payload de `PostToolUse` (verificar) |
 | `permission.requested` | `PermissionRequest`, `Notification` | `PermissionRequest` |
 | `turn.stopped` | `Stop` | `Stop` |
-| `turn.failed` | `StopFailure` | (verificar) |
-| `subagent.*` | `SubagentStart`, `SubagentStop` | `SubagentStart`, `SubagentStop` |
+| `turn.failed` | `StopFailure` (con tipo de error) | Verificar en S1 |
+| `turn.interrupted` | Verificar en S1 | `Interrupt` |
+| `agent.started` / `stopped` | `SubagentStart` / `SubagentStop` | `SubagentStart` / `SubagentStop` |
+| `workflow.*` | `PreToolUse`/`PostToolUse` de la herramienta `Workflow` | No aplica |
 | `context.compacted` | `PreCompact` / `PostCompact` | `PreCompact` / `PostCompact` |
+| `model.switched` | `PostModelSwitch` | `PreModelRequest` / `PostModelRequest` (verificar contenido) |
+| `instructions.loaded` | `InstructionsLoaded` | Importación |
+| `config.changed` | `ConfigChange` | No aplica |
+| `native_task.*` | `TaskCreated` / `TaskCompleted` | No aplica |
+| `goal.*` | Entradas del transcript (spike S3) | App Server `thread/goal/*` o ficheros de sesión (spike S3) |
+| `usage.recorded` | Importación del transcript; OTel en v0.2 | Registros `token_count` de la sesión; OTel en v0.2 |
 
-**Esta tabla es orientativa.** Confírmala en el spike S1 contra la documentación oficial vigente y los payloads reales. Registra solo los hooks necesarios para v0.1.
+**Esta tabla es orientativa.** Confírmala en S1 y S5 contra la documentación vigente y payloads reales. Registra solo los hooks necesarios para v0.1.
 
-### Versionado
+### Causas de fallo deterministas
 
-- Cualquier cambio incompatible incrementa `schemaVersion`.
-- Los eventos antiguos nunca se reescriben. Se leen mediante *upcasters* (funciones `vN -> vN+1`) en `core`.
-- Las proyecciones se pueden borrar y reconstruir desde el log con `hat rebuild` (comando interno de desarrollo en v0.1).
+Cuando el agente expone el tipo de error, la causa se asigna sin LLM. Por ejemplo, `StopFailure` de Claude Code distingue `rate_limit`, `authentication_failed`, `billing_error`, `max_output_tokens`, `server_error` y otros. El enum de HAT separa causas de **entorno** (límites, autenticación, red) de causas de **harness** (contexto ausente, herramienta ausente, especificación ambigua, test inestable), porque solo las segundas se arreglan cambiando el harness.
+
+### Deduplicación y versionado
+
+- La misma acción puede llegar por hook, transcript y OTel. `dedupKey` se deriva de identificadores nativos (`tool_use_id`, `prompt_id`, UUID de mensaje, `turn_id`). La primera llegada entra en el log; las siguientes enriquecen campos ausentes mediante un evento de corroboración, nunca reescribiendo.
+- Cualquier cambio incompatible incrementa `schemaVersion`. Los eventos antiguos se leen mediante *upcasters* en `core`.
+- Las proyecciones se borran y reconstruyen desde el log con `hat rebuild`.
 
 ---
 
-## 10. Almacenamiento y auditoría
+## 12. Almacenamiento y auditoría
 
 ### Rutas
 
 ```
 ~/.hat/                  # sobrescribible con la variable HAT_HOME
-├── hat.db               # SQLite
+├── bin/hat              # binario con ruta estable
+├── hat.db               # SQLite (modo WAL)
 ├── config.json          # configuración global
 ├── token                # token local aleatorio, permisos 0600 (o equivalente en Windows)
 ├── server.json          # puerto y PID del servidor en ejecución
-├── spool/               # eventos pendientes de ingesta (*.jsonl)
+├── spool/               # eventos pendientes, un fichero por evento, permisos 0700
 └── logs/                # logs internos de HAT, con rotación
 ```
 
-En cada repositorio observado, un fichero opcional y versionable `hat.config.json` con el nombre del proyecto, los ficheros que forman el harness y el nivel de captura.
+En cada repositorio, un fichero opcional y versionable `hat.config.json`: nombre del proyecto, ficheros adicionales del harness y nivel de captura.
 
 ### Tablas (orientativo)
 
-- `events`: log append-only. Sin `UPDATE` ni `DELETE` salvo por política de retención explícita, que también se registra.
-- `projects`, `goals`, `tasks`, `runs`, `harness_snapshots`, `harness_blobs`: proyecciones y datos derivados.
-- `meta`: versión del esquema de base de datos y del esquema de eventos.
+- `events`: log append-only. Sin `UPDATE` ni `DELETE`.
+- `content`: contenido redactado direccionado por hash, purgable según retención.
+- `harness_blobs`: ficheros del harness direccionados por hash.
+- `projects`, `goals`, `tasks`, `runs`, `agent_nodes`, `workflow_runs`, `harness_snapshots`: proyecciones.
+- `checkpoints`: hash de cabeza de la cadena cada N eventos o cada día.
+- `meta`: versiones de esquema de base de datos y de eventos.
 
 ### Auditoría
 
-- **Cadena de hashes** global: cada evento incluye el hash del anterior.
-- `hat verify` recorre la cadena y señala la primera ruptura.
-- `hat export` produce JSONL con eventos completos y hashes, verificable fuera de HAT.
-- Las acciones humanas en el dashboard (aceptar, descartar, vincular, renombrar) son eventos del log.
+- **Cadena de hashes** global: cada evento incluye el hash del anterior. El orden de la cadena es el orden de ingesta; los eventos importados conservan su `occurredAt` histórico.
+- `hat verify` recorre la cadena, señala la primera ruptura y valida los checkpoints.
+- `hat export` produce JSONL con eventos, hashes y checkpoints, verificable fuera de HAT.
+- **Retención:** purgar contenido elimina filas de `content` y añade un evento de retención; la cadena sigue verificando porque solo cubre el hash del contenido.
+- Las acciones humanas en el dashboard son eventos del log.
+- v0.2: **checkpoints firmados** con una clave Ed25519 guardada en el llavero del sistema, y **anclaje externo opcional** del hash de checkpoint (commit en un repositorio Git o sello de tiempo RFC 3161). Una cadena de hashes local por sí sola detecta cambios accidentales, pero no impide que alguien con acceso reescriba toda la cadena; la firma y el anclaje cierran ese hueco.
 
 ---
 
-## 11. Captura: hooks, instalación y rendimiento
+## 13. Captura en detalle
 
-### Comportamiento de `hat hook`
+### Hooks (v0.1)
 
-- **Siempre termina con código 0** y sin salida que altere el comportamiento del agente. Un fallo interno se escribe en `~/.hat/logs/`.
-- **Presupuesto de latencia:** objetivo p95 < 150 ms en total. El punto de entrada importa lo mínimo imprescindible; nada de cargar el servidor ni el frontend.
-- Timeout de red corto (orientativo 300 ms). Si vence, escribe en el spool.
-- Si el agente permite ejecución asíncrona o en segundo plano para hooks de observación, úsala.
-- Los hooks nunca se invocan con `npx` (añade segundos). `hat init` escribe la ruta absoluta del ejecutable de Node y del script.
-- Datos baratos que puede añadir: rama y SHA de Git. Cálculos costosos (parsear transcripts, estadísticas de diff) los hace el **servidor** de forma asíncrona.
+- Tipo `command`, **forma exec** (ejecutable más `args`, sin shell), **asíncronos** cuando el agente lo permite. En Windows, la forma exec exige un `.exe` real: otro motivo para el binario único.
+- Un único comando para todos los eventos: el nombre del evento viene en `hook_event_name` dentro del JSON.
+- `hat hook` siempre termina con código 0 y sin salida. Los fallos internos van a `~/.hat/logs/`.
+- Presupuesto: arranque y escritura en spool por debajo de 50 ms p95 (relevante sobre todo para `SessionEnd` en Codex, que es síncrono).
+- Nada costoso en el hook: parseo de transcripts, diffs y estadísticas los hace el servidor.
 
-### `hat init`
+### Importación de sesiones (v0.1)
 
-- Detecta qué agentes están instalados.
-- Pregunta el ámbito: usuario (global) o proyecto.
-- Modifica la configuración de hooks de cada agente **de forma segura**: copia de seguridad previa, fusión sin pisar hooks existentes, marcadores para identificar las entradas de HAT, idempotente.
-- Ofrece `--dry-run` que muestra el diff sin aplicarlo.
-- Explica los pasos manuales necesarios. Por ejemplo, Codex exige revisar y confiar en los hooks no gestionados antes de ejecutarlos: el onboarding debe indicarlo con claridad.
-- `hat uninstall` revierte exactamente lo añadido.
+- Claude Code guarda sus sesiones como JSONL bajo `~/.claude/projects/`; Codex, como ficheros `rollout-*.jsonl` bajo `~/.codex/sessions/AAAA/MM/DD/`.
+- Ninguno de los dos formatos es una API documentada y estable. Parsers versionados por versión del agente, defensivos ante campos desconocidos, con fixtures reales y tests de regresión.
+- `hat init` ofrece importar los últimos 30 días (configurable) tras una pantalla de consentimiento que explica qué se lee. Se respeta el nivel de captura: por defecto solo metadatos.
+- `hat import --watch` (o el servidor) reconcilia sesiones activas para completar uso de tokens y datos que los hooks no aportan.
 
-### `hat doctor`
+### Telemetría OpenTelemetry (v0.2)
 
-Comprueba: versión de Node, hooks instalados y reconocidos por cada agente, servidor accesible, permisos del token, spool pendiente, integridad de la cadena (resumen). Da mensajes accionables en el idioma del usuario.
+- Claude Code exporta métricas y eventos con coste en USD, tokens por tipo (incluida caché), modelo, esfuerzo, atribución a agente, skill, plugin y servidor MCP, líneas de código, commits y PR. Los eventos de workflows incluyen `workflow.run_id` y `workflow.name`, y los de subagentes `agent_id` y `parent_agent_id`. El contenido va redactado por defecto.
+- Codex exporta eventos como `codex.api_request`, `codex.tool_result`, `codex.tool_decision` y `codex.sse_event` (con recuento de tokens al completar la respuesta), con el prompt redactado por defecto.
+- HAT expone un receptor OTLP/HTTP local (`/v1/logs`, `/v1/metrics`) con JSON y protobuf. `hat init --telemetry` configura el entorno a nivel de usuario: los `.claude/settings.json` de repositorio no pueden activar la telemetría ni elegir su destino.
+- Si la organización fija el destino OTLP mediante configuración gestionada, HAT lo detecta y sigue funcionando con hooks e importación.
+- HAT nunca activa variables que registran contenido (`OTEL_LOG_USER_PROMPTS`, `OTEL_LOG_TOOL_DETAILS`, `log_user_prompt` y similares) salvo petición explícita.
 
-### Windows
+### Mod de Claude Code (v0.3, opcional)
 
-- Hooks como scripts de Node, nunca bash.
-- Rutas con `path` de Node; cuidado con espacios y comillas en las rutas de los comandos de hook.
-- Tests e2e de instalación en Windows dentro de CI.
+Un mod es un plugin con funciones JavaScript que Claude Code ejecuta en su propio proceso y que puede dibujar en la interfaz. HAT puede ofrecer:
+
+- Una banda o panel con la tarea actual, el estado del `/goal`, alertas y overhead del observador.
+- Comandos `/hat` que responden **sin turno de modelo**, es decir, sin gastar tokens.
+- Una alerta propia de tamaño de workflow cuando ultracode está activo, porque ultracode desactiva el aviso nativo de *Large workflow*.
+
+Requisitos: solo observar (nunca aprobar ni reescribir llamadas), declarar el mínimo de llamadas a la API de mods y publicar la salida de `claude plugin validate` en la documentación para que cualquiera compruebe qué hace. Los mods no están aislados y se ejecutan con los permisos del usuario.
 
 ---
 
-## 12. Servidor y API
+## 14. Servidor y API
 
-- Escucha **solo en 127.0.0.1**, en un puerto configurable (con reintento en el siguiente libre y registro en `server.json`).
+- Escucha **solo en 127.0.0.1**, en un puerto configurable (reintento en el siguiente libre y registro en `server.json`).
 - Sirve el dashboard compilado en `/` y la API en `/api`.
 
 Endpoints v0.1 (orientativos):
 
 | Método | Ruta | Uso |
 |---|---|---|
-| POST | `/api/ingest` | Ingesta de eventos desde `hat hook` |
 | GET | `/api/projects` | Lista de proyectos |
 | GET | `/api/projects/:id/board` | Tareas agrupadas por columna |
-| GET | `/api/runs/:id` | Detalle de un run |
-| GET | `/api/runs/:id/events` | Timeline paginada |
+| GET | `/api/runs/:id` | Detalle de un run con su árbol de agentes |
+| GET | `/api/runs/:id/events` | Timeline paginada, filtrable por nodo de agente |
 | POST | `/api/tasks` / PATCH `/api/tasks/:id` | Crear, renombrar, aceptar, descartar |
 | POST | `/api/tasks/:id/link-run` | Vincular un run como intento |
+| POST | `/api/import` | Lanzar una importación |
 | GET | `/api/stream` | SSE con cambios |
 | GET | `/api/health` | Estado |
 
-Todas las mutaciones generan eventos en el log. Los esquemas de entrada y salida se definen en `core` y se reutilizan en el cliente.
+v0.2 añade `/v1/logs` y `/v1/metrics` (OTLP). Todas las mutaciones generan eventos en el log. Los esquemas se definen en `core` y se reutilizan en el cliente.
 
 ---
 
-## 13. Seguridad y privacidad
+## 15. Seguridad y privacidad
 
-- **Token local obligatorio** en cada petición (cabecera). El dashboard lo recibe al abrirse desde `hat start` (por ejemplo, en un fragmento de URL que se guarda en memoria y se elimina de la barra).
-- **Validación de `Host` y `Origin`** para impedir DNS rebinding y peticiones desde otras webs abiertas en el navegador. CORS cerrado.
-- **Niveles de captura** configurables:
-  - `metadata` (por defecto): tipos, tiempos, nombres de herramientas, códigos de salida, rutas de fichero. Prompts y salidas truncados.
-  - `full`: payload completo redactado.
+- **Token local obligatorio** en cada petición HTTP. El dashboard lo recibe al abrirse desde `hat start` (fragmento de URL que se guarda en memoria y se elimina de la barra). Los hooks no lo necesitan porque escriben en el spool.
+- **Validación de `Host` y `Origin`** contra DNS rebinding y peticiones desde otras webs. CORS cerrado.
+- **Niveles de captura** configurables, aplicados igual a hooks, importación y OTel:
+  - `metadata` (por defecto): tipos, tiempos, nombres de herramientas, códigos de salida, rutas de fichero, tokens. Sin texto de prompts ni salidas.
+  - `full`: contenido completo redactado.
   - `minimal`: solo tipos y tiempos.
-- **Redacción de secretos** antes de persistir: patrones comunes de claves y tokens, valores de variables de entorno con nombres sensibles, cabeceras de autorización. Probado con fixtures.
-- Ningún dato sale de la máquina. Sin telemetría de HAT. Si en el futuro hubiera telemetría, será opt-in explícito.
+- **Redacción de secretos** antes de persistir con un conjunto de reglas mantenido (estilo gitleaks) más patrones propios, probado con fixtures.
+- Sin telemetría de HAT. Si en el futuro la hubiera, será opt-in explícito.
+- **Entornos gestionados:** en organizaciones con `allowManagedHooksOnly`, los hooks de usuario y de plugins no gestionados no se ejecutan. HAT documenta el despliegue mediante configuración gestionada o plugins habilitados por la organización, y `hat doctor` detecta el bloqueo.
+- **Cadena de suministro:** binarios firmados (notarización en macOS, firma en Windows cuando sea viable), sumas de verificación, atestaciones de procedencia y SBOM.
 - `SECURITY.md` con el proceso de reporte de vulnerabilidades.
 
 ---
 
-## 14. Dashboard: UX, accesibilidad e i18n
+## 16. Dashboard: UX, accesibilidad e i18n
 
 ### Vistas v0.1
 
-1. **Inicio del proyecto:** responde en cinco segundos a "¿cómo va?". Tareas activas, tareas que necesitan al humano, últimos runs terminados.
-2. **Tablero:** columnas del §8, tarjetas con título, agente, estado, duración, nº de herramientas y fallos. Filtros por agente y por goal.
-3. **Detalle de run (timeline):** eventos en orden, agrupados por turno, con iconos por tipo, duración entre eventos, fallos resaltados y payload expandible. Divulgación progresiva: resumen arriba, detalle al expandir, JSON crudo al final.
-4. **Ajustes:** idioma, tema, densidad, nivel de captura, proyectos observados.
-5. **Onboarding:** si no hay datos, estado vacío que explica qué hacer (`hat init`, abrir el agente, lanzar una tarea).
+1. **Inicio del proyecto:** responde en cinco segundos a "¿cómo va?". Tareas activas, tareas que necesitan al humano, goals en curso con su último veredicto, últimos runs terminados.
+2. **Tablero:** columnas del §10. Tarjetas con título, agente, estado, duración, nº de herramientas y fallos, resumen del árbol ("3 subagentes, 1 workflow con 12 agentes") y lista de tareas nativas. Filtros por agente, goal y modelo.
+3. **Detalle de run:** timeline en **árbol** (agente principal, subagentes, workflows con sus fases), plegable, con iconos por tipo, duraciones, fallos resaltados y payload expandible. Divulgación progresiva: resumen, detalle y JSON crudo.
+4. **Ajustes:** idioma, tema, densidad, nivel de captura, proyectos, importación.
+5. **Onboarding:** asistente de primer uso con importación del historial. Si no hay datos, estados vacíos que explican qué hacer.
 
 ### Requisitos de UX
 
+- Primer valor en menos de cinco minutos desde la instalación gracias a la importación.
 - Aspecto sobrio y profesional. Paleta contenida; el color se reserva para estados.
-- Navegación completa con teclado. Atajos documentados. Paleta de comandos (se puede posponer a v0.2, pero el diseño debe preverla).
-- Actualizaciones en vivo sin saltos de layout.
-- Densidad ajustable: cómoda y compacta.
-- Tema claro, oscuro y automático.
-- Cualquier contenido generado por IA (v0.3) lleva una etiqueta visible y enlaza a los eventos que lo respaldan.
-- Nunca mostrar como dato algo estimado. Si una métrica no está disponible (por ejemplo, tokens), se indica "no disponible".
+- Navegación completa con teclado, atajos documentados y paleta de comandos prevista en el diseño (puede llegar en v0.2).
+- Actualizaciones en vivo sin saltos de layout. Densidad cómoda y compacta. Tema claro, oscuro y automático.
+- Todo contenido generado por IA (v0.3+) lleva etiqueta visible y enlaza a los eventos que lo respaldan.
+- Las estimaciones se muestran siempre marcadas como tales, con su método. Si una métrica no existe, se indica "no disponible".
 
 ### Accesibilidad (requisito, no mejora)
 
 - Objetivo **WCAG 2.2 nivel AA**.
-- El tablero debe permitir mover tarjetas **sin arrastrar** (menú "Mover a…" y teclado), en línea con el criterio 2.5.7 *Dragging Movements*.
-- Los estados se comunican con **color, icono y texto** a la vez.
-- Contraste suficiente en ambos temas. Foco siempre visible.
-- Anuncios en regiones `aria-live` para cambios relevantes (por ejemplo, "Task moved to Needs you"), sin saturar.
-- Respeto a `prefers-reduced-motion`.
-- Tests automáticos con axe-core en CI sin violaciones; revisión manual con lector de pantalla antes de cada release.
+- El tablero permite mover tarjetas **sin arrastrar** (menú "Mover a…" y teclado), en línea con el criterio 2.5.7 *Dragging Movements*.
+- El árbol de agentes usa el patrón de árbol accesible (navegación con flechas, estados expandido y plegado anunciados).
+- Estados comunicados con **color, icono y texto** a la vez. Contraste suficiente en ambos temas. Foco siempre visible.
+- Anuncios `aria-live` para cambios relevantes, sin saturar. Respeto a `prefers-reduced-motion`.
+- axe-core en CI sin violaciones; revisión manual con lector de pantalla antes de cada release.
 
 ### i18n
 
-- Inglés y español desde el primer componente. **Ningún texto visible en código**; todo en catálogos.
-- Regla de lint o test que detecte cadenas sin traducir y claves que falten en algún idioma.
-- Los enums (estados, tipos de evento, causas) se traducen en la interfaz; en los datos se guardan siempre en su forma canónica en inglés.
-- Fechas, números y duraciones con `Intl`.
+- Inglés y español desde el primer componente. **Ningún texto visible en código.**
+- Test que detecte cadenas sin traducir y claves que falten en algún idioma.
+- Los enums se traducen en la interfaz y se guardan en forma canónica en inglés.
+- Fechas, números, duraciones y monedas con `Intl`.
 
 ---
 
-## 15. Identidad visual
+## 17. Identidad visual
 
 - **Nombre:** HAT (Harness Engineering & Agentic Organization Tool).
-- **Logo:** un sombrero o casco, en SVG simple, legible a 16 px y en monocromo.
-- **Propuesta de concepto:** un **casco de ingeniería** (hard hat). Encaja con "engineering" y con el doble sentido de *harness* como arnés de seguridad: el equipo de protección que permite trabajar con seguridad.
+- **Logo:** un **casco de ingeniería** (hard hat), en SVG simple, legible a 16 px y en monocromo. Encaja con "engineering" y con el doble sentido de *harness* como arnés de seguridad.
 - **Restricción:** evitar cualquier parecido con logotipos existentes de la industria del software basados en sombreros (en particular, un fedora rojo). Formas y colores propios.
-- Entregables en `assets/brand/`: logo, isotipo, favicon y variantes clara y oscura. En v0.1 basta con una versión provisional limpia; el diseño final se decidirá más adelante.
+- Entregables en `assets/brand/`: logo, isotipo, favicon y variantes clara y oscura. En v0.1 basta una versión provisional limpia.
 
 ---
 
-## 16. Métricas en v0.1
+## 18. Métricas
 
-Todas deterministas y calculadas desde el log:
+### v0.1 (deterministas, desde el log)
 
-- Duración de cada run y de cada tarea.
-- Nº de turnos, de llamadas a herramientas y de herramientas fallidas.
-- Tiempo esperando al humano (entre `permission.requested` y el siguiente evento).
-- Nº de intentos por tarea.
-- Tareas aceptadas frente a descartadas.
-- Tokens y coste **solo si** el agente los expone en el payload o transcript; se extraen en el servidor de forma asíncrona. Si no, "no disponible".
+- Duración de cada run, tarea y goal; nº de turnos evaluados por goal.
+- Nº de llamadas a herramientas y tasa de fallo **por herramienta**.
+- Tiempo esperando al humano e **intervenciones humanas** (permisos, interrupciones, prompts a mitad de un goal).
+- Nº de compactaciones de contexto, distinguiendo automáticas de manuales (señal de harness o contexto sobredimensionado).
+- Tamaño del árbol: subagentes y agentes de workflow por run.
+- Intentos por tarea; tareas aceptadas frente a descartadas.
+- Tokens por tipo (entrada, salida, lectura y escritura de caché) cuando el transcript los aporta, y **ratio de acierto de caché**.
+
+### v0.2
+
+- Coste en USD desde la telemetría de Claude Code. Para otras fuentes, coste estimado con una tabla de precios versionada, siempre marcado como estimación. En planes de suscripción se muestra como "coste equivalente de API".
+- Coste por tarea **aceptada**, líneas añadidas y eliminadas, commits y PR.
+- Métricas por workflow (`workflow.run_id`) y por nivel de esfuerzo.
+
+### Rigor en la comparativa de harness
+
+- Comparar cohortes por versión de harness **estratificadas** por agente, modelo, nivel de esfuerzo, mecanismo y tipo de tarea.
+- Mostrar mediana e intervalo intercuartílico, con intervalo de confianza por bootstrap.
+- Tamaño mínimo por cohorte configurable (por defecto 10); por debajo, el estado es "datos insuficientes".
+- Avisar de factores de confusión: cambio simultáneo de modelo, de versión del agente o de tipo de tarea.
+- Distinguir datos observacionales de **experimentos controlados**: los resultados de `claude plugin eval`, que comparan con y sin plugin, se importan como evidencia de mayor calidad.
 
 ---
 
-## 17. Plan de trabajo v0.1
+## 19. Plan de trabajo v0.1
 
-### Spikes de investigación (antes de M1, resultados en `docs/`)
+### Spikes de investigación (antes de M1, resultados en `docs/spikes/`)
 
 | ID | Pregunta | Resultado esperado |
 |---|---|---|
-| **S1** | ¿Qué hooks exponen hoy Claude Code y Codex, con qué payload y en qué ficheros se configuran? | Tabla confirmada del §9, fixtures reales anonimizados de ambos agentes en las tres plataformas si es posible |
-| **S2** | ¿`node:sqlite` o `better-sqlite3`? | ADR con la elección según instalación sin compilación en Windows, macOS y Linux, estabilidad y rendimiento |
-| **S3** | ¿Cómo detectar el estado de un `/goal` de Codex (pursuing, paused, achieved, unmet, budget-limited)? | Método viable (hooks, transcript, logs) o conclusión de que requiere el autoinforme de v0.3 |
-| **S4** | ¿Qué datos de uso de tokens exponen ambos agentes y dónde? | Nota técnica y decisión sobre qué mostrar en v0.1 |
+| **S1** | ¿Qué hooks exponen hoy Claude Code y Codex, con qué payload, cómo se comportan en modo asíncrono y en forma exec en Windows? ¿Reaparece la revisión de confianza de Codex al actualizar el binario? ¿Qué ve el usuario si el binario no existe? | Tabla confirmada del §11 y fixtures reales de ambos agentes en las tres plataformas |
+| **S2** | ¿Bun compilado o Node 26 LTS? | ADR con mediciones: arranque en frío del hook por SO, tamaño del binario, soporte de SQLite, firma y notarización, falsos positivos de antivirus en Windows |
+| **S3** | ¿Cómo leer el estado de los goals? En Claude Code, entradas de cumplido o fallido y veredictos del evaluador en el transcript; en Codex, `thread/goal/get` y `thread/goal/updated` del App Server o los ficheros de sesión | Método viable por agente, o conclusión de que requiere autoinforme |
+| **S4** | ¿Qué datos de tokens y coste aporta cada fuente (transcript, hooks, OTel) en cada agente? | Matriz de cobertura y decisión sobre qué mostrar en v0.1 y v0.2 |
+| **S5** | ¿Qué estructura tienen hoy los ficheros de sesión de ambos agentes, incluidos subagentes y resultados de workflows, y cuánto cambian entre versiones? | Parsers iniciales, fixtures por versión y estrategia de compatibilidad |
 
 ### Hitos
 
 | Hito | Contenido | Criterios de aceptación |
 |---|---|---|
-| **M0** Scaffolding | Monorepo, TypeScript estricto, lint, tests, CI en 3 SO, licencia, README, CONTRIBUTING, SECURITY, CLAUDE.md, AGENTS.md, ADRs iniciales (§20) | CI verde en ubuntu, macos y windows con un test trivial por paquete |
-| **M1** Core y store | Esquema Zod, enums, upcasters, hash encadenado, redacción, SQLite con migraciones, log append-only, proyecciones y `rebuild` | Tests de cadena (incluida detección de manipulación), de redacción con fixtures y de reconstrucción de proyecciones |
-| **M2** Captura | `hat hook`, adaptadores de Claude Code y Codex, spool, instalador seguro | Fixtures de S1 normalizados correctamente; hook con código 0 ante cualquier error; p95 dentro de presupuesto en CI |
-| **M3** Servidor | Fastify, API, SSE, token, validación de Host/Origin, ingesta de spool | Tests de integración de ingesta, orden de eventos, rechazo sin token y con Origin ajeno |
-| **M4** Dashboard | Inicio, tablero, timeline, ajustes, onboarding, i18n, temas, densidad | axe sin violaciones; e2e de mover tarjeta con teclado; todas las cadenas en en/es |
-| **M5** CLI completa | `init`, `start`, `status`, `doctor`, `verify`, `export`, `uninstall` | e2e de init y uninstall en los 3 SO dejan la configuración del agente como estaba |
-| **M6** Release 0.1.0 | Dogfooding: usar HAT mientras se desarrolla HAT; documentación de usuario en/es; changelog | Una semana de uso real sin pérdida de eventos ni fallos que afecten al agente |
+| **M0** Scaffolding | Monorepo, TypeScript estricto, Biome, tests, CI en 3 SO, licencia, README, CONTRIBUTING, SECURITY, CLAUDE.md, AGENTS.md, ADRs iniciales (§22), spikes | CI verde en ubuntu, macos y windows con un test trivial por paquete |
+| **M1** Core y store | Esquema Zod, enums, upcasters, `dedupKey`, hash encadenado, separación de contenido, redacción, SQLite tras interfaz, proyecciones y `rebuild` | Tests de cadena (incluida manipulación), de retención sin romper la cadena, de redacción y de reconstrucción |
+| **M2** Importación y esqueleto | Importadores de Claude Code y Codex, `hat import`, dashboard mínimo de solo lectura (tablero y timeline) | El historial real del desarrollador aparece en el tablero; fixtures de S5 normalizados |
+| **M3** Captura en vivo | `hat hook`, spool-first, arranque y apagado automático del servidor, plugin de Claude Code, hooks de Codex, instalador seguro | Hook con código 0 ante cualquier error; presupuesto de latencia en CI; sin duplicados entre hook e importación |
+| **M4** Servidor completo | API, SSE, token, validación de Host/Origin, vigilancia del spool | Tests de integración de ingesta, orden, deduplicación y rechazo sin token o con Origin ajeno |
+| **M5** Dashboard completo | Inicio, tablero, árbol de agentes, goals, ajustes, onboarding, i18n, temas, densidad | axe sin violaciones; e2e de mover tarjeta y navegar el árbol con teclado; todas las cadenas en en/es |
+| **M6** CLI y distribución | `init`, `start`, `status`, `doctor`, `verify`, `export`, `uninstall`; binarios, script de instalación, firma | e2e de init y uninstall en los 3 SO dejan la configuración del agente como estaba |
+| **M7** Release 0.1.0 | Dogfooding, documentación de usuario en/es, changelog | Una semana de uso real sin pérdida de eventos ni fallos que afecten al agente |
 
 ---
 
-## 18. Preparación para v0.2 y v0.3
+## 20. Preparación para versiones siguientes
 
 Estas decisiones se toman **ahora** para no tener que migrar después.
 
 ### Huella del harness (se captura desde v0.1)
 
-- En `session.started`, `hat hook` (o el servidor, si es costoso) calcula la huella del harness: hash de cada fichero configurado más versión del agente y modelo si están disponibles.
-- Ficheros por defecto (configurables en `hat.config.json`): `AGENTS.md`, `CLAUDE.md`, `.claude/settings.json`, `.claude/skills/**`, `.codex/config.toml`, `.codex/hooks.json`, skills de Codex y ficheros de plan o goal habituales.
-- El contenido se guarda **direccionado por contenido** en `harness_blobs` (deduplicado por hash), con un límite de tamaño por fichero, y respetando el nivel de captura.
-- `HarnessSnapshot.id` = hash del conjunto. Cada run referencia su snapshot.
-- Resultado: cuando llegue v0.2 ya habrá historial real para comparar versiones.
+- Se toma en `session.started` y se actualiza ante `instructions.loaded`, `config.changed` y `model.switched`. Un run puede tener varios segmentos de harness.
+- Registra lo **declarado** (ficheros presentes) y lo **efectivamente cargado** (en Claude Code, el hook `InstructionsLoaded` indica qué `CLAUDE.md` y reglas entraron en contexto).
+- Ficheros por defecto (configurables en `hat.config.json`): `AGENTS.md` y `CLAUDE.md` en toda la jerarquía, `.claude/rules/**`, `.claude/settings.json`, `.claude/skills/**`, `.claude/agents/**`, `.claude/workflows/**`, `.codex/config.toml`, `.codex/hooks.json`, directorios de skills de Codex, y ficheros de plan o goal habituales.
+- Contexto: versión del agente, modelo, nivel de esfuerzo, modo de permisos, ultracode activo o no, plugins y servidores MCP configurados.
+- Contenido direccionado por hash en `harness_blobs`, con límite por fichero y respetando el nivel de captura. `HarnessSnapshot.id` = hash del conjunto.
 
-### Autoinformes vía MCP (v0.3, solo diseño)
+### Asesor (v0.3 y v0.4, solo diseño)
 
-- Máximo 2 o 3 herramientas: `report_task`, `report_blocker` y quizá `report_evidence`.
-- Campos principalmente enum: `outcome` (`succeeded` | `partial` | `failed` | `blocked`), `cause` (`missing_context` | `missing_tool` | `ambiguous_spec` | `flaky_test` | `environment` | `budget` | `other`), `evidence` (referencias a comandos o tests), y un `note` de texto libre con límite estricto de caracteres validado por el servidor.
+- **Entrega:** skill `hat-plan` en formato Agent Skills (el mismo `SKILL.md` sirve para Claude Code y Codex), que ejecuta `hat recommend --json`. En Claude Code, el plugin puede añadir `hat` al PATH mediante `bin/`. Preferir skill más CLI frente a un servidor MCP: las herramientas MCP ocupan contexto en cada sesión y la skill solo carga su descripción hasta que se usa. Un servidor MCP queda como opción para agentes sin shell.
+- **Salida:** mecanismo recomendado (enum: `single_session`, `subagents`, `workflow_small`, `workflow_medium`, `workflow_large`, `parallel_sessions`, `agent_team`), modelo sugerido por fase, rango de coste esperado (p25 a p75) y de tasa de éxito cuando haya historial, códigos de motivo (enum) y bandera de "historial insuficiente".
+- **Reglas:** solo recomienda mecanismos que el adaptador declara como disponibles y activados (los agent teams son experimentales y vienen desactivados). Nunca lanza nada. Incluye reglas de eficiencia, por ejemplo avisar de bajo acierto de caché en workflows con muchos agentes paralelos.
+- **Modo aprendizaje** para primerizos: cada recomendación explica el porqué en lenguaje llano.
+- **Calidad:** la skill se evalúa con `claude plugin eval` comparando contra una línea base sin plugin.
+
+### Autoinformes y discrepancias (v0.3, solo diseño)
+
+- `hat report` por CLI con campos enum: `outcome` (`succeeded` | `partial` | `failed` | `blocked`), `cause` (enum del §11), `evidence` (referencias a comandos o tests) y un `note` con límite estricto de caracteres validado.
 - Solo en hitos: fin de tarea o bloqueo. Nunca por paso.
-- Skill breve; descripciones de herramientas cortas, porque ocupan contexto en cada sesión.
-- El servidor estima los tokens de los autoinformes y muestra el **overhead del observador** como porcentaje del run.
-
-### Discrepancias (v0.3, solo diseño)
-
-Reglas deterministas que comparan autoinforme y hechos. Ejemplos:
-
-- El agente informa `succeeded` y el último comando de tests terminó con código distinto de 0.
-- El agente informa que no modificó ficheros fuera de un directorio y hay eventos de escritura fuera.
-- El agente informa `succeeded` sin ninguna evidencia de verificación en el run.
-
-Cada discrepancia es un evento propio enlazado a los eventos que la demuestran.
+- Reglas deterministas de discrepancia, cada una como evento enlazado a los eventos que la demuestran. Ejemplos: `succeeded` con el último comando de tests terminado en error; `succeeded` sin ninguna evidencia de verificación; ficheros modificados fuera del ámbito declarado.
 
 ### Interfaz de adaptador (extensibilidad)
 
@@ -534,19 +679,22 @@ interface AgentAdapter {
   id: "claude-code" | "codex" | string;
   displayName: string;
   detect(): Promise<{ installed: boolean; version?: string }>;
-  hookEvents(): readonly string[];                // eventos nativos que HAT registra
-  install(opts: InstallOptions): Promise<InstallPlan>;   // plan aplicable y reversible
+  capabilities(version?: string): AdapterCapabilities; // hooks asíncronos, subagentes, workflows,
+                                                       // goals, tareas nativas, OTel, mods, agent teams
+  install(opts: InstallOptions): Promise<InstallPlan>;  // plan aplicable y reversible
   uninstall(opts: InstallOptions): Promise<InstallPlan>;
-  normalize(nativeEvent: string, payload: unknown, ctx: CaptureContext): HatEventDraft[];
-  harnessFiles(): readonly string[];              // rutas por defecto de su harness
+  normalizeHook(payload: unknown, ctx: CaptureContext): HatEventDraft[];
+  importSessions(opts: ImportOptions): AsyncIterable<HatEventDraft>;
+  normalizeOtel?(record: unknown): HatEventDraft[];     // v0.2
+  harnessFiles(): readonly string[];
 }
 ```
 
-Añadir un agente nuevo debe requerir solo un paquete adaptador y sus fixtures.
+Añadir un agente nuevo requiere solo un paquete adaptador y sus fixtures.
 
 ---
 
-## 19. Calidad y definición de hecho
+## 21. Calidad y definición de hecho
 
 Una tarea está hecha cuando:
 
@@ -555,6 +703,7 @@ Una tarea está hecha cuando:
 - No añade textos visibles sin traducir.
 - En UI: pasa axe y es usable con teclado.
 - Si cambia el esquema de eventos: incrementa versión o justifica por qué no, e incluye upcaster y test.
+- Si toca un parser de agente: añade fixtures de la versión del agente afectada.
 - Si toma una decisión de arquitectura: tiene ADR.
 - La documentación afectada está actualizada.
 
@@ -562,27 +711,29 @@ Commits con **Conventional Commits**. PRs pequeños y enfocados.
 
 ---
 
-## 20. ADRs iniciales (a redactar en M0)
+## 22. ADRs iniciales
 
 1. Licencia Apache 2.0.
-2. TypeScript en todas las capas y monorepo con pnpm.
-3. HAT como observador pasivo en v0.1 (sin orquestación ni LLM).
-4. Log append-only con cadena de hashes; tablero como proyección.
-5. Servidor como único escritor; hooks efímeros con spool de respaldo.
-6. Almacenamiento global en `~/.hat` con configuración opcional por repositorio.
-7. Seguridad local: 127.0.0.1, token y validación de Host/Origin.
-8. Esquema de eventos normalizado, versionado y alineado con OpenTelemetry GenAI cuando haya equivalente.
-9. React Aria Components por accesibilidad.
-10. i18n en/es desde el inicio con enums canónicos en inglés.
-11. Driver SQLite (resultado de S2).
-12. Nombre del paquete npm.
+2. TypeScript en todas las capas.
+3. Runtime y distribución (resultado de S2).
+4. HAT como observador pasivo en v0.1 (sin orquestación ni LLM).
+5. Captura multicanal (hooks, importación, OTel) con deduplicación por identificadores nativos.
+6. Spool-first: hooks sin red, servidor como único escritor, arranque y apagado automáticos.
+7. Log append-only con cadena de hashes, contenido separado y tablero como proyección.
+8. Almacenamiento global en `~/.hat` con configuración opcional por repositorio.
+9. Seguridad local: 127.0.0.1, token y validación de Host/Origin.
+10. Esquema de eventos versionado y alineado con OpenTelemetry GenAI cuando haya equivalente.
+11. Integración con Claude Code como plugin y con Codex mediante hooks de usuario.
+12. React Aria Components por accesibilidad.
+13. i18n en/es desde el inicio con enums canónicos en inglés.
+14. Nombre del paquete y canales de publicación.
 
 ---
 
-## 21. Convenciones
+## 23. Convenciones
 
 - TypeScript `strict`, sin `any` implícito. Errores tipados.
-- Paquetes internos privados; solo se publica el paquete de la CLI, que empaqueta servidor y web.
+- Código de dominio sin dependencias del runtime: Bun o Node solo en los bordes (almacenamiento, sistema de ficheros, servidor).
 - Nombres de eventos en `dominio.accion` en pasado (`tool.completed`).
 - Fechas siempre en UTC ISO 8601 en datos; formato local solo en la interfaz.
 - Logs internos estructurados en JSON.
@@ -590,29 +741,62 @@ Commits con **Conventional Commits**. PRs pequeños y enfocados.
 
 ---
 
-## 22. Glosario
+## 24. Glosario
 
-- **Harness:** todo lo que rodea al modelo y condiciona cómo trabaja el agente: instrucciones (AGENTS.md, CLAUDE.md), skills, hooks, herramientas, configuración, modelo y restricciones del repositorio.
+- **Harness:** todo lo que rodea al modelo y condiciona cómo trabaja el agente: instrucciones (AGENTS.md, CLAUDE.md, reglas), skills, hooks, subagentes, workflows guardados, herramientas, configuración, modelo y esfuerzo.
 - **Harness engineering:** disciplina de diseñar y mejorar ese entorno para que los agentes hagan trabajo fiable.
 - **Run:** una sesión o hilo de un agente.
-- **Task:** unidad de trabajo que el humano quiere conseguir; puede tener varios runs como intentos.
-- **Goal:** objetivo con criterios de aceptación que agrupa tareas. En Codex, relacionado con `/goal`.
+- **Árbol de agentes:** el agente principal de un run y todos los agentes que lanza (subagentes, agentes de workflow, compañeros de equipo).
+- **Subagente:** trabajador que el agente lanza con su propio contexto y que devuelve un resumen.
+- **Workflow dinámico:** script que el agente escribe y un runtime ejecuta para orquestar muchos subagentes en paralelo (Claude Code).
+- **Ultracode:** ajuste de Claude Code que hace que el agente planifique un workflow para cada tarea sustancial.
+- **Agent team:** varias sesiones coordinadas por un líder con lista de tareas compartida (Claude Code, experimental).
+- **Goal:** objetivo con condición de cumplimiento que el agente persigue durante varios turnos (`/goal` en Claude Code y Codex).
+- **Mod:** plugin de Claude Code con funciones que se ejecutan dentro de Claude Code y pueden dibujar en su interfaz.
+- **Captura multicanal:** combinación de hooks, ficheros de sesión y telemetría para reconstruir lo ocurrido.
 - **Autoinforme:** resumen estructurado que el propio agente envía a HAT (v0.3).
-- **Discrepancia:** contradicción detectada entre un autoinforme y los hechos capturados.
+- **Discrepancia:** contradicción entre un autoinforme y los hechos capturados.
 - **Overhead del observador:** tokens que consume HAT frente a los que consume el run observado.
 
 ---
 
-## 23. Referencias oficiales
+## 25. Referencias oficiales
 
 Verifica siempre la versión vigente de estas fuentes antes de implementar.
 
+**Harness engineering**
 - OpenAI. *Harness engineering: leveraging Codex in an agent-first world.* https://openai.com/index/harness-engineering/
-- OpenAI. *Codex: Hooks.* https://developers.openai.com/codex/hooks
-- OpenAI. *Codex app commands* (incluye `/goal`). https://developers.openai.com/codex/app/commands
-- Anthropic. *Claude Code: Hooks reference.* https://code.claude.com/docs/en/hooks
-- Anthropic. *Claude Code documentation.* https://docs.claude.com/en/docs/claude-code/overview
-- Model Context Protocol. *Specification.* https://modelcontextprotocol.io
-- OpenTelemetry. *Semantic Conventions for GenAI agent and framework spans* (estado Development). https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/
+
+**Claude Code** (Anthropic)
+- *Hooks reference.* https://code.claude.com/docs/en/hooks
+- *Run agents in parallel* (subagentes, agent view, agent teams, workflows). https://code.claude.com/docs/en/agents
+- *Orchestrate subagents at scale with dynamic workflows* (incluye ultracode). https://code.claude.com/docs/en/workflows
+- *Keep Claude working toward a goal* (`/goal`). https://code.claude.com/docs/en/goal
+- *Monitoring usage* (OpenTelemetry). https://code.claude.com/docs/en/monitoring-usage
+- *Add components to a plugin.* https://code.claude.com/docs/en/plugins/components
+- *Mods overview.* https://code.claude.com/docs/en/plugins/mods
+- *Test plugins with evals.* https://code.claude.com/docs/en/plugin-evals
+- *Agent view.* https://code.claude.com/docs/en/agent-view
+
+**Codex** (OpenAI)
+- *Hooks.* https://learn.chatgpt.com/docs/hooks
+- *Codex App Server* (incluye `thread/goal/*`). https://learn.chatgpt.com/docs/app-server
+- *Advanced configuration: observability and telemetry.* https://learn.chatgpt.com/docs/config-file/config-advanced
+- *Build plugins.* https://developers.openai.com/codex/plugins/build
+- *Codex app commands* (`/goal`). https://developers.openai.com/codex/app/commands
+- *Using goals in Codex* (Cookbook). https://developers.openai.com/cookbook/examples/codex/using_goals_in_codex
+
+**Estándares**
+- Model Context Protocol. *Specification 2026-07-28.* https://modelcontextprotocol.io/specification/2026-07-28
+- Anthropic. *Donating Agent Skills to the Agentic AI Foundation.* https://www.anthropic.com/news/donating-agent-skills-to-the-agentic-ai-foundation
+- Agent Skills. *Specification.* https://github.com/agentskills/agentskills
+- OpenTelemetry. *Semantic Conventions for Generative AI systems* (estado Development). https://opentelemetry.io/docs/specs/semconv/gen-ai/
+- Agent Trace. *Open specification for AI code attribution.* https://github.com/cursor/agent-trace
 - W3C. *Web Content Accessibility Guidelines (WCAG) 2.2.* https://www.w3.org/TR/WCAG22/
 - Apache Software Foundation. *Apache License 2.0.* https://www.apache.org/licenses/LICENSE-2.0
+
+**Runtime**
+- Node.js. *Releases.* https://nodejs.org/about/previous-releases
+- Node.js. *SQLite* (estado *release candidate* en v26). https://nodejs.org/api/sqlite.html
+- Node.js. *Single executable applications.* https://nodejs.org/api/single-executable-applications.html
+- Anthropic. *Anthropic acquires Bun as Claude Code reaches $1B milestone.* https://www.anthropic.com/news/anthropic-acquires-bun-as-claude-code-reaches-usd1b-milestone

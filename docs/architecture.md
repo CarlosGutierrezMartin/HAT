@@ -20,6 +20,9 @@ flowchart LR
   CX -- "hook: JSON" --> HK
   HK -- "POST /api/ingest" --> SV
   OT["Agent OpenTelemetry (optional)"] -- "POST /v1/logs, /v1/traces" --> SV
+  IM["hat import"] -- "POST /api/ingest (mode: import)" --> SV
+  CC -. "session files" .-> IM
+  CX -. "session files" .-> IM
   HK -. "server unreachable" .-> SP
   SP -. "ingested on startup" .-> SV
   SV --> DB
@@ -38,15 +41,22 @@ flowchart LR
    assigns `seq`, appends the event to the hash-chained log (RFC 8785 JCS,
    ADR 0014), updates projections and notifies the dashboard over SSE.
 5. On startup the server ingests any pending spool in order.
+6. `hat import` reads the agents' own session files (Claude Code transcripts,
+   Codex rollouts), turns them into the same drafts with `capture:
+   "transcript"` and deterministic IDs, and posts them with `mode: "import"`.
+   The server skips imported events for runs that hooks captured (ADR 0028).
+
+Every event carries its capture channel (`hook`, `transcript`, `otel`, `user`,
+`hat`), so metrics can always tell observed facts from reconstructed ones.
 
 ## Packages
 
 | Package | Responsibility |
 |---|---|
 | `@hat/core` | Event schema (Zod 4), enums, API contract, JCS, hash chain (`/chain`), redaction, capture levels, upcasters, board rules, safe file editing (`/files`), install contract (`/install`), pure-JS SHA-256 |
-| `@hat/store` | `node:sqlite`, migrations, append-only log with triggers, idempotent append, verify, projections, rebuild, metrics, harness blobs |
-| `@hat/adapter-claude-code` | Claude Code normalization (real fixtures), settings and local-plugin installers |
-| `@hat/adapter-codex` | Codex normalization (validated against the official schemas), `hooks.json` installer |
+| `@hat/store` | `node:sqlite`, migrations, append-only log with triggers, idempotent append, verify, projections, rebuild, metrics, recurring failures, harness blobs |
+| `@hat/adapter-claude-code` | Claude Code normalization (real fixtures), transcript importer, settings and local-plugin installers |
+| `@hat/adapter-codex` | Codex normalization (validated against the official schemas), rollout importer, `hooks.json` installer |
 | `@hat/capture` | Hook runtime: project and Git detection without spawning `git`, harness snapshot, delivery with spool fallback |
 | `@hat/server` | Fastify API, SSE, token and Host/Origin checks, spool drain, OTLP/HTTP JSON receiver, static dashboard |
 | `@hat/web` | React dashboard |

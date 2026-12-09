@@ -2,7 +2,7 @@
 
 [Español](user-guide.es.md)
 
-HAT observes Claude Code and Codex through their hooks and shows what they do
+HAT observes Claude Code and Codex through their hooks and session files, and shows what they do
 on a local dashboard. Nothing leaves your machine and HAT never calls an LLM.
 
 ## Requirements
@@ -52,9 +52,39 @@ If the server is not running, hooks write events to `~/.hat/spool/` and HAT
 ingests them the next time it starts: nothing is lost, but the board only
 catches up then.
 
-## 3. Use it
+## 3. Import your past sessions
 
-- **Overview:** what needs you, what is in progress, what finished recently.
+```sh
+hat import                     # last 30 days, Claude Code and Codex
+hat import --since 90          # or --since all
+hat import --agent codex       # one agent only
+hat import --dry-run           # count what would be imported, import nothing
+```
+
+HAT reads the session files the agents already keep (`~/.claude/projects/`,
+or `CLAUDE_CONFIG_DIR`; `~/.codex/sessions/`, or `CODEX_HOME`). It starts the
+server if needed, applies the same capture level and secret redaction as
+live capture, and never changes those files.
+
+- **Safe to repeat.** Each imported event gets an ID derived from its session,
+  so a second import adds nothing. Sessions HAT already captured with hooks
+  are skipped, so nothing is counted twice.
+- **Tokens included.** Imported runs show token usage per model call, without
+  setting up OpenTelemetry.
+- **Format changes are reported.** These files are not a public API. If an
+  agent update writes records HAT does not know, `hat import` lists them
+  instead of failing; please open an issue with that line.
+- Imported runs have less detail than hooked ones (no permission prompts,
+  approximate tool timing). Each event records its source
+  (`capture: "transcript"`), visible in the raw JSON.
+
+## 4. Use it
+
+- **Overview:** what needs you, what is in progress, what finished recently,
+  and **recurring failures**: tool failures that repeat across runs in the
+  last 30 days, grouped by tool and message (paths, IDs and numbers masked).
+  Each one says whether it still happens on the current harness or has not
+  come back since the harness changed.
 - **Board:** one card per task. HAT creates a task per agent session, titled
   with its first prompt. Use each card's actions button to mark it done, drop
   it or reopen it (no dragging needed). Create your own tasks with "New task".
