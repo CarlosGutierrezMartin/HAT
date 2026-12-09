@@ -6,6 +6,7 @@ import {
   type CaptureContext,
   field,
   int,
+  portablePath,
   rawWithoutContent,
   str,
 } from "@hat/core/adapter";
@@ -29,6 +30,8 @@ export const HOOK_EVENTS = [
   "SubagentStart",
   "SubagentStop",
   "PostCompact",
+  "InstructionsLoaded",
+  "ConfigChange",
 ] as const;
 
 export const HARNESS_FILES = [
@@ -136,6 +139,27 @@ export function normalize(nativeEvent: string, p: unknown, ctx: CaptureContext):
       const trigger = str(p, "trigger");
       return one("context.compacted", {
         trigger: trigger === "manual" || trigger === "auto" ? trigger : undefined,
+      });
+    }
+    case "InstructionsLoaded": {
+      // One hook call per file (https://code.claude.com/docs/en/hooks#instructionsloaded).
+      const path = str(p, "file_path");
+      if (!path) return [];
+      return one("instructions.loaded", {
+        files: [
+          compact({
+            path: portablePath(path, ctx),
+            memoryType: str(p, "memory_type")?.slice(0, 500),
+            loadReason: str(p, "load_reason")?.slice(0, 500),
+          }),
+        ],
+      });
+    }
+    case "ConfigChange": {
+      const path = str(p, "file_path");
+      return one("config.changed", {
+        source: (str(p, "source") ?? "unknown").slice(0, 500),
+        path: path ? portablePath(path, ctx) : undefined,
       });
     }
     default:

@@ -1,9 +1,11 @@
 import {
+  type ApiFailurePattern,
   type BoardColumn,
   type BoardThresholds,
   boardColumn,
   canonicalize,
   DEFAULT_BOARD_THRESHOLDS,
+  failureSignature,
   type HatEvent,
   type HatEventDraft,
   hatEventDraftSchema,
@@ -171,6 +173,25 @@ export class EventStore {
     });
   }
 
+  /**
+   * True when hooks captured part of this run. Importers skip such runs
+   * (ADR 0028): live capture wins, so a session is never counted twice.
+   */
+  runHasLiveCapture(runId: string): boolean {
+    return (
+      this.#db
+        .prepare(
+          `SELECT 1 FROM events
+           WHERE run_id = ?
+             AND type <> 'usage.reported'
+             AND json_extract(body, '$.source') IN ('claude-code', 'codex')
+             AND COALESCE(json_extract(body, '$.capture'), 'hook') = 'hook'
+           LIMIT 1`,
+        )
+        .get(runId) !== undefined
+    );
+  }
+
   /** Stored events in `seq` order, upcast to the current schema. */
   *iterate(): Generator<HatEvent> {
     for (const row of this.#db.prepare("SELECT body FROM events ORDER BY seq").iterate()) {
@@ -311,6 +332,87 @@ export class EventStore {
       .prepare("SELECT content FROM harness_blobs WHERE sha256 = ?")
       .get(sha256) as { content: string } | undefined;
     return row?.content ?? null;
+  }
+
+  /**
+   * Tool failures that happened in at least `minRuns` runs since `since`,
+   * grouped by deterministic signature and related to the harness snapshots
+   * of those runs. User interrupts are not failures and are left out.
+   */
+  recurringFailures(
+    projectId: string,
+    options: { since: string; minRuns?: number; limit?: number },
+  ): ApiFailurePattern[] {
+    const minRuns = options.minRuns ?? 2;
+    const current = (
+      this.#db
+        .prepare(
+          `SELECT harness_snapshot_id AS id FROM runs
+           WHERE project_id = ? AND harness_snapshot_id IS NOT NULL
+           ORDER BY started_at DESC LIMIT 1`,
+        )
+        .get(projectId) as { id: string } | undefined
+    )?.id;
+    const rows = this.#db
+      .prepare(
+        `SELECT e.run_id AS runId, e.occurred_at AS at, e.body AS body,
+                r.harness_snapshot_id AS harness
+         FROM events e LEFT JOIN runs r ON r.id = e.run_id
+         WHERE e.project_id = ? AND e.type = 'tool.failed' AND e.occurred_at >= ?
+         ORDER BY e.occurred_at, e.seq`,
+      )
+      .all(projectId, options.since) as {
+      runId: string | null;
+      at: string;
+      body: string;
+      harness: string | null;
+    }[];
+    const groups = new Map<
+      string,
+      ApiFailurePattern & { runSet: Set<string>; harnessSet: Set<string>; current: boolean }
+    >();
+    for (const row of rows) {
+      const payload = (JSON.parse(row.body) as { payload?: Record<string, unknown> }).payload ?? {};
+      if (payload.isInterrupt === true) continue;
+      const toolName = typeof payload.toolName === "string" ? payload.toolName : "unknown";
+      const error = typeof payload.error === "string" ? payload.error : undefined;
+      const sig = failureSignature(toolName, error);
+      let g = groups.get(sig.signature);
+      if (!g) {
+        g = {
+          ...sig,
+          occurrences: 0,
+          runs: 0,
+          firstSeenAt: row.at,
+          lastSeenAt: row.at,
+          lastRunId: row.runId ?? "",
+          harnessVersions: 0,
+          onCurrentHarness: null,
+          runSet: new Set(),
+          harnessSet: new Set(),
+          current: false,
+        };
+        groups.set(sig.signature, g);
+      }
+      g.occurrences++;
+      g.lastSeenAt = row.at;
+      if (row.runId) {
+        g.runSet.add(row.runId);
+        g.lastRunId = row.runId;
+      }
+      if (row.harness) g.harnessSet.add(row.harness);
+      if (current && row.harness === current) g.current = true;
+    }
+    return [...groups.values()]
+      .filter((g) => g.runSet.size >= minRuns)
+      .map(({ runSet, harnessSet, current: seen, ...g }) => ({
+        ...g,
+        runs: runSet.size,
+        harnessVersions: harnessSet.size,
+        onCurrentHarness: current ? seen : null,
+      }))
+      .sort((a, b) => b.runs - a.runs || b.lastSeenAt.localeCompare(a.lastSeenAt))
+      .slice(0, options.limit ?? 10);
   }
 
   /** Metrics computed from the run's events (brief §16). */

@@ -109,6 +109,34 @@ export interface ApiProject {
   tasks: { total: number; accepted: number; dropped: number };
 }
 
+/** A tool failure that keeps coming back, grouped by `failureSignature`. */
+export interface ApiFailurePattern {
+  signature: string;
+  toolName: string;
+  /** Masked message, the same for every occurrence. Empty when not captured. */
+  pattern: string;
+  occurrences: number;
+  /** Distinct runs it happened in. */
+  runs: number;
+  firstSeenAt: string;
+  lastSeenAt: string;
+  lastRunId: string;
+  /** Distinct harness snapshots of those runs. */
+  harnessVersions: number;
+  /**
+   * Whether it happened in a run on the project's current harness snapshot:
+   * false means it has not come back since the harness changed. Null when the
+   * project has no harness snapshots.
+   */
+  onCurrentHarness: boolean | null;
+}
+
+export interface ApiFailures {
+  projectId: string;
+  since: string;
+  patterns: ApiFailurePattern[];
+}
+
 export interface ApiRunDetail {
   run: ApiRun;
   task: { id: string; title: string | null; origin: string } | null;

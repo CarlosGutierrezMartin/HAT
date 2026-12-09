@@ -88,3 +88,37 @@ Run `hat fixtures disable` and delete `~/.hat/fixtures/`.
 Open a pull request that adds the files to `fixtures/<agent>/` and states the
 agent version (`claude --version`, `codex --version`) and the operating system.
 Maintainers then add adapter tests for them and update S1.
+
+## Session files (transcripts and rollouts)
+
+`hat import` reads the session files Claude Code and Codex keep on disk
+([ADR 0028](adr/0028-session-import.md)). Their format is not a documented
+API, so each parser is versioned and tested against real sessions in:
+
+- `fixtures/claude-code/transcripts/<claude version>/session.jsonl`, with its
+  `session/subagents/agent-<id>.jsonl` and `.meta.json`;
+- `fixtures/codex/rollouts/<codex version>/rollout.jsonl` (and
+  `subagent-rollout.jsonl` for a subagent thread).
+
+Session files hold your prompts, code and command output, so they go through
+a stricter, structural anonymizer that keeps the shape and drops the content:
+
+```sh
+node scripts/anonymize-session.mjs <session.jsonl> <out.jsonl> --max-lines 400
+```
+
+It keeps record kinds, roles, tool names, versions, enums, numbers and
+booleans; replaces every other string with `text-<length>`; maps IDs to
+stable fakes; rewrites paths, including paths used as object keys; and moves
+timestamps to 2026-01-01 keeping their spacing. Then:
+
+1. Give the file its own ID namespace (replace `00000000-0000-4000-8000-` with
+   `00000000-0000-4000-8<version digits>-`) so fixtures never share a run.
+2. Search it for your user name, e-mail, home directory and project names:
+   `grep -iE 'yourname|@|/Users/|/home/<you>' out.jsonl` must find nothing.
+3. Add a test that pins the event counts and `stats.unknown` (see
+   `packages/adapters/*/src/{transcript,rollout}.test.ts`).
+
+When an agent release changes the format, `hat import` reports the unknown
+record kinds. Capture a session with that version, add it as a new fixture
+folder, and bump the parser version if the mapping changes.

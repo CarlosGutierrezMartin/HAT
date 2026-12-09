@@ -74,3 +74,17 @@ export function monotonicUlid(random: RandomSource = defaultRandom): (now?: numb
 }
 
 export const ulid = monotonicUlid();
+
+/**
+ * A ULID derived from a time and a stable key: the same inputs always give
+ * the same ID. Importers use it so that importing a session twice stores each
+ * event once (the store ignores a second event with the same ID).
+ */
+export function deterministicUlid(time: number, key: string, hash: (s: string) => string): string {
+  const hex = hash(key);
+  let random = "";
+  for (let i = 0; i < RANDOM_LENGTH; i++) {
+    random += ALPHABET.charAt(Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16) % 32);
+  }
+  return encodeTime(Math.max(0, Math.min(MAX_TIME, Math.trunc(time)))) + random;
+}

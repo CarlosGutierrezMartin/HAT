@@ -3,6 +3,7 @@ import { extname, join, normalize, sep } from "node:path";
 import { normalizeRemote } from "@hat/capture";
 import {
   type ApiBoard,
+  type ApiFailures,
   type ApiHealth,
   type ApiStreamEvent,
   createGoalSchema,
@@ -28,6 +29,9 @@ import { usageFromLogs, usageFromTraces } from "./otlp.ts";
 import { hostAllowed, originAllowed, tokenFromHeaders, tokenMatches } from "./security.ts";
 import { SseHub } from "./sse.ts";
 
+/** Window for the recurring-failures panel unless the client asks for another. */
+const FAILURE_WINDOW_DAYS = 30;
+
 export interface AppOptions {
   store: EventStore;
   home: string;
@@ -49,6 +53,8 @@ export interface HatApp {
   ingest: (batch: unknown) => {
     accepted: number;
     duplicates: number;
+    /** Imported events dropped because hooks already captured their run. */
+    skipped: number;
     rejected: { index: number; error: string }[];
   };
 }
@@ -107,8 +113,20 @@ export function createApp(options: AppOptions): HatApp {
     if (batch.blobs?.length) store.putBlobs(batch.blobs);
     let accepted = 0;
     let duplicates = 0;
+    let skipped = 0;
     const rejected: { index: number; error: string }[] = [];
+    const live = new Map<string, boolean>();
+    const capturedLive = (draft: unknown): boolean => {
+      const runId = (draft as { runId?: unknown } | null)?.runId;
+      if (batch.mode !== "import" || typeof runId !== "string") return false;
+      if (!live.has(runId)) live.set(runId, store.runHasLiveCapture(runId));
+      return live.get(runId) === true;
+    };
     batch.events.forEach((draft, index) => {
+      if (capturedLive(draft)) {
+        skipped++;
+        return;
+      }
       try {
         if (append(draft).duplicate) duplicates++;
         else accepted++;
@@ -119,7 +137,7 @@ export function createApp(options: AppOptions): HatApp {
         });
       }
     });
-    return { accepted, duplicates, rejected };
+    return { accepted, duplicates, skipped, rejected };
   };
 
   const settingsPath = homePath(home, "config");
@@ -142,6 +160,7 @@ export function createApp(options: AppOptions): HatApp {
       schemaVersion: 1,
       occurredAt: now().toISOString(),
       source: "user",
+      capture: "user",
       projectId,
       ...ids,
       type,
@@ -197,6 +216,15 @@ export function createApp(options: AppOptions): HatApp {
       columns[card.column].push(card);
     }
     return { projectId: id, columns, goals: store.goals(id) };
+  });
+
+  app.get("/api/projects/:id/failures", async (req): Promise<ApiFailures> => {
+    const { id } = req.params as { id: string };
+    const { days } = req.query as { days?: string };
+    const n = Number.parseInt(days ?? "", 10);
+    const window = Number.isFinite(n) && n > 0 && n <= 3650 ? n : FAILURE_WINDOW_DAYS;
+    const since = new Date(Date.now() - window * 86_400_000).toISOString();
+    return { projectId: id, since, patterns: store.recurringFailures(id, { since }) };
   });
 
   app.get("/api/runs/:id", async (req) => {

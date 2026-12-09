@@ -80,6 +80,51 @@ describe("Claude Code normalization (real fixtures)", () => {
     });
   });
 
+  it("records the effective harness: loaded instructions and config changes", () => {
+    // Fields from https://code.claude.com/docs/en/hooks (InstructionsLoaded, ConfigChange).
+    const where = { ...ctx(), projectRoot: "/repo", homeDir: "/home/me" };
+    const base = { session_id: "s1", cwd: "/repo" };
+    expect(
+      normalize(
+        "InstructionsLoaded",
+        {
+          ...base,
+          file_path: "/repo/packages/web/CLAUDE.md",
+          memory_type: "Project",
+          load_reason: "nested_traversal",
+        },
+        where,
+      )[0],
+    ).toMatchObject({
+      type: "instructions.loaded",
+      payload: {
+        files: [
+          { path: "packages/web/CLAUDE.md", memoryType: "Project", loadReason: "nested_traversal" },
+        ],
+      },
+    });
+    expect(
+      normalize(
+        "InstructionsLoaded",
+        { ...base, file_path: "/home/me/.claude/CLAUDE.md" },
+        where,
+      )[0]?.payload,
+    ).toEqual({ files: [{ path: "~/.claude/CLAUDE.md" }] });
+    expect(normalize("InstructionsLoaded", base, where)).toEqual([]);
+
+    expect(
+      normalize(
+        "ConfigChange",
+        { ...base, source: "project_settings", file_path: "/repo/.claude/settings.json" },
+        where,
+      )[0],
+    ).toMatchObject({
+      type: "config.changed",
+      payload: { source: "project_settings", path: ".claude/settings.json" },
+    });
+    expect(normalize("ConfigChange", base, where)[0]?.payload).toEqual({ source: "unknown" });
+  });
+
   it("ignores unknown events and survives garbage", () => {
     expect(normalize("FutureEvent", {}, ctx())).toEqual([]);
     const [draft] = normalize("PreToolUse", null, ctx());

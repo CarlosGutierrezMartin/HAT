@@ -10,6 +10,13 @@ export const EVENT_SCHEMA_VERSION = 1;
 export const EVENT_SOURCES = ["claude-code", "codex", "user", "hat"] as const;
 export type EventSource = (typeof EVENT_SOURCES)[number];
 
+/**
+ * Channel an event arrived through (brief v2 §11). Optional on events: events
+ * written before it existed came from hooks, the OTLP receiver or the user.
+ */
+export const CAPTURE_CHANNELS = ["hook", "transcript", "otel", "user", "hat"] as const;
+export type CaptureChannel = (typeof CAPTURE_CHANNELS)[number];
+
 /** Agents HAT observes (a subset of the event sources). */
 export const AGENT_IDS = ["claude-code", "codex"] as const;
 export type AgentId = (typeof AGENT_IDS)[number];
@@ -30,6 +37,8 @@ export const HAT_EVENT_TYPES = [
   "subagent.stopped",
   "context.compacted",
   "harness.snapshot",
+  "instructions.loaded",
+  "config.changed",
   "task.created",
   "task.updated",
   "task.accepted",

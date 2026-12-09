@@ -16,6 +16,10 @@ export interface CaptureContext {
   git?: GitInfo;
   captureLevel: CaptureLevel;
   agentVersion?: string;
+  /** Absolute project root, used to make captured paths relative. */
+  projectRoot?: string;
+  /** The user's home directory, used to write paths under it as `~/…`. */
+  homeDir?: string;
   /** Generates event IDs (ULIDs). */
   newId: () => string;
 }
@@ -95,4 +99,36 @@ export function rawWithoutContent(payload: unknown): unknown {
       ([key]) => !(RAW_DUPLICATE_KEYS as readonly string[]).includes(key),
     ),
   );
+}
+
+const toSlashes = (p: string) => p.replace(/\\/g, "/").replace(/\/+$/, "");
+/** Windows paths compare case-insensitively. */
+const comparable = (p: string) => (/^[a-z]:\//i.test(p) ? p.toLowerCase() : p);
+
+function under(path: string, base: string | undefined): string | undefined {
+  if (!base) return undefined;
+  const b = toSlashes(base);
+  if (!b) return undefined;
+  const [cp, cb] = [comparable(path), comparable(b)];
+  if (cp === cb) return "";
+  return cp.startsWith(`${cb}/`) ? path.slice(b.length + 1) : undefined;
+}
+
+/**
+ * Makes an absolute path from an agent payload safe to store and share:
+ * relative to the project root when inside it, `~/…` when inside the user's
+ * home, and only the file name otherwise. Never leaks the user name through
+ * the home directory. Relative input paths are returned with `/` separators.
+ */
+export function portablePath(
+  path: string,
+  ctx: Pick<CaptureContext, "projectRoot" | "homeDir">,
+): string {
+  const p = toSlashes(path);
+  if (!/^(\/|[a-z]:\/)/i.test(p)) return p;
+  const inProject = under(p, ctx.projectRoot);
+  if (inProject !== undefined) return inProject || ".";
+  const inHome = under(p, ctx.homeDir);
+  if (inHome !== undefined) return `~/${inHome}`;
+  return p.slice(p.lastIndexOf("/") + 1);
 }

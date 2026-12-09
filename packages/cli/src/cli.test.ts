@@ -1,8 +1,17 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { verifyChain } from "@hat/core/chain";
 import { ulid } from "@hat/core/ulid";
+import { startServer } from "@hat/server";
 import { DATABASE_FILENAME, EventStore } from "@hat/store";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import pkg from "../package.json" with { type: "json" };
@@ -105,7 +114,7 @@ describe("hat init / uninstall (settings mode)", () => {
     expect(status.out).toContain("Hooks: Codex (hooks-json, user scope)");
 
     const doctor = await hat(["doctor"]);
-    expect(doctor.out).toContain("Claude Code: 13 hooks installed.");
+    expect(doctor.out).toContain("Claude Code: 15 hooks installed.");
     expect(doctor.out).toContain("Codex: 11 hooks installed.");
 
     const uninstall = await hat(["uninstall"]);
@@ -133,6 +142,18 @@ describe("hat init / uninstall (settings mode)", () => {
     const doctor = await hat(["doctor"]);
     expect(doctor.code).toBe(1);
     expect(doctor.err).toContain("no longer exists");
+  });
+
+  it("doctor reports managed settings that only allow managed hooks", async () => {
+    mkdirSync(join(userHome, ".claude"), { recursive: true });
+    await hat(["init", "--agent", "claude-code"]);
+    const managedSettingsPath = join(root, "managed-settings.json");
+    const doctor = () => hat(["doctor"], { overrides: { managedSettingsPath } });
+    expect((await doctor()).err).not.toContain("allowManagedHooksOnly");
+    writeFileSync(managedSettingsPath, JSON.stringify({ allowManagedHooksOnly: true }));
+    const blocked = await doctor();
+    expect(blocked.code).toBe(1);
+    expect(blocked.err).toContain("allowManagedHooksOnly");
   });
 });
 
@@ -496,5 +517,66 @@ describe("hat doctor --report", () => {
     expect(report).not.toContain(userHome);
     expect(report).not.toContain(JSON.stringify(userHome).slice(1, -1));
     expect(report).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz0123456789");
+  });
+});
+
+describe("hat import", () => {
+  const FIXTURES = join(import.meta.dirname, "../../../fixtures");
+  const place = (from: string, to: string) => {
+    mkdirSync(dirname(to), { recursive: true });
+    copyFileSync(join(FIXTURES, from), to);
+  };
+  const env = () => ({
+    CLAUDE_CONFIG_DIR: join(userHome, "claude"),
+    CODEX_HOME: join(userHome, "codex"),
+  });
+  beforeEach(() => {
+    const claude = join(userHome, "claude", "projects", "-home-user-project");
+    const session = "00000000-0000-4000-8321-000000000001";
+    place("claude-code/transcripts/2.1.321/session.jsonl", join(claude, `${session}.jsonl`));
+    for (const ext of ["jsonl", "meta.json"]) {
+      place(
+        `claude-code/transcripts/2.1.321/session/subagents/agent-fixture01.${ext}`,
+        join(claude, session, "subagents", `agent-fixture01.${ext}`),
+      );
+    }
+    const codex = join(userHome, "codex", "sessions", "2026", "01", "01");
+    place("codex/rollouts/0.154.0/rollout.jsonl", join(codex, "rollout-a.jsonl"));
+    place("codex/rollouts/0.156.1/subagent-rollout.jsonl", join(codex, "rollout-b.jsonl"));
+  });
+
+  it("previews with --dry-run and rejects an unknown agent", async () => {
+    const preview = await hat(["import", "--dry-run"], { env: env() });
+    expect(preview.code).toBe(0);
+    expect(preview.out).toContain("Found 3 sessions with 184 events (last 30 days).");
+    expect(existsSync(join(hatHome, DATABASE_FILENAME))).toBe(false);
+    const claudeOnly = await hat(["import", "--dry-run", "--agent", "claude-code"], { env: env() });
+    expect(claudeOnly.out).toContain("Found 1 sessions with 152 events");
+    expect((await hat(["import", "--agent", "cursor"], { env: env() })).code).toBe(2);
+  });
+
+  it("imports into a running server once, keeping the chain valid", async () => {
+    const web = join(root, "web");
+    mkdirSync(web, { recursive: true });
+    writeFileSync(join(web, "index.html"), "<!doctype html>");
+    const server = await startServer({
+      home: hatHome,
+      version: "0.0.0-test",
+      port: 0,
+      webRoot: web,
+    });
+    try {
+      const first = await hat(["import"], { env: env() });
+      expect(first.code).toBe(0);
+      expect(first.out).toContain("Imported 184 new events. Already imported: 0.");
+      const again = await hat(["import"], { env: env() });
+      expect(again.out).toContain("Imported 0 new events. Already imported: 184.");
+      expect(server.store.verify().ok).toBe(true);
+      // The Codex subagent lands on its parent's run.
+      const parent = server.store.events({ runId: "00000000-0000-4000-8154-000000000001" });
+      expect(parent.map((e) => e.type)).toContain("subagent.started");
+    } finally {
+      await server.close();
+    }
   });
 });

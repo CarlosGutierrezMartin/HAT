@@ -2,8 +2,8 @@
 
 [English](user-guide.md)
 
-HAT observa Claude Code y Codex a través de sus hooks y muestra lo que hacen en
-un dashboard local. Nada sale de tu máquina y HAT nunca llama a un LLM.
+HAT observa Claude Code y Codex a través de sus hooks y sus ficheros de sesión, y
+muestra lo que hacen en un dashboard local. Nada sale de tu máquina y HAT nunca llama a un LLM.
 
 ## Requisitos
 
@@ -52,9 +52,41 @@ Si el servidor no está en marcha, los hooks guardan los eventos en
 `~/.hat/spool/` y HAT los ingiere al arrancar: no se pierde nada, pero el
 tablero no se pone al día hasta entonces.
 
-## 3. Úsalo
+## 3. Importa tus sesiones pasadas
 
-- **Resumen:** qué te necesita, qué está en curso y qué terminó hace poco.
+```sh
+hat import                     # últimos 30 días, Claude Code y Codex
+hat import --since 90          # o --since all
+hat import --agent codex       # solo un agente
+hat import --dry-run           # cuenta lo que se importaría, sin importar nada
+```
+
+HAT lee los ficheros de sesión que ya guardan los agentes
+(`~/.claude/projects/`, o `CLAUDE_CONFIG_DIR`; `~/.codex/sessions/`, o
+`CODEX_HOME`). Arranca el servidor si hace falta, aplica el mismo nivel de
+captura y la misma redacción de secretos que la captura en vivo, y nunca
+modifica esos ficheros.
+
+- **Se puede repetir.** Cada evento importado recibe un ID derivado de su
+  sesión, así que una segunda importación no añade nada. Las sesiones que HAT
+  ya capturó con hooks se omiten, para no contar nada dos veces.
+- **Con tokens.** Los runs importados muestran el uso de tokens de cada
+  llamada al modelo, sin configurar OpenTelemetry.
+- **Avisa de cambios de formato.** Estos ficheros no son una API pública. Si
+  una actualización del agente escribe registros que HAT no conoce,
+  `hat import` los enumera en lugar de fallar; abre una incidencia con esa
+  línea.
+- Los runs importados tienen menos detalle que los capturados con hooks (sin
+  peticiones de permiso, tiempos de herramienta aproximados). Cada evento
+  guarda su origen (`capture: "transcript"`), visible en el JSON crudo.
+
+## 4. Úsalo
+
+- **Resumen:** qué te necesita, qué está en curso, qué terminó hace poco y los
+  **fallos recurrentes**: fallos de herramientas que se repiten entre runs en
+  los últimos 30 días, agrupados por herramienta y mensaje (con rutas, IDs y
+  números enmascarados). Cada uno indica si sigue ocurriendo con el harness
+  actual o si no ha vuelto desde que cambió el harness.
 - **Tablero:** una tarjeta por tarea. HAT crea una tarea por sesión del agente,
   titulada con su primer prompt. Con el botón de acciones de cada tarjeta puedes
   marcarla como hecha, descartarla o reabrirla (sin arrastrar). Crea tus propias

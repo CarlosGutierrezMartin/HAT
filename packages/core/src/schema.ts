@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  CAPTURE_CHANNELS,
   CAPTURE_LEVELS,
   EVENT_SCHEMA_VERSION,
   EVENT_SOURCES,
@@ -108,6 +109,33 @@ export const payloadSchemas = {
       }),
     ),
   }),
+  /**
+   * Instruction files the agent actually loaded into context (brief v2 §20:
+   * the effective harness, as opposed to the files present on disk). Paths are
+   * relative to the project root, or start with `~/` for files in the user's
+   * home; anything else keeps only its file name.
+   */
+  "instructions.loaded": z.object({
+    files: z
+      .array(
+        z.object({
+          path: z.string().max(1000),
+          /** Claude Code `memory_type`: User, Project, Local or Managed. */
+          memoryType: shortText.optional(),
+          /** Claude Code `load_reason`, for example `session_start` or `path_glob_match`. */
+          loadReason: shortText.optional(),
+          sha256: hashHex.optional(),
+          size: count.optional(),
+        }),
+      )
+      .max(500),
+  }),
+  /** A configuration source changed during a session (Claude Code `ConfigChange`). */
+  "config.changed": z.object({
+    /** For example `user_settings`, `project_settings` or `skills`. */
+    source: shortText,
+    path: z.string().max(1000).optional(),
+  }),
   "task.created": z.object({
     title: shortText,
   }),
@@ -161,6 +189,8 @@ const draftBase = {
   goalId: z.string().min(1).optional(),
   git: gitInfoSchema.optional(),
   captureLevel: z.enum(CAPTURE_LEVELS).optional(),
+  /** How the event reached HAT (ADR 0028). Absent on events from before 0.1.0. */
+  capture: z.enum(CAPTURE_CHANNELS).optional(),
   raw: z.unknown().optional(),
 };
 

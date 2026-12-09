@@ -16,6 +16,7 @@
     "commands": {
       "setup": "Guided installation (recommended)",
       "init": "Install HAT hooks for detected agents",
+      "import": "Import recent Claude Code and Codex sessions from their local files",
       "start": "Start the local server and open the dashboard",
       "stop": "Stop the local server",
       "service": "Start the server at login (install|uninstall)",
@@ -90,6 +91,7 @@
       "launcherOk": "Hook launcher is up to date.",
       "hooksMissing": "{{agent}}: HAT hooks not found in {{path}}. Run \"hat init\" again.",
       "nodeMoved": "{{agent}}: the Node.js path used by the hooks no longer exists ({{path}}). Run \"hat init\" again.",
+      "managedHooksOnly": "Claude Code: managed settings at {{path}} set allowManagedHooksOnly, so HAT's hooks never run. Ask your administrator to add HAT as a managed hook, or use \"hat import\" to read past sessions.",
       "hooksOk": "{{agent}}: {{count}} hooks installed.",
       "codexTrust": "Codex: make sure the HAT hooks are trusted in Codex, or they will not run.",
       "serverOk": "Server reachable ({{events}} events).",
@@ -202,6 +204,16 @@
       "notOnPath": "\"hat\" is not on your PATH yet. Add npm's global bin folder ({{path}}/bin) to PATH, or open a new terminal.",
       "failed": "That step failed. Full log: {{path}}",
       "eacces": "npm could not write to its global folder (EACCES). Use a Node version manager (nvm, fnm, Volta) or set an npm prefix in your home directory, then retry."
+    },
+    "import": {
+      "found": "Found {{sessions}} sessions with {{events}} events ({{since}}).",
+      "days": "last {{count}} days",
+      "allTime": "all history",
+      "done": "Imported {{accepted}} new events. Already imported: {{duplicates}}. Skipped because hooks captured them: {{skipped}}.",
+      "rejected": "{{count}} events were rejected; see ~/.hat/logs/server.log.",
+      "noServer": "Could not reach or start the HAT server. Run \"hat start\" and try again.",
+      "badAgent": "Unknown agent \"{{agent}}\". Use claude-code or codex.",
+      "drift": "Records this HAT version does not recognize: {{kinds}}. Malformed lines: {{malformed}}. The agent may have changed its session format; please report it."
     }
   },
   "web": {
@@ -268,6 +280,8 @@
       "subagent_stopped": "Subagent finished",
       "context_compacted": "Context compacted",
       "harness_snapshot": "Harness snapshot",
+      "instructions_loaded": "Instructions loaded",
+      "config_changed": "Configuration changed",
       "task_created": "Task created",
       "task_updated": "Task renamed",
       "task_accepted": "Task accepted",
@@ -298,7 +312,15 @@
       "nothingNeeded": "Nothing is waiting for you.",
       "nothingRecent": "No finished runs yet.",
       "openBoard": "Open the board",
-      "acceptance": "Accepted vs dropped"
+      "acceptance": "Accepted vs dropped",
+      "failures": "Recurring failures",
+      "failuresHint": "Tool failures that repeat across runs in the last {{days}} days, grouped by the same tool and message.",
+      "failuresEmpty": "No failure has repeated in the last {{days}} days.",
+      "failureStats": "{{runs}} runs · {{count}} times · last {{when}}",
+      "failureNoMessage": "No message captured",
+      "failureCurrent": "Still happening on the current harness",
+      "failureGone": "Not seen since the harness changed",
+      "failureLastRun": "Open the last run"
     },
     "board": {
       "title": "Board",

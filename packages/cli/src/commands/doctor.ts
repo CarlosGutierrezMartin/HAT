@@ -13,6 +13,18 @@ export type Check = [Level, string];
 const MIN_NODE = [22, 13];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/**
+ * Claude Code's managed settings file per OS
+ * (https://code.claude.com/docs/en/settings#settings-files). With
+ * `allowManagedHooksOnly` set there, user, project and plugin hooks never run,
+ * so HAT would capture nothing without any visible error.
+ */
+export function claudeManagedSettingsPath(platform: NodeJS.Platform): string {
+  if (platform === "darwin") return "/Library/Application Support/ClaudeCode/managed-settings.json";
+  if (platform === "win32") return "C:\\Program Files\\ClaudeCode\\managed-settings.json";
+  return "/etc/claude-code/managed-settings.json";
+}
+
 function safeCount(count: () => number): number {
   try {
     return count();
@@ -111,6 +123,19 @@ export async function runChecks(ctx: CliContext): Promise<Check[]> {
       else add("ok", "hooksOk", { agent, count: ours.length });
     }
     if (record.agent === "codex") add("warn", "codexTrust");
+  }
+
+  if (records.some((r) => r.agent === "claude-code")) {
+    const managed = ctx.managedSettingsPath ?? claudeManagedSettingsPath(ctx.platform);
+    try {
+      const settings = JSON.parse(readFileSync(managed, "utf8")) as {
+        allowManagedHooksOnly?: unknown;
+      };
+      if (settings.allowManagedHooksOnly === true)
+        add("fail", "managedHooksOnly", { path: managed });
+    } catch {
+      // No managed settings: nothing blocks user hooks.
+    }
   }
 
   if (readServiceRecord(ctx.home)) add("ok", "serviceInstalled");
