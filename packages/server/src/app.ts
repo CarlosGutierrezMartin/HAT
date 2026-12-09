@@ -3,6 +3,7 @@ import { extname, join, normalize, sep } from "node:path";
 import { normalizeRemote } from "@hat/capture";
 import {
   type ApiBoard,
+  type ApiFailures,
   type ApiHealth,
   type ApiStreamEvent,
   createGoalSchema,
@@ -27,6 +28,9 @@ import type { z } from "zod";
 import { usageFromLogs, usageFromTraces } from "./otlp.ts";
 import { hostAllowed, originAllowed, tokenFromHeaders, tokenMatches } from "./security.ts";
 import { SseHub } from "./sse.ts";
+
+/** Window for the recurring-failures panel unless the client asks for another. */
+const FAILURE_WINDOW_DAYS = 30;
 
 export interface AppOptions {
   store: EventStore;
@@ -212,6 +216,15 @@ export function createApp(options: AppOptions): HatApp {
       columns[card.column].push(card);
     }
     return { projectId: id, columns, goals: store.goals(id) };
+  });
+
+  app.get("/api/projects/:id/failures", async (req): Promise<ApiFailures> => {
+    const { id } = req.params as { id: string };
+    const { days } = req.query as { days?: string };
+    const n = Number.parseInt(days ?? "", 10);
+    const window = Number.isFinite(n) && n > 0 && n <= 3650 ? n : FAILURE_WINDOW_DAYS;
+    const since = new Date(Date.now() - window * 86_400_000).toISOString();
+    return { projectId: id, since, patterns: store.recurringFailures(id, { since }) };
   });
 
   app.get("/api/runs/:id", async (req) => {

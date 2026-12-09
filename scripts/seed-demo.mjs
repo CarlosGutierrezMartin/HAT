@@ -106,6 +106,7 @@ run(
   "Write the migration for the invoices table",
   [
     ["Bash", "pnpm db:diff", true, 2100],
+    ["Bash", "pnpm test auth", false, 7600],
     ["Write", "migrations/0042_invoices.sql", true, 200],
   ],
   { type: "permission.requested", payload: { reason: "permission", toolName: "Bash" } },

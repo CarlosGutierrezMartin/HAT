@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { api } from "../api.ts";
+import { RecurringFailures } from "../components/RecurringFailures.tsx";
 import { ErrorState, Loading } from "../components/States.tsx";
 import { AgentName, ColumnBadge } from "../components/status.tsx";
 import { formatRelative } from "../format.ts";
@@ -98,6 +99,7 @@ export function ProjectHome() {
           cards={recent}
         />
       </div>
+      <RecurringFailures projectId={projectId} />
       <p className="mono text-sm text-muted">
         {t("web.project.acceptance")}: <span style={{ color: "var(--st-done)" }}>{accepted}</span>
         {" / "}

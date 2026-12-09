@@ -4,6 +4,7 @@ export * from "./api.ts";
 export * from "./board.ts";
 export * from "./capture.ts";
 export * from "./enums.ts";
+export * from "./failure.ts";
 export * from "./ingest.ts";
 export * from "./jcs.ts";
 export * from "./redact.ts";

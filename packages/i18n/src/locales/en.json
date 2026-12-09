@@ -312,7 +312,15 @@
       "nothingNeeded": "Nothing is waiting for you.",
       "nothingRecent": "No finished runs yet.",
       "openBoard": "Open the board",
-      "acceptance": "Accepted vs dropped"
+      "acceptance": "Accepted vs dropped",
+      "failures": "Recurring failures",
+      "failuresHint": "Tool failures that repeat across runs in the last {{days}} days, grouped by the same tool and message.",
+      "failuresEmpty": "No failure has repeated in the last {{days}} days.",
+      "failureStats": "{{runs}} runs · {{count}} times · last {{when}}",
+      "failureNoMessage": "No message captured",
+      "failureCurrent": "Still happening on the current harness",
+      "failureGone": "Not seen since the harness changed",
+      "failureLastRun": "Open the last run"
     },
     "board": {
       "title": "Board",

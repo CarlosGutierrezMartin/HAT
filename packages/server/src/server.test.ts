@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runHook } from "@hat/capture";
-import type { ApiBoard, ApiStreamEvent, HatEventDraft } from "@hat/core";
+import type { ApiBoard, ApiFailures, ApiStreamEvent, HatEventDraft } from "@hat/core";
 import { monotonicUlid } from "@hat/core/ulid";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { type RunningServer, startServer } from "./start.ts";
@@ -137,6 +137,21 @@ describe("HAT server", () => {
     expect(server.store.runHasLiveCapture("run-old")).toBe(false);
     expect(await post({ events: imported("run-live", 1) })).toMatchObject({ accepted: 1 });
     expect(server.store.verify().ok).toBe(true);
+  });
+
+  it("serves recurring failures per project", async () => {
+    const failed = (runId: string) =>
+      draft("tool.failed", { toolName: "Bash", error: `Exit code 1 in /tmp/${runId}` }, { runId });
+    await api("/api/ingest", {
+      method: "POST",
+      body: JSON.stringify({ events: [failed("run-a"), failed("run-b")] }),
+    });
+    const res = await json<ApiFailures>("/api/projects/p1/failures?days=7");
+    expect(res.patterns).toEqual([
+      expect.objectContaining({ toolName: "Bash", pattern: "Exit code <n> in <path>", runs: 2 }),
+    ]);
+    expect(Date.parse(res.since)).toBeGreaterThan(Date.now() - 8 * 86_400_000);
+    expect((await api("/api/projects/p1/failures", { token: null })).status).toBe(401);
   });
 
   it("serves the board and records human actions as user events", async () => {

@@ -312,7 +312,15 @@
       "nothingNeeded": "Nada está esperándote.",
       "nothingRecent": "Todavía no hay runs terminados.",
       "openBoard": "Abrir el tablero",
-      "acceptance": "Aceptadas frente a descartadas"
+      "acceptance": "Aceptadas frente a descartadas",
+      "failures": "Fallos recurrentes",
+      "failuresHint": "Fallos de herramientas que se repiten entre runs en los últimos {{days}} días, agrupados por herramienta y mensaje.",
+      "failuresEmpty": "Ningún fallo se ha repetido en los últimos {{days}} días.",
+      "failureStats": "{{runs}} runs · {{count}} veces · último {{when}}",
+      "failureNoMessage": "Sin mensaje capturado",
+      "failureCurrent": "Sigue ocurriendo con el harness actual",
+      "failureGone": "No ha vuelto desde que cambió el harness",
+      "failureLastRun": "Abrir el último run"
     },
     "board": {
       "title": "Tablero",
