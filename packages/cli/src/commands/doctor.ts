@@ -119,7 +119,14 @@ export async function runChecks(ctx: CliContext): Promise<Check[]> {
           .filter(Boolean),
       );
       const missing = [...nodes].filter((n) => !existsSync(n as string));
+      // A binary can exist and still not start: a Homebrew upgrade removes the
+      // libraries an old Cellar node links against, and every hook then dies
+      // before it can write to ~/.hat/logs.
+      const broken = [...nodes].filter(
+        (n) => existsSync(n as string) && ctx.run([n as string, "--version"], ctx.cwd).status !== 0,
+      );
       if (missing.length > 0) add("fail", "nodeMoved", { agent, path: missing.join(", ") });
+      else if (broken.length > 0) add("fail", "nodeBroken", { agent, path: broken.join(", ") });
       else add("ok", "hooksOk", { agent, count: ours.length });
     }
     if (record.agent === "codex") add("warn", "codexTrust");

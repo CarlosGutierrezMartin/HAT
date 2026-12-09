@@ -91,6 +91,7 @@
       "launcherOk": "El lanzador del hook está al día.",
       "hooksMissing": "{{agent}}: no se encuentran los hooks de HAT en {{path}}. Vuelve a ejecutar \"hat init\".",
       "nodeMoved": "{{agent}}: la ruta de Node.js que usan los hooks ya no existe ({{path}}). Vuelve a ejecutar \"hat init\".",
+      "nodeBroken": "{{agent}}: el binario de Node.js que usan los hooks no arranca ({{path}}), así que no se captura nada. Vuelve a ejecutar \"hat init\".",
       "managedHooksOnly": "Claude Code: la configuración gestionada en {{path}} activa allowManagedHooksOnly, así que los hooks de HAT nunca se ejecutan. Pide a tu administrador que añada HAT como hook gestionado, o usa \"hat import\" para leer sesiones pasadas.",
       "hooksOk": "{{agent}}: {{count}} hooks instalados.",
       "codexTrust": "Codex: asegúrate de que confías en los hooks de HAT desde Codex; si no, no se ejecutarán.",

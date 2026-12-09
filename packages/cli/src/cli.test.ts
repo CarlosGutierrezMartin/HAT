@@ -144,6 +144,20 @@ describe("hat init / uninstall (settings mode)", () => {
     expect(doctor.err).toContain("no longer exists");
   });
 
+  it("doctor reports hooks pointing to a Node binary that does not start", async () => {
+    mkdirSync(join(userHome, ".codex"), { recursive: true });
+    const node = join(root, "broken-node");
+    writeFileSync(node, "");
+    await hat(["init", "--agent", "codex"], { overrides: { nodePath: node } });
+    const run: CliContext["run"] = (argv) =>
+      argv[0] === node
+        ? { status: 134, stdout: "", stderr: "dyld: Library not loaded" }
+        : { status: 0, stdout: "", stderr: "" };
+    const doctor = await hat(["doctor"], { overrides: { run } });
+    expect(doctor.code).toBe(1);
+    expect(doctor.err).toContain("does not start");
+  });
+
   it("doctor reports managed settings that only allow managed hooks", async () => {
     mkdirSync(join(userHome, ".claude"), { recursive: true });
     await hat(["init", "--agent", "claude-code"]);
