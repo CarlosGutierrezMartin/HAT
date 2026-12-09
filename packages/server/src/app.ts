@@ -395,6 +395,7 @@ export function createApp(options: AppOptions): HatApp {
     });
   }
 
-  app.addHook("onClose", async () => hub.close());
+  // preClose, not onClose: an open SSE response would keep server.close() waiting forever.
+  app.addHook("preClose", async () => hub.close());
   return { app, hub, state, ingest };
 }

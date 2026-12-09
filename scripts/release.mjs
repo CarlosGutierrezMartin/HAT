@@ -177,7 +177,13 @@ console.log(`SBOM written to ${bomFile}.`);
 
 const publishArgs = ["publish", tgz, "--access", "public"];
 if (mode === "dry-run") {
-  run("npm", [...publishArgs, "--dry-run"], { stdio: "inherit" });
+  // Between releases the current version is already on npm, and npm refuses even a
+  // dry run over it. The tarball and SBOM checks above still ran.
+  if (publishedVersion(name, version)) {
+    console.log(`${name}@${version} is already on npm; skipping npm publish --dry-run.`);
+  } else {
+    run("npm", [...publishArgs, "--dry-run"], { stdio: "inherit" });
+  }
   console.log("Dry run complete: nothing was published.");
   process.exit(0);
 }
