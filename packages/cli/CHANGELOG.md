@@ -1,5 +1,12 @@
 # @hat-tool/cli
 
+## 0.1.1
+
+### Patch Changes
+
+- a3188cf: `hat doctor` now fails when the Node.js binary the hooks call exists but no longer starts (for example after a Homebrew upgrade), instead of reporting the hooks as installed while nothing is captured.
+- 4f6eb74: `hat start` in the foreground now exits on Ctrl+C even while the dashboard is open in a browser.
+
 ## 0.1.0
 
 ### Minor Changes
