@@ -196,6 +196,16 @@ describe("HAT server", () => {
     ).toBe(400);
   });
 
+  it("closes while a dashboard is still connected over SSE", async () => {
+    const res = await api("/api/stream");
+    expect(res.headers.get("content-type")).toContain("text/event-stream");
+    const reader = res.body?.getReader();
+    await reader?.read(); // the stream is open: "retry: …"
+    await server.close();
+    await server.closed;
+    expect((await reader?.read())?.done).toBe(true);
+  }, 5000);
+
   it("streams events over SSE and resumes from Last-Event-ID", async () => {
     await api("/api/ingest", {
       method: "POST",

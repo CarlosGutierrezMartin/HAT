@@ -1,8 +1,12 @@
 name: CI
 
 on:
+  # Branches are checked through their pull request; pushing to main checks main.
+  # Running both on every PR push doubled the jobs and the macOS queue.
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -20,6 +24,14 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
         node: [22, 24, 26]
+        # Hosted macOS runners are scarce: queued macOS jobs were cancelled with
+        # "not acquired by Runner". One Node version covers the OS; ubuntu and
+        # windows cover the Node versions.
+        exclude:
+          - os: macos-latest
+            node: 22
+          - os: macos-latest
+            node: 26
     steps:
       - uses: actions/checkout@v7
 
