@@ -1,6 +1,6 @@
 {
   "name": "@hat-tool/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "HAT: a local, open-source observer for coding agents that turns their activity into an auditable kanban board.",
   "license": "Apache-2.0",
   "repository": {
